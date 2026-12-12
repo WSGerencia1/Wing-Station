@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b8995">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pechuga WS">
+<meta name="format-detection" content="telephone=no">
+<title>Control de pechuga · Wing Station</title>
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#ecf9f9;--card:#fff;--tx:#12303a;--mu:#4d6c75;--ac:#0d9aa8;--btn:#0b8995;--bd:#c6e4e7;--ok:#0a7f8c;--ch:#e0f5f6;--wa:#b45309;--wa-l:#fff4e0;--bad:#dc2626;--bad-l:#fde8e8;--good:#0a7f8c;--good-l:#e0f5f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b1e;--card:#15292d;--tx:#e8f6f7;--mu:#9bbcc2;--ac:#2cc4d2;--bd:#27444a;--ok:#4fd8e4;--ch:#1b3a40;--wa:#fbbf24;--wa-l:#3a2f12;--bad:#f87171;--bad-l:#3b1d1d;--good:#4fd8e4;--good-l:#1b3a40}}
+:root[data-theme="dark"]{--bg:#0d1b1e;--card:#15292d;--tx:#e8f6f7;--mu:#9bbcc2;--ac:#2cc4d2;--bd:#27444a;--ok:#4fd8e4;--ch:#1b3a40;--wa:#fbbf24;--wa-l:#3a2f12;--bad:#f87171;--bad-l:#3b1d1d;--good:#4fd8e4;--good-l:#1b3a40}
+*{box-sizing:border-box;min-width:0}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 380px at 100% -80px,rgba(44,196,210,.22),transparent 60%),radial-gradient(700px 300px at -10% 0,rgba(13,154,168,.14),transparent 60%),var(--bg);background-attachment:fixed}
+main,header{max-width:980px;margin-inline:auto}
+header{padding:16px 16px 0}
+.hd{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0b8995,#2cc4d2);padding:14px 16px;border-radius:22px;box-shadow:0 8px 22px rgba(13,154,168,.28);color:#fff}
+.hd img{width:56px;height:56px;border-radius:14px;background:#fff;padding:4px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.hd h1{margin:0;font-size:22px}.hd p{margin:3px 0 0;font-size:14px;color:rgba(255,255,255,.92)}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+nav button{font-size:15px;font-weight:700;border:1.5px solid var(--ac);border-radius:12px;padding:11px;background:var(--ch);color:var(--ok);cursor:pointer}
+nav button.on{background:linear-gradient(135deg,#0b8995,#16b0be);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(13,154,168,.3)}
+main{padding:14px 16px 120px}
+.grid{display:grid;gap:14px}
+@media(min-width:820px){ .grid.two{grid-template-columns:1fr 1fr} }
+section.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(13,154,168,.12);animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section.card h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0 0 12px}
+section.card h2::before{content:"";width:5px;height:20px;border-radius:4px;background:linear-gradient(var(--ac),#2cc4d2)}
+label{display:block;font-size:14px;font-weight:600;color:var(--mu);margin:12px 0 5px}
+section.card h2+label,.row>div>label:first-child{margin-top:0}
+.row>div{margin-top:12px}.row{margin-top:-12px}
+input,select{-webkit-appearance:none;appearance:none;display:block;width:100%;height:50px;font-size:17px;padding:0 12px;border:1.5px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font-family:inherit;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px rgba(13,154,168,.18)}
+input[type=date],input[type=month]{text-align:left}
+select{padding-right:42px;background-repeat:no-repeat;background-position:right 14px center;background-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d9aa8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+input.err{border-color:var(--bad);background:var(--bad-l)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.unit{position:relative}
+.unit input{padding-right:34px}
+.unit::after{content:attr(data-u);position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:14px;pointer-events:none}
+.calc{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ch);border-left:4px solid var(--ac);border-radius:12px;padding:10px 12px;margin-top:12px;font-weight:600;color:var(--mu)}
+.calc>span:last-child{color:var(--ok);font-size:18px;font-weight:700;white-space:nowrap}
+.calc small{font-weight:500}
+table.prod{width:100%;border-collapse:collapse;table-layout:fixed}
+table.prod th{font-size:12px;color:var(--mu);text-align:left;padding:4px;font-weight:600}
+table.prod th:first-child{width:30%}
+table.prod td{padding:4px;font-size:15px}
+table.prod td.n{text-align:right;font-weight:700;color:var(--ok);white-space:nowrap}
+table.prod input{height:44px;padding:0 8px;font-size:16px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpis>.main{grid-column:1/-1}
+@media(min-width:820px){ .kpis{grid-template-columns:repeat(3,1fr)} .kpis>.main{grid-column:auto} .kpis.k4{grid-template-columns:repeat(4,1fr)} }
+.kpi{background:linear-gradient(180deg,var(--ch),var(--card));border-radius:12px;border-top:3px solid var(--ac);padding:10px 12px}
+.kpi b{display:block;font-size:26px;color:var(--ok)}
+.kpi span{font-size:12px;color:var(--mu)}
+.kpi.ok{border-top-color:var(--good)} .kpi.ok b{color:var(--good)}
+.kpi.bad{border-top-color:var(--bad);background:var(--bad-l)} .kpi.bad b{color:var(--bad)}
+.msg{border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:600;border-left:4px solid}
+.msg.bad{background:var(--bad-l);color:var(--bad)} .msg.warn{background:var(--wa-l);color:var(--wa)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -6px 20px rgba(13,154,168,.12)}
+.bar .in{max-width:948px;margin:0 auto;display:flex;gap:10px}
+button.pri{flex:1;font-size:17px;font-weight:700;border:0;border-radius:12px;padding:14px;color:#fff;background:linear-gradient(135deg,#0b8995,#16b0be);box-shadow:0 6px 14px rgba(13,154,168,.3);cursor:pointer;transition:transform .15s}
+button.pri:active{transform:scale(.98)} button.pri:disabled{opacity:.5}
+button.sec{font-size:15px;font-weight:700;border:1.5px solid var(--ac);border-radius:12px;padding:12px 14px;background:var(--ch);color:var(--ok);cursor:pointer}
+.hist{width:100%;border-collapse:collapse;font-size:14px}
+.hist th,.hist td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+.hist th{color:var(--mu);font-size:12px}
+.hist td.r,.hist th.r{text-align:right}
+.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+.tag.ok{background:var(--ch);color:var(--ok)} .tag.bad{background:var(--bad-l);color:var(--bad)} .tag.pend{background:var(--wa-l);color:var(--wa)}
+.scroll{overflow-x:auto}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;font-weight:600;z-index:9;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.muted{color:var(--mu);font-size:13px}
+@media (max-width:480px){ header{padding:10px 12px 0} main{padding:12px 12px 110px} .hd{padding:8px 12px;border-radius:18px;gap:10px} .hd img{width:44px;height:44px;border-radius:12px} .hd h1{font-size:18px} .hd p{display:none} label{font-size:12px} input,select{height:46px;font-size:16px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><img src="../icon-180.png" alt=""><div><h1>Control de pechuga</h1><p>Wing Station · Recepción, desperdicios y merma</p></div></div>
+  <nav>
+    <button id="tabReg" class="on" type="button">Registrar</button>
+    <button id="tabHist" type="button">Historial del mes</button>
+  </nav>
+</header>
+
+<main>
+<!-- ================= REGISTRO ================= -->
+<form id="vReg" class="grid" autocomplete="off" novalidate>
+  <div class="grid two">
+    <section class="card">
+      <h2>Proceso</h2>
+      <label for="tienda">Tienda</label>
+      <select id="tienda" required></select>
+      <label for="nombre">Quién procesa</label>
+      <input id="nombre" required placeholder="Nombre y apellido">
+      <label for="tipo">Materia prima recibida</label>
+      <select id="tipo" required></select>
+    </section>
+
+    <section class="card">
+      <h2>Recepción</h2>
+      <div class="row">
+        <div>
+          <label for="fecha">Fecha de recibo</label>
+          <input id="fecha" type="date" required>
+        </div>
+        <div>
+          <label for="lote">Número de lote</label>
+          <input id="lote" required inputmode="text" placeholder="Ej. 7893">
+        </div>
+      </div>
+      <label for="proveedor">Proveedor</label>
+      <input id="proveedor" list="provList" required placeholder="Ej. OLIMPICO">
+      <datalist id="provList"></datalist>
+      <label for="real">Cantidad recibida real</label>
+      <div class="unit" data-u="g"><input id="real" type="number" inputmode="decimal" min="0" step="any" required placeholder="0"></div>
+    </section>
+  </div>
+
+  <div class="grid two">
+    <section class="card">
+      <h2>Desperdicios</h2>
+      <div class="row">
+        <div><label for="piel">Piel</label><div class="unit" data-u="g"><input id="piel" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
+        <div><label for="hueso">Hueso</label><div class="unit" data-u="g"><input id="hueso" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
+        <div><label for="bolsa">Bolsa</label><div class="unit" data-u="g"><input id="bolsa" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
+        <div><label for="liquidos">Líquidos no procesados</label><div class="unit" data-u="g"><input id="liquidos" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
+      </div>
+      <div class="calc"><span>Total desperdicios <small>(no incluye pérdida)</small></span><span id="oTotDesp">0 g</span></div>
+      <div class="calc"><span>Cantidad recibida neta</span><span id="oNeta">0 g</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Producto procesado</h2>
+      <table class="prod">
+        <thead><tr><th>Producto</th><th>Cantidad (und)</th><th>Peso und (g)</th><th class="n">Peso total</th></tr></thead>
+        <tbody id="prodBody"></tbody>
+      </table>
+      <div class="calc"><span>Total peso procesado</span><span id="oTotProc">0 g</span></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Resumen del proceso</h2>
+    <div class="kpis">
+      <div class="kpi main" id="kMerma"><b id="oMerma">—</b><span>% Desperdicio (merma) vs real · permitido <span id="oLim">—</span></span></div>
+      <div class="kpi"><b id="oRend">—</b><span>% Rendimiento vs real</span></div>
+      <div class="kpi"><b id="oBal">—</b><span>Balance del proceso (procesado ÷ neta)</span></div>
+    </div>
+    <div id="warns"></div>
+  </section>
+</form>
+
+<!-- ================= HISTORIAL ================= -->
+<div id="vHist" class="grid hide">
+  <section class="card">
+    <h2>Promedio del mes</h2>
+    <div class="row" style="margin-bottom:10px">
+      <div><label for="hMes">Mes</label><input id="hMes" type="month"></div>
+      <div><label for="hTienda">Tienda</label><select id="hTienda"></select></div>
+    </div>
+    <div class="kpis k4">
+      <div class="kpi main" id="hkMerma"><b id="hMerma">—</b><span>Merma promedio del mes (desperdicios ÷ recibido real)</span></div>
+      <div class="kpi"><b id="hProc">0</b><span>Procesos registrados</span></div>
+      <div class="kpi"><b id="hKg">0</b><span>Kg recibidos reales</span></div>
+      <div class="kpi"><b id="hAlert">0</b><span>Procesos sobre el límite</span></div>
+    </div>
+    <p class="muted">Este historial muestra lo registrado desde este dispositivo. El archivo mensual en Google Drive reúne los registros de todas las tiendas y dispositivos.</p>
+  </section>
+  <section class="card">
+    <h2>Registros</h2>
+    <div class="scroll">
+      <table class="hist">
+        <thead><tr><th>Fecha</th><th>Tienda</th><th>Materia prima</th><th>Lote</th><th>Procesó</th><th class="r">Real (g)</th><th class="r">Desperdicios (g)</th><th class="r">Merma</th><th>Drive</th></tr></thead>
+        <tbody id="hBody"></tbody>
+      </table>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button class="sec" id="btnResend" type="button">Reenviar pendientes a Drive</button>
+    </div>
+  </section>
+</div>
+</main>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <button class="sec" id="btnClear" type="button">Limpiar</button>
+    <button class="pri" id="btnSave" type="button">Guardar proceso</button>
+  </div>
+</div>
+
+<script>
+/* ===================== CONFIGURACIÓN ===================== */
+// URL del Apps Script desplegado como aplicación web (termina en /exec).
+const SYNC_URL = "";
+// Merma permitida (%) según la materia prima. Debe coincidir con LIMITES del Apps Script.
+const LIMITES = { "Filete": 8, "Pechuga entera": 25 };
+// Tiendas que aparecen en la lista.
+const TIENDAS = ["Aeropuerto","Cedritos","Calle 95","Colina","Pasadena","Chapinero","Normandía","Usaquén","Calle 85"];
+// Productos procesados y su peso unitario por defecto (g). "solo" limita el producto a esas tiendas.
+const PRODUCTOS = [
+  {id:"boneless", nombre:"Boneless", peso:30},
+  {id:"hamburguesa", nombre:"Pechuga hamburguesa", peso:130},
+  {id:"grille", nombre:"Filete grillé", peso:0, solo:["Aeropuerto"]}
+];
+const limite = () => LIMITES[$("tipo").value];
+const PROVEEDORES = ["OLIMPICO"];
+/* ========================================================= */
+
+const $ = id => document.getElementById(id);
+const LS_REG = "pechuga.registros.v1", LS_PREF = "pechuga.prefs.v1";
+const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : 0; };
+const fmtG = n => Math.round(n).toLocaleString("es-CO") + " g";
+const fmtP = n => isFinite(n) ? (n*100).toLocaleString("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1}) + " %" : "—";
+const hoy = () => { const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+const esc = v => String(v??"").replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function toast(t){ const el=document.createElement("div"); el.className="toast"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),3500); }
+
+// ---------- Construcción del formulario ----------
+function opts(sel, list, first){ sel.innerHTML = (first!==undefined?`<option value="">${first}</option>`:"") + list.map(t=>`<option>${t}</option>`).join(""); }
+opts($("tienda"), TIENDAS, "Selecciona…");
+opts($("hTienda"), TIENDAS, "Todas");
+$("provList").innerHTML = PROVEEDORES.map(p=>`<option value="${p}">`).join("");
+opts($("tipo"), Object.keys(LIMITES).map(k=>k), "Selecciona…");
+$("prodBody").innerHTML = PRODUCTOS.map(p=>`
+  <tr id="row_${p.id}"><td>${p.nombre}</td>
+  <td><input id="q_${p.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></td>
+  <td><input id="w_${p.id}" type="number" inputmode="decimal" min="0" step="any" value="${p.peso||""}" placeholder="g"></td>
+  <td class="n" id="t_${p.id}">0 g</td></tr>`).join("");
+
+function setDefaults(){
+  const pref = load(LS_PREF, {});
+  $("fecha").value = hoy(); $("fecha").max = hoy();
+  $("tienda").value = pref.tienda || ""; $("nombre").value = pref.nombre || ""; $("tipo").value = pref.tipo || "";
+  $("proveedor").value = pref.proveedor || "";
+}
+setDefaults();
+$("hMes").value = hoy().slice(0,7);
+
+// ---------- Cálculo ----------
+function calc(){
+  const real = num($("real").value);
+  const desp = { piel:num($("piel").value), hueso:num($("hueso").value), bolsa:num($("bolsa").value), liquidos:num($("liquidos").value) };
+  const totDesp = desp.piel + desp.hueso + desp.bolsa + desp.liquidos;
+  const neta = real - totDesp;
+  const t = $("tienda").value;
+  const prods = PRODUCTOS.filter(p=>!p.solo || p.solo.includes(t)).map(p=>{ const q=num($("q_"+p.id).value), w=num($("w_"+p.id).value); return {id:p.id,nombre:p.nombre,cantidad:q,pesoUnit:w,pesoTotal:q*w}; });
+  const totProc = prods.reduce((a,p)=>a+p.pesoTotal,0);
+  const rend = real>0 ? totProc/real : NaN;
+  const pDesp = real>0 ? totDesp/real : NaN;
+  const bal = neta>0 ? totProc/neta : NaN;
+  return {real,desp,totDesp,neta,prods,totProc,rend,pDesp,bal,merma:pDesp};
+}
+
+function render(){
+  const c = calc();
+  $("oTotDesp").textContent = fmtG(c.totDesp);
+  $("oNeta").textContent = fmtG(c.neta);
+  PRODUCTOS.forEach(p=> $("row_"+p.id).classList.toggle("hide", !!p.solo && !p.solo.includes($("tienda").value)));
+  c.prods.forEach(p=> $("t_"+p.id).textContent = fmtG(p.pesoTotal));
+  const lim = limite(); $("oLim").textContent = lim!==undefined ? lim+" %" : "— (elige materia prima)";
+  $("oTotProc").textContent = fmtG(c.totProc);
+  $("oRend").textContent = fmtP(c.rend);
+  $("oBal").textContent = fmtP(c.bal); $("oMerma").textContent = fmtP(c.merma);
+  const k = $("kMerma"); k.classList.remove("ok","bad");
+  if (isFinite(c.merma) && lim!==undefined) k.classList.add(c.merma*100 > lim ? "bad" : "ok");
+  const w = [];
+  if (c.real>0 && c.totDesp > c.real) w.push(["bad","Los desperdicios superan la cantidad recibida. Revisa los gramos."]);
+  if (c.real>0 && c.totProc > c.neta && c.neta>0) w.push(["warn","El producto procesado pesa más que la cantidad neta. Revisa cantidades o pesos unitarios."]);
+  if (isFinite(c.merma) && lim!==undefined && c.merma*100 > lim) w.push(["bad",`Merma de ${fmtP(c.merma)}, por encima del ${lim} % permitido para ${$("tipo").value.toLowerCase()}. Al guardar se enviará una alerta al gerente.`]);
+  c.prods.forEach(p=>{ if(p.cantidad>0 && !(p.pesoUnit>0)) w.push(["warn",`Falta el peso unitario de ${p.nombre}.`]); });
+  $("warns").innerHTML = w.map(([t,m])=>`<div class="msg ${t}">${m}</div>`).join("");
+}
+document.querySelectorAll("#vReg input, #vReg select").forEach(el=>el.addEventListener("input", render));
+render();
+
+// ---------- Validación y guardado ----------
+function validate(){
+  const req = ["tienda","nombre","tipo","fecha","lote","proveedor","real"];
+  let bad = [];
+  req.forEach(id=>{ const el=$(id); const v=el.value.trim(); const ko = !v || (id==="real" && num(v)<=0); el.classList.toggle("err", ko); if(ko) bad.push(el); });
+  if ($("fecha").value > hoy()) { $("fecha").classList.add("err"); bad.push($("fecha")); toast("No se pueden registrar fechas futuras."); }
+  const c = calc();
+  if (!bad.length && c.totProc<=0){ toast("Ingresa la cantidad de producto procesado."); $("q_"+PRODUCTOS[0].id).focus(); return null; }
+  if (!bad.length && c.totDesp > c.real){ toast("Los desperdicios no pueden superar la cantidad recibida."); return null; }
+  if (bad.length){ bad[0].focus(); bad[0].scrollIntoView({block:"center"}); toast("Completa los campos marcados."); return null; }
+  return c;
+}
+
+function buildRecord(c){
+  const r4 = n => isFinite(n) ? Math.round(n*10000)/10000 : null;
+  return {
+    id: (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(16).slice(2)),
+    creado: new Date().toISOString(),
+    tienda: $("tienda").value, nombre: $("nombre").value.trim(), tipo: $("tipo").value,
+    fecha: $("fecha").value, proveedor: $("proveedor").value.trim().toUpperCase(), lote: $("lote").value.trim(),
+    real: c.real, piel: c.desp.piel, hueso: c.desp.hueso, bolsa: c.desp.bolsa, liquidos: c.desp.liquidos,
+    totalDesperdicios: c.totDesp, neta: c.neta,
+    productos: c.prods.map(p=>({id:p.id,nombre:p.nombre,cantidad:p.cantidad,pesoUnit:p.pesoUnit,pesoTotal:p.pesoTotal})),
+    totalProcesado: c.totProc,
+    rendimiento: r4(c.rend), desperdicio: r4(c.pDesp), balance: r4(c.bal), merma: r4(c.merma),
+    mermaMax: limite(), sobreLimite: c.merma*100 > limite(),
+    enviado: false
+  };
+}
+
+async function send(rec){
+  if (!SYNC_URL) return false;
+  try {
+    const body = Object.assign({}, rec); delete body.enviado;
+    await fetch(SYNC_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({accion:"registrar", registro: body}) });
+    return true; // no-cors: no se puede leer la respuesta; se asume que llegó.
+  } catch(e){ return false; }
+}
+
+$("btnSave").addEventListener("click", async ()=>{
+  const c = validate(); if (!c) return;
+  const rec = buildRecord(c);
+  if (rec.sobreLimite && !confirm(`La merma es ${fmtP(rec.merma)} y supera el ${rec.mermaMax} % permitido.\n\n¿Guardar de todas formas y enviar la alerta al gerente?`)) return;
+  const btn = $("btnSave"); btn.disabled = true; btn.textContent = "Guardando…";
+  const regs = load(LS_REG, []); regs.push(rec); save(LS_REG, regs);
+  save(LS_PREF, { tienda:rec.tienda, nombre:rec.nombre, tipo:rec.tipo, proveedor:rec.proveedor });
+  const ok = await send(rec);
+  if (ok){ rec.enviado = true; const all = load(LS_REG, []); const i = all.findIndex(x=>x.id===rec.id); if(i>=0){ all[i].enviado=true; save(LS_REG, all);} }
+  btn.disabled = false; btn.textContent = "Guardar proceso";
+  toast(ok ? (rec.sobreLimite ? "Proceso guardado. Alerta enviada al gerente." : "Proceso guardado y enviado a Drive.")
+           : "Proceso guardado en este dispositivo. Queda pendiente de envío a Drive.");
+  clearForm();
+});
+
+function clearForm(){
+  ["lote","real","piel","hueso","bolsa","liquidos"].forEach(id=>$(id).value="");
+  PRODUCTOS.forEach(p=>{ $("q_"+p.id).value=""; $("w_"+p.id).value=p.peso||""; });
+  document.querySelectorAll(".err").forEach(e=>e.classList.remove("err"));
+  setDefaults(); render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+$("btnClear").addEventListener("click", ()=>{ if(confirm("¿Borrar los datos del formulario?")) clearForm(); });
+
+// ---------- Historial ----------
+function renderHist(){
+  const mes = $("hMes").value, t = $("hTienda").value;
+  const regs = load(LS_REG, []).filter(r=>r.fecha.slice(0,7)===mes && (!t || r.tienda===t)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const sumReal = regs.reduce((a,r)=>a+r.real,0), sumDesp = regs.reduce((a,r)=>a+r.totalDesperdicios,0);
+  const m = sumReal>0 ? sumDesp/sumReal : NaN;
+  $("hMerma").textContent = fmtP(m); $("hProc").textContent = regs.length;
+  $("hKg").textContent = (sumReal/1000).toLocaleString("es-CO",{maximumFractionDigits:1});
+  $("hAlert").textContent = regs.filter(r=>r.sobreLimite).length;
+  const k=$("hkMerma"); k.classList.remove("ok","bad"); const tipos=[...new Set(regs.map(r=>r.tipo))]; if(isFinite(m) && tipos.length===1) k.classList.add(m*100>LIMITES[tipos[0]]?"bad":"ok");
+  $("hBody").innerHTML = regs.length ? regs.map(r=>`<tr><td>${r.fecha}</td><td>${esc(r.tienda)}</td><td>${esc(r.tipo)}</td><td>${esc(r.lote)}</td><td>${esc(r.nombre)}</td>
+    <td class="r">${Math.round(r.real).toLocaleString("es-CO")}</td><td class="r">${Math.round(r.totalDesperdicios).toLocaleString("es-CO")}</td>
+    <td class="r"><span class="tag ${r.sobreLimite?"bad":"ok"}">${fmtP(r.merma)}</span></td>
+    <td>${r.enviado?'<span class="tag ok">Enviado</span>':'<span class="tag pend">Pendiente</span>'}</td></tr>`).join("")
+    : `<tr><td colspan="9" class="muted">Sin registros en este mes.</td></tr>`;
+}
+$("hMes").addEventListener("input", renderHist); $("hTienda").addEventListener("input", renderHist);
+
+$("btnResend").addEventListener("click", async ()=>{
+  if (!SYNC_URL){ toast("La conexión con Drive aún no está configurada."); return; }
+  const regs = load(LS_REG, []); const pend = regs.filter(r=>!r.enviado);
+  if (!pend.length){ toast("No hay registros pendientes."); return; }
+  let n=0; for (const r of pend){ if (await send(r)){ r.enviado=true; n++; } }
+  save(LS_REG, regs); renderHist(); toast(`${n} de ${pend.length} registros reenviados.`);
+});
+
+// ---------- Pestañas ----------
+function tab(h){
+  $("vReg").classList.toggle("hide", h); $("vHist").classList.toggle("hide", !h); $("bar").classList.toggle("hide", h);
+  $("tabReg").classList.toggle("on", !h); $("tabHist").classList.toggle("on", h);
+  if (h) renderHist(); window.scrollTo({top:0});
+}
+$("tabReg").addEventListener("click", ()=>tab(false)); $("tabHist").addEventListener("click", ()=>tab(true));
+</script>
+</body>
+</html>
