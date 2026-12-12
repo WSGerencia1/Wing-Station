@@ -82,6 +82,52 @@ button.sec{font-size:15px;font-weight:700;border:1.5px solid var(--ac);border-ra
 .muted{color:var(--mu);font-size:13px}
 @media (max-width:480px){ header{padding:10px 12px 0} main{padding:12px 12px 110px} .hd{padding:8px 12px;border-radius:18px;gap:10px} .hd img{width:44px;height:44px;border-radius:12px} .hd h1{font-size:18px} .hd p{display:none} label{font-size:12px} input,select{height:46px;font-size:16px} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Registro por pasos ===== */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 4px}
+.steps button{all:unset;cursor:pointer;text-align:center;font-size:12px;font-weight:700;color:var(--mu)}
+.steps button i{display:block;height:6px;border-radius:6px;background:var(--bd);margin-bottom:6px;transition:background .2s}
+.steps button.done i{background:var(--ac)} .steps button.on i{background:linear-gradient(90deg,#0b8995,#2cc4d2)}
+.steps button.on{color:var(--ok)}
+.step{max-width:620px;margin-inline:auto;width:100%}
+.big label{font-size:15px;color:var(--tx)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{all:unset;cursor:pointer;flex:1 1 30%;text-align:center;padding:12px 8px;border:1.5px solid var(--bd);border-radius:14px;background:var(--card);font-weight:700;font-size:15px;color:var(--tx);min-height:22px}
+.chips button.on{background:linear-gradient(135deg,#0b8995,#16b0be);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(13,154,168,.3)}
+.chips.two button{flex-basis:40%}
+.chips button small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.chips.err button{border-color:var(--bad)}
+.line{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--bd)}
+.line:last-of-type{border-bottom:0}
+.line .nm{font-weight:700;font-size:16px}.line .nm small{display:block;font-weight:500;font-size:13px;color:var(--mu)}
+.line label{margin:0}
+.prodc{border:1.5px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px}
+.prodc h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between}
+.prodc h3 span{color:var(--ok)}
+.prodc .row{margin-top:-12px}
+.hero{text-align:center;border-radius:20px;padding:22px 16px;background:var(--ch);border:2px solid var(--ac)}
+.hero.ok{background:var(--good-l);border-color:var(--good)} .hero.bad{background:var(--bad-l);border-color:var(--bad)}
+.hero b{display:block;font-size:52px;line-height:1.05;color:var(--ok)} .hero.bad b{color:var(--bad)}
+.hero .st{display:inline-block;margin-top:8px;font-weight:800;font-size:15px;padding:4px 12px;border-radius:999px;background:var(--card)}
+.hero.ok .st{color:var(--good)} .hero.bad .st{color:var(--bad)}
+.hero p{margin:6px 0 0;color:var(--mu);font-size:14px}
+.sum{margin-top:12px}
+.sum h3{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mu);margin:14px 0 4px;text-transform:none}
+.sum h3 button{all:unset;cursor:pointer;color:var(--ok);font-weight:700;font-size:13px;text-decoration:underline}
+.sum dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:15px}
+.sum dt{color:var(--mu)} .sum dd{margin:0;text-align:right;font-weight:600}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);margin-right:auto;white-space:nowrap}
+.live b{font-size:18px;color:var(--ok)} .live.bad b{color:var(--bad)}
+.bar .in{align-items:center}
+.bar button.pri{flex:0 1 260px}
+.recs{display:grid;gap:10px}
+.rc{border:1.5px solid var(--bd);border-left:5px solid var(--good);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.rc.bad{border-left-color:var(--bad)}
+.rc .t{font-weight:700}.rc .m{font-size:22px;font-weight:800;color:var(--good);text-align:right;grid-row:span 2}
+.rc.bad .m{color:var(--bad)}
+.rc .d{font-size:13px;color:var(--mu)}
+.rc .s{grid-column:1/-1;font-size:13px;color:var(--mu);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media (max-width:480px){ .line{grid-template-columns:1fr 130px} .hero b{font-size:44px} .live span{display:none} }
 </style>
 </head>
 <body>
@@ -95,69 +141,68 @@ button.sec{font-size:15px;font-weight:700;border:1.5px solid var(--ac);border-ra
 
 <main>
 <!-- ================= REGISTRO ================= -->
-<form id="vReg" class="grid" autocomplete="off" novalidate>
-  <div class="grid two">
-    <section class="card">
-      <h2>Proceso</h2>
-      <label for="tienda">Tienda</label>
-      <select id="tienda" required></select>
-      <label for="nombre">Quién procesa</label>
-      <input id="nombre" required placeholder="Nombre y apellido">
-      <label for="tipo">Materia prima recibida</label>
-      <select id="tipo" required></select>
-    </section>
-
-    <section class="card">
-      <h2>Recepción</h2>
-      <div class="row">
-        <div>
-          <label for="fecha">Fecha de recibo</label>
-          <input id="fecha" type="date" required>
-        </div>
-        <div>
-          <label for="lote">Número de lote</label>
-          <input id="lote" required inputmode="text" placeholder="Ej. 7893">
-        </div>
-      </div>
-      <label for="proveedor">Proveedor</label>
-      <input id="proveedor" list="provList" required placeholder="Ej. OLIMPICO">
-      <datalist id="provList"></datalist>
-      <label for="real">Cantidad recibida real</label>
-      <div class="unit" data-u="g"><input id="real" type="number" inputmode="decimal" min="0" step="any" required placeholder="0"></div>
-    </section>
+<form id="vReg" autocomplete="off" novalidate>
+  <div class="steps step" id="steps">
+    <button type="button" data-go="0"><i></i>1. Datos</button>
+    <button type="button" data-go="1"><i></i>2. Pesos</button>
+    <button type="button" data-go="2"><i></i>3. Producto</button>
+    <button type="button" data-go="3"><i></i>4. Resultado</button>
   </div>
 
-  <div class="grid two">
-    <section class="card">
-      <h2>Desperdicios</h2>
-      <div class="row">
-        <div><label for="piel">Piel</label><div class="unit" data-u="g"><input id="piel" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
-        <div><label for="hueso">Hueso</label><div class="unit" data-u="g"><input id="hueso" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
-        <div><label for="bolsa">Bolsa</label><div class="unit" data-u="g"><input id="bolsa" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
-        <div><label for="liquidos">Líquidos no procesados</label><div class="unit" data-u="g"><input id="liquidos" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
-      </div>
-      <div class="calc"><span>Total desperdicios <small>(no incluye pérdida)</small></span><span id="oTotDesp">0 g</span></div>
-      <div class="calc"><span>Cantidad recibida neta</span><span id="oNeta">0 g</span></div>
-    </section>
-
-    <section class="card">
-      <h2>Producto procesado</h2>
-      <table class="prod">
-        <thead><tr><th>Producto</th><th>Cantidad (und)</th><th>Peso und (g)</th><th class="n">Peso total</th></tr></thead>
-        <tbody id="prodBody"></tbody>
-      </table>
-      <div class="calc"><span>Total peso procesado</span><span id="oTotProc">0 g</span></div>
-    </section>
-  </div>
-
-  <section class="card">
-    <h2>Resumen del proceso</h2>
-    <div class="kpis">
-      <div class="kpi main" id="kMerma"><b id="oMerma">—</b><span>% Desperdicio (merma) vs real · permitido <span id="oLim">—</span></span></div>
-      <div class="kpi"><b id="oRend">—</b><span>% Rendimiento vs real</span></div>
-      <div class="kpi"><b id="oBal">—</b><span>Balance del proceso (procesado ÷ neta)</span></div>
+  <!-- Paso 1 -->
+  <section class="card step big" data-step="0">
+    <h2>Datos del proceso</h2>
+    <label>Tienda</label>
+    <select id="tienda" required></select>
+    <label for="nombre">¿Quién procesa?</label>
+    <input id="nombre" required placeholder="Nombre y apellido">
+    <label>¿Qué materia prima llegó?</label>
+    <div class="chips two" id="tipoChips"></div>
+    <input type="hidden" id="tipo">
+    <div class="row">
+      <div><label for="fecha">Fecha de recibo</label><input id="fecha" type="date" required></div>
+      <div><label for="factura">Número de factura</label><input id="factura" required placeholder="Ej. FE-7893"></div>
     </div>
-    <div id="warns"></div>
+    <label for="proveedor">Proveedor</label>
+    <input id="proveedor" list="provList" required placeholder="Ej. OLIMPICO">
+    <datalist id="provList"></datalist>
+  </section>
+
+  <!-- Paso 2 -->
+  <section class="card step big hide" data-step="1">
+    <h2>Pesos en gramos</h2>
+    <div class="line"><div class="nm">Cantidad recibida real<small>Peso de la báscula al recibir</small></div><div class="unit" data-u="g"><input id="real" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
+    <h2 style="margin-top:18px">Desperdicios</h2>
+    <div class="line"><div class="nm">Piel</div><div class="unit" data-u="g"><input id="piel" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
+    <div class="line"><div class="nm">Hueso</div><div class="unit" data-u="g"><input id="hueso" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
+    <div class="line"><div class="nm">Bolsa</div><div class="unit" data-u="g"><input id="bolsa" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
+    <div class="line"><div class="nm">Líquidos no procesados</div><div class="unit" data-u="g"><input id="liquidos" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
+    <div class="calc"><span>Total desperdicios</span><span id="oTotDesp">0 g</span></div>
+    <div class="calc"><span>Cantidad recibida neta</span><span id="oNeta">0 g</span></div>
+    <div id="warns2"></div>
+  </section>
+
+  <!-- Paso 3 -->
+  <section class="card step big hide" data-step="2">
+    <h2>Producto procesado</h2>
+    <div id="prodBody"></div>
+    <div class="calc"><span>Total peso procesado</span><span id="oTotProc">0 g</span></div>
+    <div id="warns3"></div>
+  </section>
+
+  <!-- Paso 4 -->
+  <section class="card step hide" data-step="3">
+    <h2>Resultado</h2>
+    <div class="hero" id="hero">
+      <b id="oMerma">—</b>
+      <div class="st" id="oEstado">—</div>
+      <p>% desperdicio (merma) vs real · permitido <span id="oLim">—</span></p>
+    </div>
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi"><b id="oRend">—</b><span>% Rendimiento vs real</span></div>
+      <div class="kpi"><b id="oBal">—</b><span>Balance (procesado ÷ neta)</span></div>
+    </div>
+    <div class="sum" id="sum"></div>
   </section>
 </form>
 
@@ -165,40 +210,33 @@ button.sec{font-size:15px;font-weight:700;border:1.5px solid var(--ac);border-ra
 <div id="vHist" class="grid hide">
   <section class="card">
     <h2>Promedio del mes</h2>
-    <div class="row" style="margin-bottom:10px">
+    <div class="row" style="margin-bottom:12px">
       <div><label for="hMes">Mes</label><input id="hMes" type="month"></div>
       <div><label for="hTienda">Tienda</label><select id="hTienda"></select></div>
     </div>
     <div class="kpis k4">
-      <div class="kpi main" id="hkMerma"><b id="hMerma">—</b><span>Merma promedio del mes (desperdicios ÷ recibido real)</span></div>
-      <div class="kpi"><b id="hProc">0</b><span>Procesos registrados</span></div>
-      <div class="kpi"><b id="hKg">0</b><span>Kg recibidos reales</span></div>
-      <div class="kpi"><b id="hAlert">0</b><span>Procesos sobre el límite</span></div>
+      <div class="kpi main" id="hkMerma"><b id="hMerma">—</b><span>Merma promedio del mes</span></div>
+      <div class="kpi"><b id="hProc">0</b><span>Procesos</span></div>
+      <div class="kpi"><b id="hKg">0</b><span>Kg recibidos</span></div>
+      <div class="kpi"><b id="hAlert">0</b><span>Sobre el límite</span></div>
     </div>
-    <p class="muted">Este historial muestra lo registrado desde este dispositivo. El archivo mensual en Google Drive reúne los registros de todas las tiendas y dispositivos.</p>
+    <p class="muted">Muestra lo registrado desde este dispositivo. El archivo mensual en Google Drive reúne todas las tiendas.</p>
   </section>
   <section class="card">
     <h2>Registros</h2>
-    <div class="scroll">
-      <table class="hist">
-        <thead><tr><th>Fecha</th><th>Tienda</th><th>Materia prima</th><th>Lote</th><th>Procesó</th><th class="r">Real (g)</th><th class="r">Desperdicios (g)</th><th class="r">Merma</th><th>Drive</th></tr></thead>
-        <tbody id="hBody"></tbody>
-      </table>
-    </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-      <button class="sec" id="btnResend" type="button">Reenviar pendientes a Drive</button>
-    </div>
+    <div class="recs" id="hBody"></div>
+    <button class="sec" id="btnResend" type="button" style="margin-top:12px">Reenviar pendientes a Drive</button>
   </section>
 </div>
 </main>
 
 <div class="bar" id="bar">
   <div class="in">
-    <button class="sec" id="btnClear" type="button">Limpiar</button>
-    <button class="pri" id="btnSave" type="button">Guardar proceso</button>
+    <button class="sec" id="btnBack" type="button">Atrás</button>
+    <div class="live" id="live"></div>
+    <button class="pri" id="btnNext" type="button">Siguiente</button>
   </div>
 </div>
-
 <script>
 /* ===================== CONFIGURACIÓN ===================== */
 // URL del Apps Script desplegado como aplicación web (termina en /exec).
@@ -234,17 +272,18 @@ function opts(sel, list, first){ sel.innerHTML = (first!==undefined?`<option val
 opts($("tienda"), TIENDAS, "Selecciona…");
 opts($("hTienda"), TIENDAS, "Todas");
 $("provList").innerHTML = PROVEEDORES.map(p=>`<option value="${p}">`).join("");
-opts($("tipo"), Object.keys(LIMITES).map(k=>k), "Selecciona…");
+$("tipoChips").innerHTML = Object.keys(LIMITES).map(k=>`<button type="button" data-t="${k}">${k}<small>Máx. ${LIMITES[k]} % de merma</small></button>`).join("");
+function setTipo(v){ $("tipo").value = v||""; document.querySelectorAll("#tipoChips button").forEach(b=>b.classList.toggle("on", b.dataset.t===v)); $("tipoChips").classList.remove("err"); render(); }
+$("tipoChips").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) setTipo(b.dataset.t); });
 $("prodBody").innerHTML = PRODUCTOS.map(p=>`
-  <tr id="row_${p.id}"><td>${p.nombre}</td>
-  <td><input id="q_${p.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></td>
-  <td><input id="w_${p.id}" type="number" inputmode="decimal" min="0" step="any" value="${p.peso||""}" placeholder="g"></td>
-  <td class="n" id="t_${p.id}">0 g</td></tr>`).join("");
+  <div class="prodc" id="row_${p.id}"><h3>${p.nombre}<span id="t_${p.id}">0 g</span></h3>
+  <div class="row"><div><label for="q_${p.id}">Unidades</label><input id="q_${p.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>
+  <div><label for="w_${p.id}">Peso por unidad</label><div class="unit" data-u="g"><input id="w_${p.id}" type="number" inputmode="decimal" min="0" step="any" value="${p.peso||""}" placeholder="0"></div></div></div></div>`).join("");
 
 function setDefaults(){
   const pref = load(LS_PREF, {});
   $("fecha").value = hoy(); $("fecha").max = hoy();
-  $("tienda").value = pref.tienda || ""; $("nombre").value = pref.nombre || ""; $("tipo").value = pref.tipo || "";
+  $("tienda").value = pref.tienda || ""; $("nombre").value = pref.nombre || ""; setTipo(pref.tipo || "");
   $("proveedor").value = pref.proveedor || "";
 }
 setDefaults();
@@ -266,39 +305,52 @@ function calc(){
 }
 
 function render(){
-  const c = calc();
+  const c = calc(), lim = limite();
   $("oTotDesp").textContent = fmtG(c.totDesp);
   $("oNeta").textContent = fmtG(c.neta);
   PRODUCTOS.forEach(p=> $("row_"+p.id).classList.toggle("hide", !!p.solo && !p.solo.includes($("tienda").value)));
   c.prods.forEach(p=> $("t_"+p.id).textContent = fmtG(p.pesoTotal));
-  const lim = limite(); $("oLim").textContent = lim!==undefined ? lim+" %" : "— (elige materia prima)";
   $("oTotProc").textContent = fmtG(c.totProc);
-  $("oRend").textContent = fmtP(c.rend);
-  $("oBal").textContent = fmtP(c.bal); $("oMerma").textContent = fmtP(c.merma);
-  const k = $("kMerma"); k.classList.remove("ok","bad");
-  if (isFinite(c.merma) && lim!==undefined) k.classList.add(c.merma*100 > lim ? "bad" : "ok");
-  const w = [];
-  if (c.real>0 && c.totDesp > c.real) w.push(["bad","Los desperdicios superan la cantidad recibida. Revisa los gramos."]);
-  if (c.real>0 && c.totProc > c.neta && c.neta>0) w.push(["warn","El producto procesado pesa más que la cantidad neta. Revisa cantidades o pesos unitarios."]);
-  if (isFinite(c.merma) && lim!==undefined && c.merma*100 > lim) w.push(["bad",`Merma de ${fmtP(c.merma)}, por encima del ${lim} % permitido para ${$("tipo").value.toLowerCase()}. Al guardar se enviará una alerta al gerente.`]);
-  c.prods.forEach(p=>{ if(p.cantidad>0 && !(p.pesoUnit>0)) w.push(["warn",`Falta el peso unitario de ${p.nombre}.`]); });
-  $("warns").innerHTML = w.map(([t,m])=>`<div class="msg ${t}">${m}</div>`).join("");
+  $("oRend").textContent = fmtP(c.rend); $("oBal").textContent = fmtP(c.bal); $("oMerma").textContent = fmtP(c.merma);
+  $("oLim").textContent = lim!==undefined ? lim+" % para "+$("tipo").value.toLowerCase() : "—";
+  const sobre = isFinite(c.merma) && lim!==undefined && c.merma*100 > lim;
+  const h = $("hero"); h.classList.remove("ok","bad");
+  if (isFinite(c.merma) && lim!==undefined){ h.classList.add(sobre?"bad":"ok"); $("oEstado").textContent = sobre ? "Sobre el límite" : "Dentro del límite"; }
+  else $("oEstado").textContent = "Faltan datos";
+  const lv = $("live"); lv.classList.toggle("bad", sobre);
+  lv.innerHTML = isFinite(c.merma) && c.real>0 ? `<span>Merma</span> <b>${fmtP(c.merma)}</b>${lim!==undefined?` <span>/ ${lim} %</span>`:""}` : "";
+  const w2 = [], w3 = [];
+  if (c.real>0 && c.totDesp > c.real) w2.push(["bad","Los desperdicios superan la cantidad recibida. Revisa los gramos."]);
+  if (sobre) w2.push(["bad",`La merma va en ${fmtP(c.merma)}, por encima del ${lim} % permitido.`]);
+  if (c.real>0 && c.totProc > c.neta && c.neta>0) w3.push(["warn","El producto procesado pesa más que la cantidad neta. Revisa unidades o pesos."]);
+  c.prods.forEach(p=>{ if(p.cantidad>0 && !(p.pesoUnit>0)) w3.push(["warn",`Falta el peso por unidad de ${p.nombre}.`]); });
+  const m = l=>l.map(([t,x])=>`<div class="msg ${t}">${x}</div>`).join("");
+  $("warns2").innerHTML = m(w2); $("warns3").innerHTML = m(w3);
+  // resumen del paso 4
+  const g = v=>fmtG(v), sec = (t,step,rows)=>`<h3>${t}<button type="button" data-go="${step}">Editar</button></h3><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+  $("sum").innerHTML =
+    sec("Datos",0,[["Tienda",$("tienda").value||"—"],["Procesa",$("nombre").value||"—"],["Materia prima",$("tipo").value||"—"],["Fecha",$("fecha").value],["Factura",$("factura").value||"—"],["Proveedor",($("proveedor").value||"—").toUpperCase()]]) +
+    sec("Pesos",1,[["Recibido real",g(c.real)],["Piel",g(c.desp.piel)],["Hueso",g(c.desp.hueso)],["Bolsa",g(c.desp.bolsa)],["Líquidos",g(c.desp.liquidos)],["Total desperdicios",g(c.totDesp)],["Recibido neto",g(c.neta)]]) +
+    sec("Producto",2,[...c.prods.filter(p=>p.cantidad>0).map(p=>[p.nombre,`${p.cantidad} und × ${p.pesoUnit} g = ${g(p.pesoTotal)}`]),["Total procesado",g(c.totProc)]]);
 }
-document.querySelectorAll("#vReg input, #vReg select").forEach(el=>el.addEventListener("input", render));
+document.querySelectorAll("#vReg input, #vReg select").forEach(el=>el.addEventListener("input", ()=>{ el.classList.remove("err"); render(); }));
 render();
 
 // ---------- Validación y guardado ----------
-function validate(){
-  const req = ["tienda","nombre","tipo","fecha","lote","proveedor","real"];
+const STEP_FIELDS = [["tienda","nombre","tipo","fecha","factura","proveedor"],["real"],[],[]];
+function validStep(i, quiet){
   let bad = [];
-  req.forEach(id=>{ const el=$(id); const v=el.value.trim(); const ko = !v || (id==="real" && num(v)<=0); el.classList.toggle("err", ko); if(ko) bad.push(el); });
-  if ($("fecha").value > hoy()) { $("fecha").classList.add("err"); bad.push($("fecha")); toast("No se pueden registrar fechas futuras."); }
+  STEP_FIELDS[i].forEach(id=>{ const el=$(id); const v=el.value.trim(); const ko = !v || (id==="real" && num(v)<=0) || (id==="fecha" && v>hoy());
+    if (id==="tipo") $("tipoChips").classList.toggle("err", ko && !quiet); else if(!quiet) el.classList.toggle("err", ko);
+    if (ko) bad.push(id==="tipo" ? $("tipoChips").querySelector("button") : el); });
   const c = calc();
-  if (!bad.length && c.totProc<=0){ toast("Ingresa la cantidad de producto procesado."); $("q_"+PRODUCTOS[0].id).focus(); return null; }
-  if (!bad.length && c.totDesp > c.real){ toast("Los desperdicios no pueden superar la cantidad recibida."); return null; }
-  if (bad.length){ bad[0].focus(); bad[0].scrollIntoView({block:"center"}); toast("Completa los campos marcados."); return null; }
-  return c;
+  if (quiet) return !bad.length && (i!==1 || c.totDesp<=c.real) && (i!==2 || c.totProc>0);
+  if (bad.length){ bad[0].focus(); bad[0].scrollIntoView({block:"center"}); toast("Completa los campos marcados."); return false; }
+  if (i===1 && c.totDesp > c.real){ toast("Los desperdicios no pueden superar la cantidad recibida."); return false; }
+  if (i===2 && c.totProc<=0){ toast("Ingresa las unidades de producto procesado."); return false; }
+  return true;
 }
+function validate(){ for (let i=0;i<3;i++){ if(!validStep(i)){ go(i); validStep(i); return null; } } return calc(); }
 
 function buildRecord(c){
   const r4 = n => isFinite(n) ? Math.round(n*10000)/10000 : null;
@@ -306,7 +358,7 @@ function buildRecord(c){
     id: (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(16).slice(2)),
     creado: new Date().toISOString(),
     tienda: $("tienda").value, nombre: $("nombre").value.trim(), tipo: $("tipo").value,
-    fecha: $("fecha").value, proveedor: $("proveedor").value.trim().toUpperCase(), lote: $("lote").value.trim(),
+    fecha: $("fecha").value, proveedor: $("proveedor").value.trim().toUpperCase(), factura: $("factura").value.trim(),
     real: c.real, piel: c.desp.piel, hueso: c.desp.hueso, bolsa: c.desp.bolsa, liquidos: c.desp.liquidos,
     totalDesperdicios: c.totDesp, neta: c.neta,
     productos: c.prods.map(p=>({id:p.id,nombre:p.nombre,cantidad:p.cantidad,pesoUnit:p.pesoUnit,pesoTotal:p.pesoTotal})),
@@ -326,28 +378,47 @@ async function send(rec){
   } catch(e){ return false; }
 }
 
-$("btnSave").addEventListener("click", async ()=>{
+async function guardar(){
   const c = validate(); if (!c) return;
   const rec = buildRecord(c);
-  if (rec.sobreLimite && !confirm(`La merma es ${fmtP(rec.merma)} y supera el ${rec.mermaMax} % permitido.\n\n¿Guardar de todas formas y enviar la alerta al gerente?`)) return;
-  const btn = $("btnSave"); btn.disabled = true; btn.textContent = "Guardando…";
+  if (rec.sobreLimite && !confirm(`La merma es ${fmtP(rec.merma)} y supera el ${rec.mermaMax} % permitido.\n\n¿Guardar de todas formas?`)) return;
+  const btn = $("btnNext"); btn.disabled = true; btn.textContent = "Guardando…";
   const regs = load(LS_REG, []); regs.push(rec); save(LS_REG, regs);
   save(LS_PREF, { tienda:rec.tienda, nombre:rec.nombre, tipo:rec.tipo, proveedor:rec.proveedor });
   const ok = await send(rec);
   if (ok){ rec.enviado = true; const all = load(LS_REG, []); const i = all.findIndex(x=>x.id===rec.id); if(i>=0){ all[i].enviado=true; save(LS_REG, all);} }
-  btn.disabled = false; btn.textContent = "Guardar proceso";
-  toast(ok ? (rec.sobreLimite ? "Proceso guardado. Alerta enviada al gerente." : "Proceso guardado y enviado a Drive.")
+  btn.disabled = false;
+  toast(ok ? "Proceso guardado y enviado a Drive."
            : "Proceso guardado en este dispositivo. Queda pendiente de envío a Drive.");
   clearForm();
-});
+}
 
 function clearForm(){
-  ["lote","real","piel","hueso","bolsa","liquidos"].forEach(id=>$(id).value="");
+  ["factura","real","piel","hueso","bolsa","liquidos"].forEach(id=>$(id).value="");
   PRODUCTOS.forEach(p=>{ $("q_"+p.id).value=""; $("w_"+p.id).value=p.peso||""; });
   document.querySelectorAll(".err").forEach(e=>e.classList.remove("err"));
-  setDefaults(); render(); window.scrollTo({top:0,behavior:"smooth"});
+  setDefaults(); render(); go(0);
 }
-$("btnClear").addEventListener("click", ()=>{ if(confirm("¿Borrar los datos del formulario?")) clearForm(); });
+
+// ---------- Pasos ----------
+let paso = 0;
+function go(i){
+  paso = i;
+  document.querySelectorAll("[data-step]").forEach(el=>el.classList.toggle("hide", +el.dataset.step!==i));
+  document.querySelectorAll("#steps button").forEach((b,j)=>{ b.classList.toggle("on", j===i); b.classList.toggle("done", j<i || (j!==i && validStep(j,true) && j<3)); });
+  $("btnBack").style.visibility = i ? "visible" : "hidden";
+  $("btnNext").textContent = i===3 ? "Guardar proceso" : "Siguiente";
+  render(); window.scrollTo({top:0,behavior:"smooth"});
+  const f = document.querySelector(`[data-step="${i}"] input:not([type=hidden])`); if (f && i>0 && !f.value) setTimeout(()=>f.focus({preventScroll:true}), 250);
+}
+$("btnNext").addEventListener("click", ()=>{ if (paso===3) return guardar(); if (validStep(paso)) go(paso+1); });
+$("btnBack").addEventListener("click", ()=>{ if (paso>0) go(paso-1); });
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-go]"); if(!b) return; const t=+b.dataset.go;
+  if (t<=paso) return go(t); for (let i=paso;i<t;i++){ if(!validStep(i)) return go(i); } go(t); });
+// Enter pasa al siguiente campo en lugar de enviar
+$("vReg").addEventListener("keydown", e=>{ if(e.key!=="Enter" || e.target.tagName!=="INPUT") return; e.preventDefault();
+  const ins=[...document.querySelectorAll(`[data-step="${paso}"] input:not([type=hidden])`)].filter(x=>x.offsetParent); const k=ins.indexOf(e.target);
+  if (k>=0 && k<ins.length-1) ins[k+1].focus(); else $("btnNext").click(); });
 
 // ---------- Historial ----------
 function renderHist(){
@@ -359,11 +430,11 @@ function renderHist(){
   $("hKg").textContent = (sumReal/1000).toLocaleString("es-CO",{maximumFractionDigits:1});
   $("hAlert").textContent = regs.filter(r=>r.sobreLimite).length;
   const k=$("hkMerma"); k.classList.remove("ok","bad"); const tipos=[...new Set(regs.map(r=>r.tipo))]; if(isFinite(m) && tipos.length===1) k.classList.add(m*100>LIMITES[tipos[0]]?"bad":"ok");
-  $("hBody").innerHTML = regs.length ? regs.map(r=>`<tr><td>${r.fecha}</td><td>${esc(r.tienda)}</td><td>${esc(r.tipo)}</td><td>${esc(r.lote)}</td><td>${esc(r.nombre)}</td>
-    <td class="r">${Math.round(r.real).toLocaleString("es-CO")}</td><td class="r">${Math.round(r.totalDesperdicios).toLocaleString("es-CO")}</td>
-    <td class="r"><span class="tag ${r.sobreLimite?"bad":"ok"}">${fmtP(r.merma)}</span></td>
-    <td>${r.enviado?'<span class="tag ok">Enviado</span>':'<span class="tag pend">Pendiente</span>'}</td></tr>`).join("")
-    : `<tr><td colspan="9" class="muted">Sin registros en este mes.</td></tr>`;
+  $("hBody").innerHTML = regs.length ? regs.map(r=>`<div class="rc ${r.sobreLimite?"bad":""}">
+    <div class="t">${esc(r.tienda)} · ${esc(r.tipo)}</div><div class="m">${fmtP(r.merma)}</div>
+    <div class="d">${esc(r.fecha)} · Factura ${esc(r.factura ?? r.lote ?? "")} · ${esc(r.nombre)}</div>
+    <div class="s"><span>Recibido ${fmtG(r.real)} · Desperdicios ${fmtG(r.totalDesperdicios)}</span>${r.enviado?'<span class="tag ok">Enviado a Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}</div></div>`).join("")
+    : `<p class="muted">Sin registros en este mes.</p>`;
 }
 $("hMes").addEventListener("input", renderHist); $("hTienda").addEventListener("input", renderHist);
 
@@ -382,6 +453,7 @@ function tab(h){
   if (h) renderHist(); window.scrollTo({top:0});
 }
 $("tabReg").addEventListener("click", ()=>tab(false)); $("tabHist").addEventListener("click", ()=>tab(true));
+go(0);
 </script>
 </body>
 </html>
