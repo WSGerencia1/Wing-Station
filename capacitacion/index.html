@@ -216,7 +216,7 @@ const ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 
 // ================= CONTENIDO =================
 const STAGES=[
- {n:2,t:'Alas y boneless',d:'Clásicas, boneless y mixtas, sabores por tamaño, bañadas o aparte, y Plain.'},
+ {n:2,t:'Piezas: alas y boneless',d:'Clásicas, boneless y mixtas, sabores por tamaño, bañadas o aparte, y Plain.'},
  {n:3,t:'Salsas y abreviaciones',d:'Las 15 salsas: picante, secas y húmedas, de qué están hechas y su código en el POS.'},
  {n:5,t:'Entradas, otros fuertes y bebidas',d:'Qué lleva cada producto y qué preguntarle al cliente.'},
  {n:4,t:'Combos y promos',d:'Qué trae cada combo, cambios de bebida y condiciones de las promos.'},
@@ -253,7 +253,12 @@ const TIMES=[['Alitas clásicas','15 a 17 min',17],['Chicken Burger','18 a 20 mi
 
 // Productos. s=etapa, c=categoría, p=precio (solo referencia), d=texto del menú, ll=qué lleva, cl=con el cliente, al=alérgenos visibles, t=tiempo de salida, v=venta
 const ITEMS=[
- {s:2,c:'Alas',n:'Piezas: 5, 10, 20, 30, 50 o 100',p:0,d:'Alas clásicas, boneless o mixtas, con 1 a 13 sabores según el tamaño.',ll:['Clásicas: alitas con hueso (bombón y parte plana del ala)','Boneless: cubos de pechuga apanados','Mixtas: clásicas y boneless (no aplica en 5 piezas ni en el combo Para Ti)','Sabores: 5 pz 1 · 10 pz 2 · 20 pz 4 · 30 pz 6 · 50 pz 10 · 100 pz 13'],cl:['¿Clásicas, boneless o mixtas?','¿Qué sabores?','¿Bañadas o con la salsa aparte? (las de mantequilla siempre van bañadas)','Plain = sin salsa'],t:'Clásicas 15 a 17 min · Boneless 8 min',v:'Ofrece papas y un dip para completar.'},
+ {s:2,c:'Piezas',n:'5 piezas',p:0,d:'Alas clásicas o boneless (no pueden ir mixtas), 1 sabor.',ll:['Todas alas clásicas (con hueso) o todas boneless','No pueden ir mixtas','1 sabor (1 de las 15 salsas)'],cl:['¿Alas clásicas o boneless?','¿Qué sabor?','¿Bañadas o con la salsa aparte? (las de mantequilla siempre van bañadas)','Plain = sin salsa'],t:'Clásicas 15 a 17 min · Boneless 8 min',v:'Ofrece papas y un dip para completar.'},
+ {s:2,c:'Piezas',n:'10 piezas',p:0,d:'Alas clásicas, boneless o mixtas, 2 sabors.',ll:['Alas clásicas (con hueso), boneless o mixtas','2 sabores (elige 2 de las 15 salsas)'],cl:['¿Alas clásicas, boneless o mixtas?','¿Qué 2 sabores?','¿Bañadas o con la salsa aparte? (las de mantequilla siempre van bañadas)','Plain = sin salsa'],t:'Clásicas 15 a 17 min · Boneless 8 min',v:'Ofrece papas y un dip para completar.'},
+ {s:2,c:'Piezas',n:'20 piezas',p:0,d:'Alas clásicas, boneless o mixtas, 4 sabors.',ll:['Alas clásicas (con hueso), boneless o mixtas','4 sabores (elige 4 de las 15 salsas)'],cl:['¿Alas clásicas, boneless o mixtas?','¿Qué 4 sabores?','¿Bañadas o con la salsa aparte? (las de mantequilla siempre van bañadas)','Plain = sin salsa'],t:'Clásicas 15 a 17 min · Boneless 8 min',v:'Ofrece papas y un dip para completar.'},
+ {s:2,c:'Piezas',n:'30 piezas',p:0,d:'Alas clásicas, boneless o mixtas, 6 sabors.',ll:['Alas clásicas (con hueso), boneless o mixtas','6 sabores (elige 6 de las 15 salsas)'],cl:['¿Alas clásicas, boneless o mixtas?','¿Qué 6 sabores?','¿Bañadas o con la salsa aparte? (las de mantequilla siempre van bañadas)','Plain = sin salsa'],t:'Clásicas 15 a 17 min · Boneless 8 min',v:'Ofrece papas y un dip para completar.'},
+ {s:2,c:'Piezas',n:'50 piezas',p:0,d:'Alas clásicas, boneless o mixtas, 10 sabors.',ll:['Alas clásicas (con hueso), boneless o mixtas','10 sabores (elige 10 de las 15 salsas)'],cl:['¿Alas clásicas, boneless o mixtas?','¿Qué 10 sabores?','¿Bañadas o con la salsa aparte? (las de mantequilla siempre van bañadas)','Plain = sin salsa'],t:'Clásicas 15 a 17 min · Boneless 8 min',v:'Ofrece papas y un dip para completar.'},
+ {s:2,c:'Piezas',n:'100 piezas',p:0,d:'Alas clásicas, boneless o mixtas, 13 sabors.',ll:['Alas clásicas (con hueso), boneless o mixtas','13 sabores (elige 13 de las 15 salsas)'],cl:['¿Alas clásicas, boneless o mixtas?','¿Qué 13 sabores?','¿Bañadas o con la salsa aparte? (las de mantequilla siempre van bañadas)','Plain = sin salsa'],t:'Clásicas 15 a 17 min · Boneless 8 min',v:'Ofrece papas y un dip para completar.'},
  {s:4,c:'Combos',n:'Para Ti',p:48500,d:'8 piezas clásicas o boneless (1 sabor) + papas personales + vegetales + dip + gaseosa.',ll:['8 piezas clásicas o boneless','1 sabor','Papas personales','Sticks de vegetales (apio y/o zanahoria)','1 dip','1 gaseosa'],cl:['No puede ir mixto: todas clásicas o todas boneless','Cambiar la gaseosa por cerveza: +$2.500'],v:'El combo individual completo.'},
  {s:4,c:'Combos',n:'Para Dos',p:91000,d:'16 piezas clásicas o boneless (3 sabores) + papas grandes + vegetales + 2 dips + 2 gaseosas.',ll:['16 piezas clásicas o boneless','3 sabores','Papas grandes','Sticks de vegetales (apio y/o zanahoria)','2 dips','2 gaseosas'],cl:['Cambiar cada gaseosa por cerveza: +$2.500'],v:'Al final ofrece la Torta de Chocolate para compartir.'},
  {s:4,c:'Combos',n:'Wing Station en Casa',p:99000,d:'25 piezas clásicas (3 sabores) + papas grandes + vegetales + dip.',ll:['25 piezas clásicas (con hueso)','3 sabores','Papas grandes','Sticks de vegetales (apio y/o zanahoria)','1 dip'],cl:['No trae bebidas: ofrécelas (la gaseosa 1.5 L es solo para domicilios y take out)'],v:'Ofrece las bebidas.'},
@@ -331,7 +336,7 @@ const FINAL=7;
 function cardsFor(st){
  const c=[],sv=x=>(x||'').replace('{nombre}',S.actual||'tu nombre');
  (LESSONS[st]||[]).forEach((b,i)=>{const t=b.h.replace(/^\d\.\s*/,'');c.push({id:`L${st}-${i}`,k:'Repaso · Etapa '+POSI(st),q:`¿Qué debes saber sobre «${t}»?`,hint:'Dilo en voz alta y luego voltea para comprobar.',b:(b.b?'<p>'+esc(b.b)+'</p>':'')+(b.l?ul(b.l):'')+(b.say?'<p><b>Cómo decirlo:</b> <i>“'+esc(sv(b.say))+'”</i></p>':'')})});
- if(st===2)ITEMS.filter(i=>i.c==='Alas').forEach(i=>c.push({id:'A'+i.id,k:'Alas',q:`Piden ${i.n}. ¿Qué le preguntas al cliente?`,hint:'Piensa en todas las preguntas antes de voltear.',b:ul(i.cl.map(esc))}));
+ if(st===2)ITEMS.filter(i=>i.c==='Piezas').forEach(i=>c.push({id:'A'+i.id,k:'Piezas',q:`Piden ${i.n}. ¿Qué le preguntas al cliente?`,hint:'Piensa en todas las preguntas antes de voltear.',b:ul(i.cl.map(esc))}));
  if(st===3)SAUCES.forEach((x,i)=>{
   c.push({id:'S'+i,k:'Salsas',q:`¿Cómo es la salsa ${x.n}?`,hint:'Qué tan picante es, si es seca o húmeda y de qué está hecha.',b:`<p><b>Picante:</b> ${HEAT[x.h]}<br><b>Tipo:</b> ${x.t}</p><p>${esc(x.d)}${x.l?'<br><b>Lleva:</b> '+esc(x.l):''}</p>`});
   c.push({id:'P'+i,k:'Abreviaciones POS',q:`¿Cuál es el código en el POS de ${x.n}?`,hint:'Escríbelo mentalmente como en la caja.',b:`<p class="big">${esc(POS[x.n]||'')}</p>`})});
@@ -471,7 +476,7 @@ function flavorTable(){return '<div class="card scroll"><table><thead><tr><th>Sa
 function timesHTML(){return '<div class="blk">'+TIMES.map(([n,t,m])=>`<div class="trow"><span>${n}</span><span class="tb"><i style="width:${m/20*100}%"></i></span><b>${t}</b></div>`).join('')+'</div>'}
 function renderLesson(){
  const e=E(P(),cur);let h=(LESSONS[cur]||[]).map(block).join('');
- if(cur===2)h+=ITEMS.filter(i=>i.c==='Alas').map(i=>itemHTML(i,false)).join('');
+ if(cur===2)h+=ITEMS.filter(i=>i.c==='Piezas').map(i=>itemHTML(i,false)).join('');
  if(cur===3)h+='<h2>Tabla de sabores</h2>'+flavorTable()+'<h2>Detalle de cada salsa</h2>'+SAUCES.map(sauceHTML).join('');
  if(cur===4){h+='<h2>Combos</h2>'+ITEMS.filter(i=>i.c==='Combos').map(i=>itemHTML(i)).join('')+'<h2>Promos</h2>'+ITEMS.filter(i=>i.c==='Promos').map(i=>itemHTML(i)).join('')}
  if(cur===5){['Entradas','Otros fuertes','Postre','Bebidas'].forEach(c=>{h+='<h2>'+c+'</h2>'+ITEMS.filter(i=>i.s===5&&i.c===c).map(i=>itemHTML(i)).join('')})}
@@ -515,8 +520,8 @@ function renderQ(){
 }
 
 // ---- Consulta rápida
-let cF='Alas';
-const CF=['Alas','Salsas','Entradas','Otros fuertes','Postre','Bebidas','Combos','Promos','Tiempos'];
+let cF='Piezas';
+const CF=['Piezas','Salsas','Entradas','Otros fuertes','Postre','Bebidas','Combos','Promos','Tiempos'];
 function renderConsulta(){
  $('#cChips').innerHTML=CF.map(k=>`<button type="button" data-cf="${k}" class="${cF===k?'on':''}">${k}</button>`).join('');
  const q=$('#q').value.trim().toLowerCase();let h='';
@@ -526,7 +531,7 @@ function renderConsulta(){
   h=its.map(i=>itemHTML(i)).join('')+ss.map(sauceHTML).join('')||'<p class="note">Sin resultados.</p>';
  }else if(cF==='Salsas')h=flavorTable()+SAUCES.map(sauceHTML).join('');
  else if(cF==='Tiempos')h=timesHTML();
- else{const c=[cF];h=ITEMS.filter(i=>c.includes(i.c)).map(i=>itemHTML(i)).join('');if(cF==='Alas')h=LESSONS[2].map(block).join('')+h}
+ else{const c=[cF];h=ITEMS.filter(i=>c.includes(i.c)).map(i=>itemHTML(i)).join('');if(cF==='Piezas')h=LESSONS[2].map(block).join('')+h}
  $('#cList').innerHTML=h;
 }
 
