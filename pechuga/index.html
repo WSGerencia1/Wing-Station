@@ -264,7 +264,7 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
       <div class="kpi"><b id="hKg">0</b><span>Kg recibidos</span></div>
       <div class="kpi"><b id="hAlert">0</b><span>Sobre el límite</span></div>
     </div>
-    <p class="muted">Muestra lo registrado desde este dispositivo. El archivo mensual en Google Drive reúne todas las tiendas.</p>
+    <p class="muted" id="hFuente"></p>
   </section>
   <section class="card">
     <h2>Registros</h2>
@@ -468,22 +468,56 @@ $("vReg").addEventListener("keydown", e=>{ if(e.key!=="Enter" || e.target.tagNam
   if (k>=0 && k<ins.length-1) ins[k+1].focus(); else $("btnNext").click(); });
 
 // ---------- Historial ----------
-function renderHist(){
-  const mes = $("hMes").value, t = $("hTienda").value;
-  const regs = load(LS_REG, []).filter(r=>r.fecha.slice(0,7)===mes && (!t || r.tienda===t)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
-  const sumReal = regs.reduce((a,r)=>a+r.real,0), sumDesp = regs.reduce((a,r)=>a+r.totalDesperdicios,0);
+const remoto = {};   // mes -> {regs, hora}
+async function cargarRemoto(mes){
+  if (!SYNC_URL) return null;
+  try {
+    const r = await fetch(`${SYNC_URL}?accion=historial&mes=${encodeURIComponent(mes)}&t=${Date.now()}`);
+    const j = await r.json();
+    if (!j.ok || !Array.isArray(j.registros)) return null;
+    remoto[mes] = { regs: j.registros, hora: new Date() };
+    // Marca como confirmados los registros locales que ya están en Drive
+    const ids = new Set(j.registros.map(x=>x.id)); const loc = load(LS_REG, []); let cambio = false;
+    loc.forEach(x=>{ if (ids.has(x.id) && !x.confirmado){ x.confirmado = true; x.enviado = true; cambio = true; } });
+    if (cambio) save(LS_REG, loc);
+    return remoto[mes];
+  } catch(e){ return null; }
+}
+async function renderHist(){
+  const mes = $("hMes").value;
+  pintarHist(mes);
+  $("hFuente").textContent = "Cargando registros de todas las tiendas…";
+  const r = await cargarRemoto(mes);
+  if ($("hMes").value !== mes) return;
+  pintarHist(mes);
+}
+function pintarHist(mes){
+  const t = $("hTienda").value, rm = remoto[mes];
+  const locales = load(LS_REG, []).filter(r=>r.fecha.slice(0,7)===mes);
+  let regs;
+  if (rm){
+    const ids = new Set(rm.regs.map(x=>x.id));
+    regs = rm.regs.map(x=>Object.assign({}, x, {enviado:true, sobreLimite: x.estado==="SOBRE EL LÍMITE"}))
+      .concat(locales.filter(x=>!ids.has(x.id)).map(x=>Object.assign({}, x, {enviado:false})));
+    $("hFuente").textContent = `Todas las tiendas, desde el archivo de Drive · actualizado ${rm.hora.toLocaleTimeString("es-CO",{hour:"numeric",minute:"2-digit"})}`;
+  } else {
+    regs = locales;
+    $("hFuente").textContent = SYNC_URL ? "Sin conexión con Drive: solo se ven los registros de este dispositivo." : "";
+  }
+  regs = regs.filter(r=>!t || r.tienda===t).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)) || String(b.creado||"").localeCompare(String(a.creado||"")));
+  const sumReal = regs.reduce((a,r)=>a+(+r.real||0),0), sumDesp = regs.reduce((a,r)=>a+(+r.totalDesperdicios||0),0);
   const m = sumReal>0 ? sumDesp/sumReal : NaN;
   $("hMerma").textContent = fmtP(m); $("hProc").textContent = regs.length;
   $("hKg").textContent = (sumReal/1000).toLocaleString("es-CO",{maximumFractionDigits:1});
   $("hAlert").textContent = regs.filter(r=>r.sobreLimite).length;
   const k=$("hkMerma"); k.classList.remove("ok","bad"); const tipos=[...new Set(regs.map(r=>r.tipo))]; if(isFinite(m) && tipos.length===1) k.classList.add(m*100>LIMITES[tipos[0]]?"bad":"ok");
   $("hBody").innerHTML = regs.length ? regs.map(r=>`<div class="rc ${r.sobreLimite?"bad":""}">
-    <div class="t">${esc(r.tienda)} · ${esc(r.tipo)}</div><div class="m">${fmtP(r.merma)}</div>
+    <div class="t">${esc(r.tienda)} · ${esc(r.tipo)}</div><div class="m">${fmtP(+r.merma)}</div>
     <div class="d">${esc(r.fecha)} · Factura ${esc(r.factura ?? r.lote ?? "")} · ${esc(r.nombre)}</div>
-    <div class="s"><span>Recibido ${fmtG(r.real)} · Desperdicios ${fmtG(r.totalDesperdicios)}</span>${r.enviado?'<span class="tag ok">Enviado a Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}</div></div>`).join("")
+    <div class="s"><span>Recibido ${fmtG(+r.real||0)} · Desperdicios ${fmtG(+r.totalDesperdicios||0)}</span>${r.enviado?'<span class="tag ok">En Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}</div></div>`).join("")
     : `<p class="muted">Sin registros en este mes.</p>`;
 }
-$("hMes").addEventListener("input", renderHist); $("hTienda").addEventListener("input", renderHist);
+$("hMes").addEventListener("input", renderHist); $("hTienda").addEventListener("input", ()=>pintarHist($("hMes").value));
 
 $("btnResend").addEventListener("click", async ()=>{
   if (!SYNC_URL){ toast("La conexión con Drive aún no está configurada."); return; }
