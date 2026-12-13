@@ -151,6 +151,24 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
 @media (max-width:480px){.hrow{grid-template-columns:1fr}}
 
 /* ===== Alitas ===== */
+main{padding-bottom:40px}
+.toast{bottom:24px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.hint{margin:10px 0 0;line-height:1.4}
+button.pri.wide{display:block;width:100%;margin-top:14px}
+section.card h2{margin-top:0}
+section.card h2:not(:first-child){margin-top:22px}
+.kpi span{display:block;margin-top:2px}
+.rc{grid-template-columns:1fr auto;gap:8px 12px;padding:12px 14px}
+.rc .t{font-size:18px;font-weight:800}
+.rc .t small{display:block;font-size:14px;font-weight:500;color:var(--mu);margin-top:2px}
+.rc .m{grid-row:auto;align-self:start;font-size:24px}
+.rc .nums{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--ch);border-radius:10px;padding:8px 10px}
+.rc .nums span{font-weight:700;font-size:15px;white-space:nowrap}
+.rc .nums small{display:block;font-size:12px;font-weight:600;color:var(--mu)}
+.rc .s{border-top:1px solid var(--bd);padding-top:6px}
+.cmp td,.cmp th{padding:10px 8px}
 :root{--pos:#15803d;--pos-l:#e7f6ec}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pos:#4ade80;--pos-l:#12291a}}
 :root[data-theme="dark"]{--pos:#4ade80;--pos-l:#12291a}
@@ -199,8 +217,11 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
     <input id="proveedor" list="provList" required placeholder="BIOS o escribe otro">
     <datalist id="provList"></datalist>
     <h2 style="margin-top:18px">Lo que llegó</h2>
-    <div class="line"><div class="nm">Kilos recibidos reales<small>Peso de la báscula al recibir</small></div><div class="unit" data-u="kg"><input id="kilos" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
-    <div class="line"><div class="nm">Bolsas recibidas reales<small>Cada bolsa trae <span class="pxb"></span> pares</small></div><div class="unit" data-u="und"><input id="bolsas" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div></div>
+    <div class="row">
+      <div><label for="kilos">Kilos recibidos</label><div class="unit" data-u="kg"><input id="kilos" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
+      <div><label for="bolsas">Bolsas recibidas</label><div class="unit" data-u="und"><input id="bolsas" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div></div>
+    </div>
+    <p class="muted hint">Kilos de la báscula al recibir. Cada bolsa trae <span class="pxb"></span> pares.</p>
     <div id="warns"></div>
   </section>
   <section class="card side">
@@ -214,7 +235,8 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
       <div class="kpi"><b id="oPar">—</b><span>Peso del par promedio</span></div>
       <div class="kpi"><b id="oKgB">—</b><span>Kilos por bolsa</span></div>
     </div>
-    <p class="muted">Peso del par = kilos × 1000 ÷ bolsas ÷ <span class="pxb"></span>. Merma = (peso del par − <span class="obj"></span>) ÷ <span class="obj"></span>. Igual que el formato en Excel: si sale negativa, llegó menos peso del pagado.</p>
+    <button class="pri wide" id="btnSave" type="button">Guardar recepción</button>
+    <p class="muted hint">Peso del par = kilos × 1000 ÷ bolsas ÷ <span class="pxb"></span>. Merma = (peso del par − <span class="obj"></span>) ÷ <span class="obj"></span>. Negativa = llegó menos peso.</p>
   </section>
 </form>
 
@@ -245,12 +267,6 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
 </div>
 </main>
 
-<div class="bar" id="bar">
-  <div class="in">
-    <div class="live" id="live"></div>
-    <button class="pri" id="btnSave" type="button">Guardar recepción</button>
-  </div>
-</div>
 <script>
 /* ===================== CONFIGURACIÓN ===================== */
 // URL del Apps Script desplegado como aplicación web (termina en /exec). Vacío = solo se guarda en el dispositivo.
@@ -317,8 +333,6 @@ function render(){
   const h = $("hero"); h.classList.remove("ok","bad");
   if (ok){ h.classList.add(b?"bad":sube(c.merma)?"pos":"ok"); $("oEstado").textContent = b ? "Bajo peso" : sube(c.merma) ? "Sobre el peso" : "Peso completo"; }
   else $("oEstado").textContent = "Faltan datos";
-  const lv = $("live"); lv.classList.toggle("bad", b); lv.classList.toggle("pos", ok && sube(c.merma));
-  lv.innerHTML = ok ? `<span>Merma</span> <b>${fmtP(c.merma)}</b> <span>· par ${fmtG(c.par)}</span>` : "";
   const w = [];
   if (b) w.push(["bad",`El par pesa ${fmtG(c.par)} y debería pesar ${OBJETIVO} g.`]);
   if (ok && (c.par < OBJETIVO*0.6 || c.par > OBJETIVO*1.4)) w.push(["warn","El peso del par se sale de lo normal. Revisa si los kilos y las bolsas están bien escritos."]);
@@ -413,7 +427,7 @@ function renderHist(){
   const s = tot(regs), b = regs.length && bajo(s.merma);
   $("hMerma").textContent = regs.length ? fmtP(s.merma) : "—";
   $("hPar").textContent = regs.length ? fmtG(s.par) : "—";
-  $("hKg").textContent = s.kg.toLocaleString("es-CO",{maximumFractionDigits:1});
+  $("hKg").textContent = s.kg.toLocaleString("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2});
   $("hkMerma").classList.remove("ok","bad","pos");
   if (regs.length) $("hkMerma").classList.add(b?"bad":sube(s.merma)?"pos":"ok");
   const st = remoto[mes], src = $("hSrc");
@@ -424,12 +438,12 @@ function renderHist(){
   const porT = TIENDAS.map(x=>({x, s:tot(todos.filter(r=>r.tienda===x))})).filter(o=>o.s.n);
   todos.filter(r=>!TIENDAS.includes(r.tienda)).forEach(r=>{ if(!porT.some(o=>o.x===r.tienda)) porT.push({x:r.tienda, s:tot(todos.filter(q=>q.tienda===r.tienda))}); });
   const all = tot(todos);
-  const fila = (n,o,cls="") => `<tr class="${cls}"><td>${esc(n)}</td><td>${o.n}</td><td>${o.kg.toLocaleString("es-CO",{maximumFractionDigits:1})}</td><td class="hm">${o.b.toLocaleString("es-CO")}</td><td>${fmtG(o.par)}</td><td class="${bajo(o.merma)?"bad":sube(o.merma)?"pos":"ok"}">${fmtP(o.merma)}</td></tr>`;
-  $("hCmp").innerHTML = porT.length ? `<table class="cmp"><thead><tr><th>Tienda</th><th>Facturas</th><th>Kilos</th><th class="hm">Bolsas</th><th>Peso del par</th><th>Merma</th></tr></thead><tbody>${porT.map(o=>fila(o.x,o.s)).join("")}${porT.length>1?fila("Todas las tiendas",all,"tot"):""}</tbody></table>` : `<p class="muted">Sin recepciones en este mes.</p>`;
+  const fila = (n,o,cls="") => `<tr class="${cls}"><td>${esc(n)}</td><td class="hm">${o.n}</td><td class="hm">${o.kg.toLocaleString("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="hm">${o.b.toLocaleString("es-CO")}</td><td>${fmtG(o.par)}</td><td class="${bajo(o.merma)?"bad":sube(o.merma)?"pos":"ok"}">${fmtP(o.merma)}</td></tr>`;
+  $("hCmp").innerHTML = porT.length ? `<table class="cmp"><thead><tr><th>Tienda</th><th class="hm">Facturas</th><th class="hm">Kilos</th><th class="hm">Bolsas</th><th>Peso del par</th><th>Merma</th></tr></thead><tbody>${porT.map(o=>fila(o.x,o.s)).join("")}${porT.length>1?fila("Todas las tiendas",all,"tot"):""}</tbody></table>` : `<p class="muted">Sin recepciones en este mes.</p>`;
   $("hBody").innerHTML = regs.length ? regs.map(r=>`<div class="rc ${bajo(num(r.merma))?"bad":sube(num(r.merma))?"pos":""}">
-    <div class="t">${esc(r.tienda)} · Factura ${esc(r.factura)}</div><div class="m">${fmtP(num(r.merma))}</div>
-    <div class="d">${esc(r.fecha)} · ${esc(r.proveedor||"")}</div>
-    <div class="s"><span>${fmtKg(num(r.kilos))} · ${num(r.bolsas)} bolsas · par ${fmtG(num(r.par))}</span><span>${r.enviado?'<span class="tag ok">En Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}${r.local?` <button class="x" type="button" data-del="${esc(r.id)}">Eliminar</button>`:""}</span></div></div>`).join("")
+    <div class="t">${esc(r.tienda)}<small>Factura ${esc(r.factura)} · ${esc(r.fecha)} · ${esc(r.proveedor||"")}</small></div><div class="m">${fmtP(num(r.merma))}</div>
+    <div class="nums"><span><small>Kilos</small>${fmtKg(num(r.kilos))}</span><span><small>Bolsas</small>${num(r.bolsas).toLocaleString("es-CO")}</span><span><small>Peso del par</small>${fmtG(num(r.par))}</span></div>
+    <div class="s"><span>${r.enviado?'<span class="tag ok">En Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}${r.local?` <button class="x" type="button" data-del="${esc(r.id)}">Eliminar</button>`:""}</span></div></div>`).join("")
     : `<p class="muted">Sin recepciones en este mes.</p>`;
 }
 async function cargarHist(){
@@ -455,7 +469,7 @@ $("btnResend").addEventListener("click", async ()=>{
 
 // ---------- Pestañas ----------
 function tab(h){
-  $("vReg").classList.toggle("hide", h); $("vHist").classList.toggle("hide", !h); $("bar").classList.toggle("hide", h);
+  $("vReg").classList.toggle("hide", h); $("vHist").classList.toggle("hide", !h); 
   $("tabReg").classList.toggle("on", !h); $("tabHist").classList.toggle("on", h);
   if (h) cargarHist(); window.scrollTo({top:0});
 }
