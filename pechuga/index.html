@@ -206,9 +206,8 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
     <select id="tienda" required></select>
     <p class="muted" id="tiendaNota" style="margin:6px 0 0"></p>
     <label for="nombre">¿Quién procesa?</label>
-    <input id="nombre" list="nomList" required placeholder="Nombre y apellido" autocomplete="off">
+    <input id="nombre" list="nomList" required placeholder="Elige de la lista o escribe uno nuevo" autocomplete="off">
     <datalist id="nomList"></datalist>
-    <div class="sug" id="nomSug"></div>
     <label>¿Qué materia prima llegó?</label>
     <div class="chips two" id="tipoChips"></div>
     <input type="hidden" id="tipo">
@@ -217,9 +216,8 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
       <div><label for="factura">Número de factura</label><input id="factura" required placeholder="Ej. FE-7893"></div>
     </div>
     <label for="proveedor">Proveedor</label>
-    <input id="proveedor" list="provList" required placeholder="Ej. OLIMPICO">
+    <input id="proveedor" list="provList" required placeholder="Elige de la lista o escribe otro">
     <datalist id="provList"></datalist>
-    <div class="sug" id="provSug"></div>
   </section>
 
   <!-- Paso 2 -->
@@ -338,13 +336,8 @@ function pintarSug(){
   const x = sugs(); const provs = [...new Set([...x.proveedores, ...PROVEEDORES].map(v=>v.toUpperCase()))];
   $("nomList").innerHTML = x.nombres.map(v=>`<option value="${esc(v)}">`).join("");
   $("provList").innerHTML = provs.map(v=>`<option value="${esc(v)}">`).join("");
-  const chips = (vals, cur) => vals.slice(0,8).map(v=>`<button type="button" class="${v.toUpperCase()===normN(cur).toUpperCase()?"on":""}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
-  $("nomSug").innerHTML = chips(x.nombres, $("nombre").value);
-  $("provSug").innerHTML = chips(provs, $("proveedor").value);
 }
-$("nomSug").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; $("nombre").value=b.dataset.v; $("nombre").classList.remove("err"); pintarSug(); render(); });
-$("provSug").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; $("proveedor").value=b.dataset.v; $("proveedor").classList.remove("err"); pintarSug(); render(); });
-$("nombre").addEventListener("input", pintarSug); $("proveedor").addEventListener("input", pintarSug);
+
 $("tipoChips").innerHTML = Object.keys(LIMITES).map(k=>`<button type="button" data-t="${k}">${k}<small>Máx. ${LIMITES[k]} % de merma</small></button>`).join("");
 function setTipo(v){ $("tipo").value = v||""; document.querySelectorAll("#tipoChips button").forEach(b=>b.classList.toggle("on", b.dataset.t===v)); $("tipoChips").classList.remove("err"); render(); }
 $("tipoChips").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) setTipo(b.dataset.t); });
