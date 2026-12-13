@@ -461,6 +461,8 @@ setInterval(function(){if(COLA.length)sincronizar()},60000);
 /* Historial desde Drive: al abrir y al cambiar de mes o tienda se traen los registros de la tienda.
    Así la app no depende de lo guardado en el navegador. Lo que este equipo tenga y Drive no, se reenvía. */
 const TRAIDO={};
+/* La lectura vive en el proyecto «Registro Horas WS»; el envío sigue por SYNC_URL. */
+const HIST_URL='https://script.google.com/macros/s/AKfycbzuKNB7GSgbWnb_mJtnukjAGT7Sxf5p4MWIs01_mUO8rbNQUvcKQK7OfWALUsFIqjrHag/exec';
 function desdeDrive(x){
  if(!x||!x.n||!x.a||!/^\d{4}-\d{2}-\d{2}$/.test(x.d||''))return null;
  const id=Number(x.id);if(!isFinite(id)||!id)return null;
@@ -475,7 +477,7 @@ async function traerDrive(){
  if(!ti||!mes||!(tiendaFija()||$('t').value)||navigator.onLine===false)return;
  const k=ti+'|'+mes;if(TRAIDO[k])return;TRAIDO[k]=1;
  let j;
- try{const rs=await fetch(SYNC_URL+'?accion=historial&tienda='+encodeURIComponent(ti)+'&mes='+encodeURIComponent(mes));j=await rs.json()}
+ try{const rs=await fetch(HIST_URL+'?accion=historial&tienda='+encodeURIComponent(ti)+'&mes='+encodeURIComponent(mes));j=await rs.json()}
  catch(e){TRAIDO[k]=0;return}
  if(!j||!j.ok||!Array.isArray(j.registros)){TRAIDO[k]=0;return}
  const ids=new Set(R.map(r=>String(r.id))),enDrive=new Set(j.registros.map(x=>String(x.id))),
