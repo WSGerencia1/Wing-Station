@@ -99,7 +99,13 @@ main>section{display:none}main>section.on{display:block;animation:up .25s ease b
 .trow .tb{height:14px;background:var(--pale);border-radius:8px;overflow:hidden}.trow .tb i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,var(--or));border-radius:8px}
 .trow b{white-space:nowrap}
 .fc{min-height:260px;border-radius:22px;background:linear-gradient(135deg,#0b8995,#2cc4d2);color:#fff;padding:24px 22px;display:flex;flex-direction:column;justify-content:center;gap:10px;border:0;width:100%;text-align:left;font-weight:400;box-shadow:0 12px 26px -12px rgba(11,137,149,.8);margin-top:12px}
-.fc.back{background:linear-gradient(135deg,#0a5c66,#0b8995)}
+.fc.back{background:var(--card);color:var(--ink);border:2px solid var(--ac);justify-content:flex-start}
+.fc.back .k{color:var(--ok)}
+.fc .qq{font-size:15px;font-weight:700;color:var(--soft)}
+.fc .hint{font-size:16px;opacity:.95}
+.fc .tap{font-size:14px;font-weight:700;margin-top:6px;background:rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;align-self:flex-start}
+.fc .b p{margin:6px 0}
+.fc .big{font-size:40px;font-weight:800;color:var(--ok);margin:8px 0}
 .fc .k{font-size:14px;opacity:.9;font-weight:700}
 .fc .f{font-size:clamp(24px,5vw,32px);font-weight:800;line-height:1.15}
 .fc .b{font-size:17px;line-height:1.5}
@@ -321,12 +327,14 @@ const FINAL=7;
 
 // ================= TARJETAS =================
 function cardsFor(st){
- const c=[];
- (LESSONS[st]||[]).forEach((b,i)=>c.push({id:`L${st}-${i}`,k:'Etapa '+POSI(st),f:b.h.replace(/^\d\.\s*/,''),b:(b.b?esc(b.b):'')+(b.l?ul(b.l):'')+(b.say?'<p><i>“'+esc(b.say.replace('{nombre}',S.actual||'tu nombre'))+'”</i></p>':'')}));
- if(st===2)ITEMS.filter(i=>i.c==='Alas').forEach(i=>c.push({id:'A'+i.id,k:'Alas',f:'Lo que debes preguntar',b:ul(i.cl.map(esc))}));
- if(st===3)SAUCES.forEach((s,i)=>c.push({id:'S'+i,k:'Salsa',f:s.n,b:`<b>${HEAT[s.h]} · ${s.t} · POS: ${POS[s.n]}</b><br>${esc(s.d)}${s.l?'<br>Lleva: '+esc(s.l):''}`}));
- if(st===4||st===5)ITEMS.filter(i=>i.s===st).forEach(i=>c.push({id:'I'+i.id,k:i.c,f:i.n,b:ul(i.ll.map(esc))+(i.cl.length?'<b>Con el cliente:</b> '+i.cl.map(esc).join(' · '):'')}));
- if(st===6)TIMES.forEach(([n,t],i)=>c.push({id:'T'+i,k:'Tiempo de salida',f:n,b:'<span style="font-size:30px;font-weight:800">'+t+'</span>'}));
+ const c=[],sv=x=>(x||'').replace('{nombre}',S.actual||'tu nombre');
+ (LESSONS[st]||[]).forEach((b,i)=>{const t=b.h.replace(/^\d\.\s*/,'');c.push({id:`L${st}-${i}`,k:'Repaso · Etapa '+POSI(st),q:`¿Qué debes saber sobre «${t}»?`,hint:'Dilo en voz alta y luego voltea para comprobar.',b:(b.b?'<p>'+esc(b.b)+'</p>':'')+(b.l?ul(b.l):'')+(b.say?'<p><b>Cómo decirlo:</b> <i>“'+esc(sv(b.say))+'”</i></p>':'')})});
+ if(st===2)ITEMS.filter(i=>i.c==='Alas').forEach(i=>c.push({id:'A'+i.id,k:'Alas',q:`Piden ${i.n}. ¿Qué le preguntas al cliente?`,hint:'Piensa en todas las preguntas antes de voltear.',b:ul(i.cl.map(esc))}));
+ if(st===3)SAUCES.forEach((x,i)=>{
+  c.push({id:'S'+i,k:'Salsas',q:`¿Cómo es la salsa ${x.n}?`,hint:'Qué tan picante es, si es seca o húmeda y de qué está hecha.',b:`<p><b>Picante:</b> ${HEAT[x.h]}<br><b>Tipo:</b> ${x.t}</p><p>${esc(x.d)}${x.l?'<br><b>Lleva:</b> '+esc(x.l):''}</p>`});
+  c.push({id:'P'+i,k:'Abreviaciones POS',q:`¿Cuál es el código en el POS de ${x.n}?`,hint:'Escríbelo mentalmente como en la caja.',b:`<p class="big">${esc(POS[x.n]||'')}</p>`})});
+ if(st===4||st===5)ITEMS.filter(i=>i.s===st).forEach(i=>c.push({id:'I'+i.id,k:i.c,q:`¿Qué lleva ${i.n}?`,hint:i.cl.length?'Y qué tienes que preguntarle o decirle al cliente.':'Nombra todo lo que trae.',b:'<p><b>Lleva:</b></p>'+ul(i.ll.map(esc))+(i.cl.length?'<p><b>Con el cliente:</b></p>'+ul(i.cl.map(esc)):'')}));
+ if(st===6)TIMES.forEach(([n,t],i)=>c.push({id:'T'+i,k:'Tiempos de salida',q:`¿Cuánto tarda en salir ${n}?`,hint:'Es lo que le dices al cliente al confirmar la orden.',b:`<p class="big">${t}</p>`}));
  return c;
 }
 
@@ -473,13 +481,13 @@ let deck=[],ci=0,flip=false;
 function loadDeck(){const p=P();deck=shuf(cardsFor(cur).filter(c=>!p.sabe[c.id]));ci=0;flip=false}
 function showCard(){
  const p=P(),all=cardsFor(cur),known=all.filter(c=>p.sabe[c.id]).length;
- let h=`<p class="note" style="margin-top:12px">Toca la tarjeta para ver la respuesta. Dominadas: ${known} de ${all.length}</p>`;
+ let h=`<p class="note" style="margin-top:12px">Lee la pregunta, respóndela en tu mente y toca la tarjeta. Dominadas: ${known} de ${all.length}</p>`;
  if(!deck.length){
   const e=E(p,cur);if(!e.tarjetas){e.tarjetas=true;save()}
   h+=`<div class="card done-msg"><h3>¡Mazo completo!</h3><p>Ya dominas todas las tarjetas de esta etapa.</p><button type="button" data-tab="quiz">Presentar el quiz</button><div><button class="link" type="button" id="cReset">Repasar todo otra vez</button></div></div>`;
  }else{
   const c=deck[ci%deck.length];
-  h+=`<button class="fc${flip?' back':''}" id="card" type="button">${flip?`<span class="k">${esc(c.k)}</span><span class="f" style="font-size:22px">${esc(c.f)}</span><div class="b">${c.b}</div>`:`<span class="k">${esc(c.k)}</span><span class="f">${esc(c.f)}</span><span class="note" style="color:#e0f7f9">Toca para voltear</span>`}</button>
+  h+=`<button class="fc${flip?' back':''}" id="card" type="button">${flip?`<span class="k">Respuesta</span><span class="qq">${esc(c.q)}</span><div class="b">${c.b}</div>`:`<span class="k">${esc(c.k)}</span><span class="f">${esc(c.q)}</span><span class="hint">${esc(c.hint)}</span><span class="tap">👆 Toca para ver la respuesta</span>`}</button>
   <div class="row"><button class="ghost" id="cAgain" type="button">Aún no</button><button id="cKnow" type="button">Me la sé</button></div>`;
  }
  $('#stBody').innerHTML=h;
