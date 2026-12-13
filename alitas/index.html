@@ -183,8 +183,6 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
     <h2>Recepción de alitas</h2>
     <label for="tienda">Tienda</label>
     <select id="tienda" required></select>
-    <label for="nombre">¿Quién recibe?</label>
-    <input id="nombre" required placeholder="Nombre y apellido">
     <div class="row">
       <div><label for="fecha">Fecha de recibo</label><input id="fecha" type="date" required></div>
       <div><label for="factura">Número de factura</label><input id="factura" required placeholder="Ej. FE-7893"></div>
@@ -195,8 +193,6 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
     <h2 style="margin-top:18px">Lo que llegó</h2>
     <div class="line"><div class="nm">Kilos recibidos reales<small>Peso de la báscula al recibir</small></div><div class="unit" data-u="kg"><input id="kilos" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
     <div class="line"><div class="nm">Bolsas recibidas reales<small>Cada bolsa trae <span class="pxb"></span> pares</small></div><div class="unit" data-u="und"><input id="bolsas" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div></div>
-    <div class="calc"><span>Kilos esperados<br><small>bolsas × <span class="pxb"></span> pares × <span class="obj"></span> g</small></span><span id="oEsp">—</span></div>
-    <div class="calc"><span>Diferencia</span><span id="oDif">—</span></div>
     <div id="warns"></div>
   </section>
   <section class="card side">
@@ -223,11 +219,10 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
       <div><label for="hTienda">Tienda</label><select id="hTienda"></select></div>
     </div>
     <div class="src" id="hSrc"><i></i><span>Cargando datos de Drive…</span></div>
-    <div class="kpis k4">
+    <div class="kpis">
       <div class="kpi main" id="hkMerma"><b id="hMerma">—</b><span>Merma del mes</span></div>
       <div class="kpi"><b id="hPar">—</b><span>Peso del par promedio</span></div>
       <div class="kpi"><b id="hKg">0</b><span>Kilos recibidos</span></div>
-      <div class="kpi" id="hkDif"><b id="hDif">0</b><span>Kilos de diferencia</span></div>
     </div>
   </section>
   <section class="card">
@@ -265,8 +260,8 @@ const $ = id => document.getElementById(id);
 const LS_REG = "alitas.registros.v1", LS_PREF = "alitas.prefs.v1";
 const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : 0; };
 const fmtKg = (n,d=2) => isFinite(n) ? n.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d}) + " kg" : "—";
-const fmtG = n => isFinite(n) ? n.toLocaleString("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1}) + " g" : "—";
-const fmtP = n => isFinite(n) ? (n>0?"+":"") + (n*100).toLocaleString("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1}) + " %" : "—";
+const fmtG = n => isFinite(n) ? n.toLocaleString("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " g" : "—";
+const fmtP = n => isFinite(n) ? (n>0?"+":n<0?"−":"") + Math.abs(n*100).toLocaleString("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " %" : "—";
 const fmtD = n => isFinite(n) ? (n>0?"+":n<0?"−":"") + fmtKg(Math.abs(n)) : "—";
 const hoy = () => { const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
@@ -300,16 +295,13 @@ document.querySelectorAll(".obj").forEach(e=>e.textContent=OBJETIVO);
 function setDefaults(){
   const pref = load(LS_PREF, {});
   $("fecha").value = hoy(); $("fecha").max = hoy();
-  $("tienda").value = pref.tienda || ""; $("nombre").value = pref.nombre || ""; $("proveedor").value = pref.proveedor || "";
+  $("tienda").value = pref.tienda || ""; $("proveedor").value = pref.proveedor || "";
   if (pref.tienda) $("hTienda").value = pref.tienda;
 }
 setDefaults();
 
 function render(){
   const c = calc(), ok = c.kilos>0 && c.bolsas>0, b = ok && bajo(c.merma);
-  $("oEsp").textContent = c.bolsas>0 ? fmtKg(c.esp) : "—";
-  $("oDif").textContent = ok ? fmtD(c.dif) : "—";
-  $("oDif").style.color = ok && c.dif<0 ? "var(--bad)" : "";
   $("oMerma").textContent = ok ? fmtP(c.merma) : "—";
   $("oPar").textContent = ok ? fmtG(c.par) : "—";
   $("oKgB").textContent = ok ? fmtKg(c.kilos/c.bolsas) : "—";
@@ -317,9 +309,9 @@ function render(){
   if (ok){ h.classList.add(b?"bad":"ok"); $("oEstado").textContent = b ? "Bajo peso" : "Peso completo"; }
   else $("oEstado").textContent = "Faltan datos";
   const lv = $("live"); lv.classList.toggle("bad", b);
-  lv.innerHTML = ok ? `<span>Merma</span> <b>${fmtP(c.merma)}</b> <span>· ${fmtD(c.dif)}</span>` : "";
+  lv.innerHTML = ok ? `<span>Merma</span> <b>${fmtP(c.merma)}</b> <span>· par ${fmtG(c.par)}</span>` : "";
   const w = [];
-  if (b) w.push(["bad",`Llegaron ${fmtKg(-c.dif)} menos de lo esperado: el par pesa ${fmtG(c.par)} y debería pesar ${OBJETIVO} g.`]);
+  if (b) w.push(["bad",`El par pesa ${fmtG(c.par)} y debería pesar ${OBJETIVO} g.`]);
   if (ok && (c.par < OBJETIVO*0.6 || c.par > OBJETIVO*1.4)) w.push(["warn","El peso del par se sale de lo normal. Revisa si los kilos y las bolsas están bien escritos."]);
   $("warns").innerHTML = w.map(([t,x])=>`<div class="msg ${t}">${x}</div>`).join("");
 }
@@ -332,7 +324,7 @@ render();
 // ---------- Guardar y enviar a Drive ----------
 function validate(){
   const bad = [];
-  ["tienda","nombre","fecha","factura","proveedor","kilos","bolsas"].forEach(id=>{ const el=$(id), v=el.value.trim();
+  ["tienda","fecha","factura","proveedor","kilos","bolsas"].forEach(id=>{ const el=$(id), v=el.value.trim();
     const ko = !v || ((id==="kilos"||id==="bolsas") && num(v)<=0) || (id==="fecha" && v>hoy()) || (id==="bolsas" && !Number.isInteger(num(v)));
     el.classList.toggle("err", ko); if (ko) bad.push(el); });
   if (bad.length){ bad[0].focus(); bad[0].scrollIntoView({block:"center"}); toast($("fecha").value>hoy() ? "La fecha no puede ser futura." : "Completa los campos marcados."); return null; }
@@ -343,10 +335,9 @@ function buildRecord(c){
   return {
     id: (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(16).slice(2)),
     creado: new Date().toISOString(),
-    tienda: $("tienda").value, nombre: $("nombre").value.trim(), fecha: $("fecha").value,
+    tienda: $("tienda").value, fecha: $("fecha").value,
     factura: $("factura").value.trim(), proveedor: $("proveedor").value.trim().toUpperCase(),
-    kilos: c.kilos, bolsas: c.bolsas, par: r4(c.par), merma: r4(c.merma),
-    esperado: r4(c.esp), diferencia: r4(c.dif), bajoPeso: bajo(c.merma),
+    kilos: c.kilos, bolsas: c.bolsas, par: r4(c.par), merma: r4(c.merma), bajoPeso: bajo(c.merma),
     enviado: false
   };
 }
@@ -368,7 +359,7 @@ async function guardar(){
   dupOk = "";
   const btn = $("btnSave"); btn.disabled = true; btn.textContent = "Guardando…";
   const regs = load(LS_REG, []); regs.push(rec); save(LS_REG, regs);
-  save(LS_PREF, { tienda:rec.tienda, nombre:rec.nombre, proveedor:rec.proveedor });
+  save(LS_PREF, { tienda:rec.tienda, proveedor:rec.proveedor });
   const ok = await send(rec); if (ok) marcar(rec.id, "enviado", true);
   btn.disabled = false; btn.textContent = "Guardar recepción";
   toast(ok ? `Recepción guardada y enviada a Drive · merma ${fmtP(rec.merma)}`
@@ -414,9 +405,8 @@ function renderHist(){
   $("hMerma").textContent = regs.length ? fmtP(s.merma) : "—";
   $("hPar").textContent = regs.length ? fmtG(s.par) : "—";
   $("hKg").textContent = s.kg.toLocaleString("es-CO",{maximumFractionDigits:1});
-  $("hDif").textContent = regs.length ? fmtD(s.dif).replace(" kg","") : "0";
-  $("hkMerma").classList.remove("ok","bad"); $("hkDif").classList.remove("ok","bad");
-  if (regs.length){ $("hkMerma").classList.add(b?"bad":"ok"); $("hkDif").classList.add(s.dif<0?"bad":"ok"); }
+  $("hkMerma").classList.remove("ok","bad");
+  if (regs.length) $("hkMerma").classList.add(b?"bad":"ok");
   const st = remoto[mes], src = $("hSrc");
   src.classList.toggle("on", !!(st && st.ok));
   src.lastElementChild.textContent = !SYNC_URL ? "Muestra solo lo registrado desde este dispositivo: falta conectar el archivo de Drive."
@@ -425,12 +415,12 @@ function renderHist(){
   const porT = TIENDAS.map(x=>({x, s:tot(todos.filter(r=>r.tienda===x))})).filter(o=>o.s.n);
   todos.filter(r=>!TIENDAS.includes(r.tienda)).forEach(r=>{ if(!porT.some(o=>o.x===r.tienda)) porT.push({x:r.tienda, s:tot(todos.filter(q=>q.tienda===r.tienda))}); });
   const all = tot(todos);
-  const fila = (n,o,cls="") => `<tr class="${cls}"><td>${esc(n)}</td><td>${o.n}</td><td>${o.kg.toLocaleString("es-CO",{maximumFractionDigits:1})}</td><td class="hm">${o.b.toLocaleString("es-CO")}</td><td>${fmtG(o.par)}</td><td class="${bajo(o.merma)?"bad":"ok"}">${fmtP(o.merma)}</td><td class="${o.dif<0?"bad":"ok"}">${fmtD(o.dif)}</td></tr>`;
-  $("hCmp").innerHTML = porT.length ? `<table class="cmp"><thead><tr><th>Tienda</th><th>Facturas</th><th>Kilos</th><th class="hm">Bolsas</th><th>Peso del par</th><th>Merma</th><th>Diferencia</th></tr></thead><tbody>${porT.map(o=>fila(o.x,o.s)).join("")}${porT.length>1?fila("Todas las tiendas",all,"tot"):""}</tbody></table>` : `<p class="muted">Sin recepciones en este mes.</p>`;
+  const fila = (n,o,cls="") => `<tr class="${cls}"><td>${esc(n)}</td><td>${o.n}</td><td>${o.kg.toLocaleString("es-CO",{maximumFractionDigits:1})}</td><td class="hm">${o.b.toLocaleString("es-CO")}</td><td>${fmtG(o.par)}</td><td class="${bajo(o.merma)?"bad":"ok"}">${fmtP(o.merma)}</td></tr>`;
+  $("hCmp").innerHTML = porT.length ? `<table class="cmp"><thead><tr><th>Tienda</th><th>Facturas</th><th>Kilos</th><th class="hm">Bolsas</th><th>Peso del par</th><th>Merma</th></tr></thead><tbody>${porT.map(o=>fila(o.x,o.s)).join("")}${porT.length>1?fila("Todas las tiendas",all,"tot"):""}</tbody></table>` : `<p class="muted">Sin recepciones en este mes.</p>`;
   $("hBody").innerHTML = regs.length ? regs.map(r=>`<div class="rc ${r.bajoPeso||bajo(num(r.merma))?"bad":""}">
     <div class="t">${esc(r.tienda)} · Factura ${esc(r.factura)}</div><div class="m">${fmtP(num(r.merma))}</div>
-    <div class="d">${esc(r.fecha)} · ${esc(r.proveedor||"")}${r.nombre?" · "+esc(r.nombre):""}</div>
-    <div class="s"><span>${fmtKg(num(r.kilos))} · ${num(r.bolsas)} bolsas · par ${fmtG(num(r.par))} · ${fmtD(num(r.diferencia))}</span><span>${r.enviado?'<span class="tag ok">En Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}${r.local?` <button class="x" type="button" data-del="${esc(r.id)}">Eliminar</button>`:""}</span></div></div>`).join("")
+    <div class="d">${esc(r.fecha)} · ${esc(r.proveedor||"")}</div>
+    <div class="s"><span>${fmtKg(num(r.kilos))} · ${num(r.bolsas)} bolsas · par ${fmtG(num(r.par))}</span><span>${r.enviado?'<span class="tag ok">En Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}${r.local?` <button class="x" type="button" data-del="${esc(r.id)}">Eliminar</button>`:""}</span></div></div>`).join("")
     : `<p class="muted">Sin recepciones en este mes.</p>`;
 }
 async function cargarHist(){
