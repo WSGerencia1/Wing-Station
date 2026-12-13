@@ -611,7 +611,7 @@ function renderEquipo(){
  tb.innerHTML=`<div class="card scroll"><table class="stack"><thead><tr><th>Mesero</th><th>Total</th>${STAGES.map((s,i)=>`<th>E${i+1}</th>`).join('')}<th>Actualizado</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${esc(r.nombre)}</td><td><b>${esc(r.total)}%</b></td>${(r.etapas||[]).map(x=>`<td>${x===100?'✓':esc(x)+'%'}</td>`).join('')}<td>${r.actualizado?esc(new Date(r.actualizado).toLocaleDateString('es-CO')):''}</td></tr>`).join(''):'<tr><td colspan="10">Todavía nadie ha guardado progreso.</td></tr>'}</tbody></table></div>`;
 }
 // Envío del avance a la hoja de Google (versión web). Vacío = no envía.
-const SYNC_URL='';
+const SYNC_URL='https://script.google.com/macros/s/AKfycbw12UNJvIancJA0zb_WLhiQ1IXD7X-tI4Tju0WDO8dHy0V0VQ0003pBfU4t8GXi-uOmlQ/exec';
 let dev='';try{dev=localStorage.getItem('ws-cap-dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('ws-cap-dev',dev)}}catch(e){}
 let sheetT=null;
 function reforzar(miss){const c={};miss.forEach(q=>{c[q.st]=(c[q.st]||0)+1});return STAGES.filter(x=>c[x.n]).map(x=>({etapa:'Etapa '+POSI(x.n)+' · '+x.t,n:c[x.n]})).sort((a,b)=>b.n-a.n)}
