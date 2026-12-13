@@ -145,7 +145,6 @@ label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:10px
   <nav>
     <a href="#plan" data-v="plan">Mi plan</a>
     <a href="#consulta" data-v="consulta">Consulta rápida</a>
-    <a href="#equipo" data-v="equipo">Equipo</a>
   </nav>
 </div></div></header>
 
@@ -347,9 +346,10 @@ function cardsFor(st){
 
 // ================= PREGUNTAS =================
 const pick=(pool,n,not)=>shuf([...new Set(pool)].filter(x=>!not.includes(x))).slice(0,n);
-const mc=(q,ok,wrong,ex)=>({q,ok,opts:shuf([ok,...wrong]),ex});
+let QST=0;
+const mc=(q,ok,wrong,ex)=>({q,ok,opts:shuf([ok,...wrong]),ex,st:QST});
 function qsFor(st){
- const Q=[],all=st===FINAL,has=n=>all||st===n;
+ const Q=[],all=st===FINAL,has=n=>{const r=all||st===n;if(r)QST=n;return r};
  if(has(1)){
   Q.push(mc('¿Cómo recibes a un cliente?','Con una bienvenida cálida a Wing Station y diciendo mi nombre',['Le entrego la carta sin decir nada','Le pregunto de una vez qué va a pedir','Espero a que me llame'],'La bienvenida cálida con tu nombre es el primer paso del servicio.'));
   Q.push(mc('El cliente terminó de ordenar. ¿Qué haces?','Le repito el pedido y le digo cuánto tardará',['Voy directo a la cocina','Le cobro de una vez','Le pregunto si quiere algo más y me voy'],'Confirmar la orden y el tiempo es parte fundamental del servicio.'));
@@ -504,7 +504,7 @@ function showCard(){
 
 // ---- Quiz
 let QZ=null;
-function startQuiz(){const pool=shuf(qsFor(cur));QZ={qs:pool.slice(0,cur===FINAL?20:10),i:0,ok:0,ans:null};renderQ()}
+function startQuiz(){const pool=shuf(qsFor(cur));QZ={qs:pool.slice(0,cur===FINAL?20:10),i:0,ok:0,ans:null,miss:[]};renderQ()}
 function renderQ(){
  const b=$('#stBody');
  if(!QZ){const e=E(P(),cur);b.innerHTML=`<div class="card done-msg"><h3>Quiz de la etapa</h3><p>${cur===FINAL?20:10} preguntas. Necesitas 80% para aprobar.${e.mejor?' Tu mejor resultado: '+e.mejor+'%.':''}</p><button type="button" id="qStart">Empezar</button></div>`;return}
@@ -512,7 +512,10 @@ function renderQ(){
   const pct=Math.round(QZ.ok/QZ.qs.length*100),pass=pct>=80,p=P(),e=E(p,cur);
   e.intentos++;e.mejor=Math.max(e.mejor,pct);if(pass)e.aprobado=true;save();
   const nx=nextStage(p);
-  b.innerHTML=`<div class="card result"><div class="pct">${pct}%</div><h3>${pass?'¡Aprobado!':'Aún no. Repasa y vuelve a intentarlo.'}</h3><p>${QZ.ok} de ${QZ.qs.length} correctas.</p><div class="row">${pass&&nx?`<button type="button" data-st="${nx.n}">Siguiente etapa</button>`:`<button type="button" id="qAgain">Intentar otra vez</button>`}</div><div class="row"><button class="ghost" type="button" data-go="plan">Volver a mi plan</button></div></div>`;QZ=null;return}
+  let ref='';
+  if(cur===FINAL){const r=reforzar(QZ.miss);sendResumen(pct,pass,r,QZ.miss);
+   ref=`<div class="card" style="text-align:left;margin-top:12px"><h3>Aspectos a reforzar</h3>${r.length?ul(r.map(x=>esc(x.etapa)+': '+x.n+' error'+(x.n>1?'es':''))):'<p>¡Ninguno! Respondiste todo bien.</p>'}<p class="note" id="envio">${SYNC_URL?'Tu resumen se envió a la gerencia.':'Muéstrale este resultado a tu gerente.'}</p></div>`}
+  b.innerHTML=`<div class="card result"><div class="pct">${pct}%</div><h3>${pass?'¡Aprobado!':'Aún no. Repasa y vuelve a intentarlo.'}</h3><p>${QZ.ok} de ${QZ.qs.length} correctas.</p>${ref}<div class="row">${pass&&nx?`<button type="button" data-st="${nx.n}">Siguiente etapa</button>`:`<button type="button" id="qAgain">Intentar otra vez</button>`}</div><div class="row"><button class="ghost" type="button" data-go="plan">Volver a mi plan</button></div></div>`;QZ=null;return}
  const q=QZ.qs[QZ.i];
  b.innerHTML=`<div class="card"><div class="qtop"><span>Pregunta ${QZ.i+1} de ${QZ.qs.length}</span><span>${QZ.ok} correctas</span></div><div class="bar" style="margin:8px 0 14px"><i style="width:${QZ.i/QZ.qs.length*100}%"></i></div>
  <h3 style="font-size:20px">${esc(q.q)}</h3><div class="opts">${q.opts.map((o,k)=>{let c='';if(QZ.ans!==null){if(o===q.ok)c='ok';else if(k===QZ.ans)c='no'}return `<button type="button" data-o="${k}" class="${c}" ${QZ.ans!==null?'disabled':''}>${esc(o)}</button>`}).join('')}</div>
@@ -551,14 +554,19 @@ function renderEquipo(){
 const SYNC_URL='';
 let dev='';try{dev=localStorage.getItem('ws-cap-dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('ws-cap-dev',dev)}}catch(e){}
 let sheetT=null;
+function reforzar(miss){const c={};miss.forEach(q=>{c[q.st]=(c[q.st]||0)+1});return STAGES.filter(x=>c[x.n]).map(x=>({etapa:'Etapa '+POSI(x.n)+' · '+x.t,n:c[x.n]})).sort((a,b)=>b.n-a.n)}
+function sendResumen(pct,pass,r,miss){if(!SYNC_URL||!S.actual)return;const p=P()||{};
+ const body=JSON.stringify({tipo:'examen',id:dev+'|'+S.actual+'|'+Date.now(),nombre:S.actual,tienda:p.tienda||'',nota:pct,aprobado:pass,reforzar:r.map(x=>x.etapa+' ('+x.n+')').join('\n'),fallas:miss.map(q=>q.q+' → '+q.ok).join('\n')});
+ try{if(navigator.sendBeacon&&navigator.sendBeacon(SYNC_URL,new Blob([body],{type:'text/plain;charset=utf-8'})))return}catch(e){}
+ fetch(SYNC_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})}
 function sheetSync(){if(!SYNC_URL||!S.actual||!S.perfiles[S.actual])return;clearTimeout(sheetT);const n=S.actual;sheetT=setTimeout(()=>{const p=S.perfiles[n],s=summary(n,p);
  const body=JSON.stringify({id:dev+'|'+n,nombre:n,tienda:p.tienda||'',total:s.total,etapas:STAGES.map((st,i)=>({etapa:(i+1)+'. '+st.t,pct:s.etapas[i]}))});
  sheetT=null;fetch(SYNC_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})},1500)}
 addEventListener('pagehide',()=>{if(!sheetT||!SYNC_URL||!S.actual)return;clearTimeout(sheetT);sheetT=null;const n=S.actual,p=S.perfiles[n],s=summary(n,p);try{navigator.sendBeacon(SYNC_URL,new Blob([JSON.stringify({id:dev+'|'+n,nombre:n,tienda:p.tienda||'',total:s.total,etapas:STAGES.map((st,i)=>({etapa:(i+1)+'. '+st.t,pct:s.etapas[i]}))})],{type:'text/plain;charset=utf-8'}))}catch(e){}});
 let syncT=null;
-function sync(){sheetSync();if(!db||!uid)return;clearTimeout(syncT);syncT=setTimeout(()=>{const per={};Object.keys(S.perfiles).forEach(n=>per[n.replace(/[.\/]/g,'_')]=summary(n,S.perfiles[n]));db.doc('progreso/'+uid).set({perfiles:per,v:4}).catch(()=>{})},1200)}
+function sync(){return;clearTimeout(syncT);syncT=setTimeout(()=>{const per={};Object.keys(S.perfiles).forEach(n=>per[n.replace(/[.\/]/g,'_')]=summary(n,S.perfiles[n]));db.doc('progreso/'+uid).set({perfiles:per,v:4}).catch(()=>{})},1200)}
 (async()=>{try{
- if(!window.claude?.use)return;
+ return;
  db=await window.claude.use('db');user=await window.claude.use('user');
  if(!db||!user)return;uid=await user.id();if(!uid)return;sync();
  const admin=(await user.canEdit?.())||(await user.isOwner?.());
@@ -571,7 +579,7 @@ function sync(){sheetSync();if(!db||!uid)return;clearTimeout(syncT);syncT=setTim
 function show(){
  const h=location.hash.slice(1);let v='plan';
  if(h.startsWith('etapa-')){const n=+h.slice(6);if(n>=1&&n<=STAGES.length){if(n!==shown&&P()){const e=E(P(),n);tab=n===FINAL?'quiz':!e.leido?'aprender':!e.tarjetas?'tarjetas':'quiz';QZ=null;cur=n;if(tab==='tarjetas')loadDeck()}cur=n;shown=n;v='etapa'}}
- else if(['consulta','equipo'].includes(h))v=h;
+ else if(h==='consulta')v=h;
  if(v!=='etapa')shown=0;
  ['plan','etapa','consulta','equipo'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='etapa'&&a.dataset.v==='plan')));
@@ -586,7 +594,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(t.dataset.tab){tab=t.dataset.tab;if(tab==='tarjetas')loadDeck();QZ=null;renderStage();window.scrollTo(0,0);return}
  if(t.dataset.cf){cF=t.dataset.cf;$('#q').value='';renderConsulta();return}
  if(t.dataset.pick){S.actual=t.dataset.pick;save();$('#dlg').close();show();return}
- if(t.dataset.o!==undefined&&QZ&&QZ.ans===null){QZ.ans=+t.dataset.o;if(QZ.qs[QZ.i].opts[QZ.ans]===QZ.qs[QZ.i].ok)QZ.ok++;renderQ();$('#qNext')?.focus();return}
+ if(t.dataset.o!==undefined&&QZ&&QZ.ans===null){QZ.ans=+t.dataset.o;if(QZ.qs[QZ.i].opts[QZ.ans]===QZ.qs[QZ.i].ok)QZ.ok++;else QZ.miss.push(QZ.qs[QZ.i]);renderQ();$('#qNext')?.focus();return}
  switch(t.id){
   case 'qNext':QZ.i++;QZ.ans=null;renderQ();break;
   case 'qStart':case 'qAgain':startQuiz();break;
