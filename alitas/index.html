@@ -151,6 +151,7 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
 @media (max-width:480px){.hrow{grid-template-columns:1fr}}
 
 /* ===== Alitas ===== */
+select:disabled{opacity:1;background-image:none;background-color:var(--ch);color:var(--tx);-webkit-text-fill-color:var(--tx)}
 main{padding-bottom:40px}
 .toast{bottom:24px}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -209,6 +210,7 @@ section.card h2:not(:first-child){margin-top:22px}
     <h2>Recepción de alitas</h2>
     <label for="tienda">Tienda</label>
     <select id="tienda" required></select>
+    <p class="muted hint" id="tiendaNota"></p>
     <div class="row">
       <div><label for="fecha">Fecha de recibo</label><input id="fecha" type="date" required></div>
       <div><label for="factura">Número de factura</label><input id="factura" required placeholder="Ej. FE-7893"></div>
@@ -317,7 +319,12 @@ function setDefaults(){
   const pref = load(LS_PREF, {});
   $("fecha").value = hoy(); $("fecha").max = hoy();
   $("tienda").value = pref.tienda || ""; $("proveedor").value = pref.proveedor || PROVEEDORES[0]; provList();
-  if (pref.tienda) $("hTienda").value = pref.tienda;
+  // Cada dispositivo queda fijo en su tienda después del primer registro (abrir con ?cambiar-tienda para liberarlo)
+  if (/[?&]cambiar-tienda/.test(location.search) && pref.tienda){ delete pref.tienda; save(LS_PREF, pref); history.replaceState(null,"",location.pathname); $("tienda").value=""; }
+  const fija = !!pref.tienda;
+  $("tienda").disabled = fija; $("hTienda").disabled = fija;
+  if (fija) $("hTienda").value = pref.tienda;
+  $("tiendaNota").textContent = fija ? "Este dispositivo está asignado a " + pref.tienda + "." : "Elige tu tienda: este dispositivo quedará asignado a ella al guardar.";
 }
 setDefaults();
 
