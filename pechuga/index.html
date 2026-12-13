@@ -172,6 +172,8 @@ input::-webkit-datetime-edit{padding:0;display:flex;align-items:center;justify-c
 input::-webkit-datetime-edit-fields-wrapper{padding:0}
 input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:pointer}
 @media (max-width:480px){.hrow{grid-template-columns:1fr}}
+.fijo{height:50px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:14px;background:var(--ch);font-size:18px;font-weight:700;color:var(--tx)}
+.fijo small{font-size:12px;font-weight:600;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -323,7 +325,7 @@ $("tipoChips").addEventListener("click", e=>{ const b=e.target.closest("button")
 $("prodBody").innerHTML = PRODUCTOS.map(p=>`
   <div class="prodc" id="row_${p.id}"><h3>${p.nombre}<span id="t_${p.id}">0 g</span></h3>
   <div class="row"><div><label for="q_${p.id}">Unidades</label><input id="q_${p.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>
-  <div><label for="w_${p.id}">Peso por unidad</label><div class="unit" data-u="g"><input id="w_${p.id}" type="number" inputmode="decimal" min="0" step="any" value="${p.peso||""}" placeholder="0"></div></div></div></div>`).join("");
+  <div><label>Peso por unidad</label><div class="fijo">${p.peso} g <small>receta</small></div></div></div></div>`).join("");
 
 function setDefaults(){
   const pref = load(LS_PREF, {});
@@ -351,7 +353,7 @@ function calc(){
   const totDesp = desp.piel + desp.hueso + desp.bolsa + desp.liquidos;
   const neta = real - totDesp;
   const t = $("tienda").value;
-  const prods = PRODUCTOS.filter(p=>!p.solo || p.solo.includes(t)).map(p=>{ const q=num($("q_"+p.id).value), w=num($("w_"+p.id).value); return {id:p.id,nombre:p.nombre,cantidad:q,pesoUnit:w,pesoTotal:q*w}; });
+  const prods = PRODUCTOS.filter(p=>!p.solo || p.solo.includes(t)).map(p=>{ const q=num($("q_"+p.id).value), w=p.peso; return {id:p.id,nombre:p.nombre,cantidad:q,pesoUnit:w,pesoTotal:q*w}; });
   const totProc = prods.reduce((a,p)=>a+p.pesoTotal,0);
   const rend = real>0 ? totProc/real : NaN;
   const pDesp = real>0 ? totDesp/real : NaN;
@@ -378,7 +380,6 @@ function render(){
   if (c.real>0 && c.totDesp > c.real) w2.push(["bad","Los desperdicios superan la cantidad recibida. Revisa los gramos."]);
   if (sobre) w2.push(["bad",`La merma va en ${fmtP(c.merma)}, por encima del ${lim} % permitido.`]);
   if (c.real>0 && c.totProc > c.neta && c.neta>0) w3.push(["warn","El producto procesado pesa más que la cantidad neta. Revisa unidades o pesos."]);
-  c.prods.forEach(p=>{ if(p.cantidad>0 && !(p.pesoUnit>0)) w3.push(["warn",`Falta el peso por unidad de ${p.nombre}.`]); });
   const m = l=>l.map(([t,x])=>`<div class="msg ${t}">${x}</div>`).join("");
   $("warns2").innerHTML = m(w2); $("warns3").innerHTML = m(w3);
   // resumen del paso 4
@@ -450,7 +451,7 @@ async function guardar(){
 
 function clearForm(){
   ["factura","real","piel","hueso","bolsa","liquidos"].forEach(id=>$(id).value="");
-  PRODUCTOS.forEach(p=>{ $("q_"+p.id).value=""; $("w_"+p.id).value=p.peso||""; });
+  PRODUCTOS.forEach(p=>{ $("q_"+p.id).value=""; });
   document.querySelectorAll(".err").forEach(e=>e.classList.remove("err"));
   setDefaults(); render(); go(0);
 }
