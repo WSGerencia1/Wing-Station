@@ -188,7 +188,7 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
       <div><label for="factura">Número de factura</label><input id="factura" required placeholder="Ej. FE-7893"></div>
     </div>
     <label for="proveedor">Proveedor</label>
-    <input id="proveedor" list="provList" required placeholder="Ej. OLIMPICO">
+    <input id="proveedor" list="provList" required placeholder="BIOS o escribe otro">
     <datalist id="provList"></datalist>
     <h2 style="margin-top:18px">Lo que llegó</h2>
     <div class="line"><div class="nm">Kilos recibidos reales<small>Peso de la báscula al recibir</small></div><div class="unit" data-u="kg"><input id="kilos" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div></div>
@@ -253,7 +253,7 @@ const OBJETIVO = 100, PARES_BOLSA = 100;
 const TOLERANCIA = 0;
 // Tiendas que aparecen en la lista.
 const TIENDAS = ["Aeropuerto","Cedritos","Calle 95","Colina","Pasadena","Chapinero","Normandía","Usaquén","Calle 85","CED"];
-const PROVEEDORES = ["OLIMPICO"];
+const PROVEEDORES = ["BIOS"];
 /* ========================================================= */
 
 const $ = id => document.getElementById(id);
@@ -284,7 +284,7 @@ function calc(){
 function opts(sel, list, first){ sel.innerHTML = (first!==undefined?`<option value="">${first}</option>`:"") + list.map(t=>`<option>${esc(t)}</option>`).join(""); }
 opts($("tienda"), TIENDAS, "Selecciona…");
 opts($("hTienda"), TIENDAS, "Todas");
-$("provList").innerHTML = PROVEEDORES.map(p=>`<option value="${esc(p)}">`).join("");
+function provList(){ const l=[...new Set([...PROVEEDORES, ...load(LS_REG,[]).map(r=>r.proveedor).filter(Boolean)])]; $("provList").innerHTML = l.map(p=>`<option value="${esc(p)}">`).join(""); }
 document.querySelectorAll(".pxb").forEach(e=>e.textContent=PARES_BOLSA);
 document.querySelectorAll(".obj").forEach(e=>e.textContent=OBJETIVO);
 { const MES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -295,7 +295,7 @@ document.querySelectorAll(".obj").forEach(e=>e.textContent=OBJETIVO);
 function setDefaults(){
   const pref = load(LS_PREF, {});
   $("fecha").value = hoy(); $("fecha").max = hoy();
-  $("tienda").value = pref.tienda || ""; $("proveedor").value = pref.proveedor || "";
+  $("tienda").value = pref.tienda || ""; $("proveedor").value = pref.proveedor || PROVEEDORES[0]; provList();
   if (pref.tienda) $("hTienda").value = pref.tienda;
 }
 setDefaults();
