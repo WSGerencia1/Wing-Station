@@ -174,6 +174,10 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
 @media (max-width:480px){.hrow{grid-template-columns:1fr}}
 .fijo{height:50px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:14px;background:var(--ch);font-size:18px;font-weight:700;color:var(--tx)}
 .fijo small{font-size:12px;font-weight:600;color:var(--mu)}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sug:empty{display:none}
+.sug button{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;border:1.5px solid var(--bd);background:var(--card);font-size:14px;font-weight:700;color:var(--ok)}
+.sug button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 </style>
 </head>
 <body>
@@ -202,7 +206,9 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
     <select id="tienda" required></select>
     <p class="muted" id="tiendaNota" style="margin:6px 0 0"></p>
     <label for="nombre">¿Quién procesa?</label>
-    <input id="nombre" required placeholder="Nombre y apellido">
+    <input id="nombre" list="nomList" required placeholder="Nombre y apellido" autocomplete="off">
+    <datalist id="nomList"></datalist>
+    <div class="sug" id="nomSug"></div>
     <label>¿Qué materia prima llegó?</label>
     <div class="chips two" id="tipoChips"></div>
     <input type="hidden" id="tipo">
@@ -213,6 +219,7 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
     <label for="proveedor">Proveedor</label>
     <input id="proveedor" list="provList" required placeholder="Ej. OLIMPICO">
     <datalist id="provList"></datalist>
+    <div class="sug" id="provSug"></div>
   </section>
 
   <!-- Paso 2 -->
@@ -318,7 +325,26 @@ function toast(t){ const el=document.createElement("div"); el.className="toast";
 function opts(sel, list, first){ sel.innerHTML = (first!==undefined?`<option value="">${first}</option>`:"") + list.map(t=>`<option>${t}</option>`).join(""); }
 opts($("tienda"), TIENDAS, "Selecciona…");
 opts($("hTienda"), TIENDAS, "Todas");
-$("provList").innerHTML = PROVEEDORES.map(p=>`<option value="${p}">`).join("");
+// ---------- Sugerencias: nombres y proveedores ya escritos ----------
+const LS_SUG = "pechuga.sugerencias.v1";
+const normN = v => String(v||"").trim().replace(/\s+/g," ");
+function sugs(){ const x = load(LS_SUG, {}); return { nombres: x.nombres||[], proveedores: x.proveedores||[] }; }
+function addSug(tipo, vals){
+  const x = sugs(); let cambio = false;
+  vals.map(normN).filter(Boolean).forEach(v=>{ const i = x[tipo].findIndex(y=>y.toUpperCase()===v.toUpperCase()); if (i>0){ x[tipo].splice(i,1); x[tipo].unshift(v); cambio=true; } else if (i<0){ x[tipo].unshift(v); cambio=true; } });
+  x[tipo] = x[tipo].slice(0,30); if (cambio) save(LS_SUG, x); pintarSug();
+}
+function pintarSug(){
+  const x = sugs(); const provs = [...new Set([...x.proveedores, ...PROVEEDORES].map(v=>v.toUpperCase()))];
+  $("nomList").innerHTML = x.nombres.map(v=>`<option value="${esc(v)}">`).join("");
+  $("provList").innerHTML = provs.map(v=>`<option value="${esc(v)}">`).join("");
+  const chips = (vals, cur) => vals.slice(0,8).map(v=>`<button type="button" class="${v.toUpperCase()===normN(cur).toUpperCase()?"on":""}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
+  $("nomSug").innerHTML = chips(x.nombres, $("nombre").value);
+  $("provSug").innerHTML = chips(provs, $("proveedor").value);
+}
+$("nomSug").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; $("nombre").value=b.dataset.v; $("nombre").classList.remove("err"); pintarSug(); render(); });
+$("provSug").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; $("proveedor").value=b.dataset.v; $("proveedor").classList.remove("err"); pintarSug(); render(); });
+$("nombre").addEventListener("input", pintarSug); $("proveedor").addEventListener("input", pintarSug);
 $("tipoChips").innerHTML = Object.keys(LIMITES).map(k=>`<button type="button" data-t="${k}">${k}<small>Máx. ${LIMITES[k]} % de merma</small></button>`).join("");
 function setTipo(v){ $("tipo").value = v||""; document.querySelectorAll("#tipoChips button").forEach(b=>b.classList.toggle("on", b.dataset.t===v)); $("tipoChips").classList.remove("err"); render(); }
 $("tipoChips").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) setTipo(b.dataset.t); });
@@ -340,6 +366,7 @@ function setDefaults(){
   $("tiendaNota").textContent = fija ? "Este dispositivo está asignado a " + pref.tienda + "." : "Elige tu tienda: este dispositivo quedará asignado a ella al guardar.";
 }
 setDefaults();
+{ const pf = load(LS_PREF, {}); if (pf.nombre) addSug("nombres",[pf.nombre]); if (pf.proveedor) addSug("proveedores",[pf.proveedor]); pintarSug(); }
 const tiendaFija = () => load(LS_PREF, {}).tienda || "";
 { const MES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
   const [y,m]=hoy().split("-").map(Number); const o=[];
@@ -441,6 +468,7 @@ async function guardar(){
   const btn = $("btnNext"); btn.disabled = true; btn.textContent = "Guardando…";
   const regs = load(LS_REG, []); regs.push(rec); save(LS_REG, regs);
   save(LS_PREF, { tienda:rec.tienda, nombre:rec.nombre, tipo:rec.tipo, proveedor:rec.proveedor });
+  addSug("nombres", [rec.nombre]); addSug("proveedores", [rec.proveedor]);
   const ok = await send(rec);
   if (ok){ rec.enviado = true; const all = load(LS_REG, []); const i = all.findIndex(x=>x.id===rec.id); if(i>=0){ all[i].enviado=true; save(LS_REG, all);} }
   btn.disabled = false;
@@ -453,7 +481,7 @@ function clearForm(){
   ["factura","real","piel","hueso","bolsa","liquidos"].forEach(id=>$(id).value="");
   PRODUCTOS.forEach(p=>{ $("q_"+p.id).value=""; });
   document.querySelectorAll(".err").forEach(e=>e.classList.remove("err"));
-  setDefaults(); render(); go(0);
+  setDefaults(); pintarSug(); render(); go(0);
 }
 
 // ---------- Pasos ----------
@@ -485,6 +513,7 @@ async function cargarRemoto(mes){
     const j = await r.json();
     if (!j.ok || !Array.isArray(j.registros)) return null;
     remoto[mes] = { regs: j.registros, hora: new Date() };
+    addSug("nombres", [...new Set(j.registros.map(x=>x.nombre))].reverse()); addSug("proveedores", [...new Set(j.registros.map(x=>x.proveedor))].reverse());
     // Marca como confirmados los registros locales que ya están en Drive
     const ids = new Set(j.registros.map(x=>x.id)); const loc = load(LS_REG, []); let cambio = false;
     loc.forEach(x=>{ if (ids.has(x.id) && !x.confirmado){ x.confirmado = true; x.enviado = true; cambio = true; } });
