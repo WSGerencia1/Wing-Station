@@ -334,7 +334,7 @@ function render(){
   $("oPar").textContent = ok ? fmtG(c.par) : "—";
   $("oKgB").textContent = ok ? fmtKg(c.kilos/c.bolsas) : "—";
   const h = $("hero"); h.classList.remove("ok","bad");
-  if (ok){ h.classList.add(b?"bad":sube(c.merma)?"pos":"ok"); $("oEstado").textContent = b ? "Bajo peso" : sube(c.merma) ? "Sobre el peso" : "Peso completo"; }
+  if (ok){ h.classList.add(b?"bad":sube(c.merma)?"pos":"ok"); $("oEstado").textContent = b ? "Bajo peso" : sube(c.merma) ? "Sobre peso" : "Peso completo"; }
   else $("oEstado").textContent = "Faltan datos";
   const w = [];
   if (b) w.push(["bad",`El par pesa ${fmtG(c.par)} y debería pesar ${OBJETIVO} g.`]);
