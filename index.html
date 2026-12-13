@@ -458,6 +458,38 @@ async function sincronizar(){
  if(COLA.length)setTimeout(sincronizar,1500)}
 try{window.addEventListener('online',sincronizar)}catch(e){}
 setInterval(function(){if(COLA.length)sincronizar()},60000);
+/* Historial desde Drive: al abrir y al cambiar de mes o tienda se traen los registros de la tienda.
+   Así la app no depende de lo guardado en el navegador. Lo que este equipo tenga y Drive no, se reenvía. */
+const TRAIDO={};
+function desdeDrive(x){
+ if(!x||!x.n||!x.a||!/^\d{4}-\d{2}-\d{2}$/.test(x.d||''))return null;
+ const id=Number(x.id);if(!isFinite(id)||!id)return null;
+ const r={id,ti:x.ti,n:tc(String(x.n)),a:tc(String(x.a)),d:x.d};
+ if(x.tipo==='Descanso'){r.desc=1;return r}
+ const hh=t=>{const q=String(t||'').match(/^(\d{1,2}):(\d{2})/);return q?pad(+q[1])+':'+q[2]:''};
+ r.e=hh(x.e);r.s=hh(x.s);r.b=Math.max(0,Number(String(x.b).replace(',','.'))||0);
+ if(x.tipo==='No remunerado'){r.nr=1;if(!r.e||!r.s){delete r.e;delete r.s;delete r.b}return r}
+ return r.e&&r.s?r:null}
+async function traerDrive(){
+ const ti=$('ft').value,mes=$('mes').value;
+ if(!ti||!mes||!(tiendaFija()||$('t').value)||navigator.onLine===false)return;
+ const k=ti+'|'+mes;if(TRAIDO[k])return;TRAIDO[k]=1;
+ let j;
+ try{const rs=await fetch(SYNC_URL+'?accion=historial&tienda='+encodeURIComponent(ti)+'&mes='+encodeURIComponent(mes));j=await rs.json()}
+ catch(e){TRAIDO[k]=0;return}
+ if(!j||!j.ok||!Array.isArray(j.registros)){TRAIDO[k]=0;return}
+ const ids=new Set(R.map(r=>String(r.id))),enDrive=new Set(j.registros.map(x=>String(x.id))),
+       porBorrar=new Set(COLA.filter(x=>x.k==='d').map(x=>String(x.v))),
+       porEnviar=new Set(COLA.filter(x=>x.k==='r').map(x=>String(x.v.id)));
+ let nuevos=0;
+ j.registros.forEach(x=>{
+  if(ids.has(String(x.id))||porBorrar.has(String(x.id)))return;
+  const r=desdeDrive(x);if(!r)return;
+  if(R.some(q=>key(q)===key(r)&&q.d===r.d))return;
+  R.push(r);nuevos++});
+ if(nuevos){saveLocal();lists();render();toast('☁️ '+pl(nuevos,'registro traído','registros traídos')+' desde Drive')}
+ const faltan=R.filter(r=>r.ti===ti&&r.d.slice(0,7)===mes&&!enDrive.has(String(r.id))&&!porEnviar.has(String(r.id)));
+ if(faltan.length){faltan.forEach(r=>COLA.push({k:'r',v:paraEnviar(r)}));saveCola();estadoSync();sincronizar()}}
 function prev(){
  dayChip();
  if(!$('e').value||!$('s').value||!$('d').value){$('p').innerHTML='<b>—</b><span>Horas laboradas</span>';return}
@@ -621,6 +653,8 @@ try{if(/[?&]borrar=todo/i.test(location.search)){
   ['ch','cola','avisado'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}})}
  location.replace(location.pathname)}}catch(e){}
 loadLocal();aplicarTienda();lists();render();estadoSync('inicio');sincronizar();
+['mes','ft','t'].forEach(i=>$(i).addEventListener('change',()=>traerDrive()));
+traerDrive();
 
 /* ---- Aviso diario: falta registrar lo de ayer ---- */
 const AVISO_HORA=14;
