@@ -266,6 +266,9 @@ details.adv[open]>summary::after{transform:rotate(180deg)}
 .r3{display:grid;grid-template-columns:1fr;gap:10px}
 .r3 .sec{margin:0;width:100%}
 #imp{display:none!important}
+/* Tienda fija en el dispositivo */
+select:disabled{opacity:1;background-image:none;background-color:var(--ch);color:var(--tx);-webkit-text-fill-color:var(--tx);cursor:default}
+.tnota{font-size:12.5px;color:var(--mu);margin-top:8px}.tnota:empty{display:none}
 @media (min-width:620px){.r3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Horas extra en verde (los negativos siguen en rojo) */
 :root{--xt:#15803d}
@@ -306,6 +309,7 @@ details.adv[open]>summary::after{transform:rotate(180deg)}
   <div><label>Break (minutos) *</label><input id="b" type="number" min="0" inputmode="numeric" placeholder="0 si no hubo"></div>
   <div class="prev" id="p"><b>—</b><span>Horas laboradas</span></div>
  </div>
+ <div class="tnota" id="tnota"></div>
  <div class="dayc" id="dc"></div>
  <div class="err" id="er"></div>
  <div class="btns"><button id="g">Guardar registro</button><button class="sec" id="gd">😴 Descanso</button><button class="sec" id="gn">⛔ No remunerado</button></div>
@@ -496,7 +500,7 @@ $('g').onclick=async()=>{
  encolar('r',paraEnviar(r));
  say(wasEdit?'✅ Registro actualizado':'✅ Registro guardado',1);
  done(n+' '+a+' · '+(r.nr?'−'+fmt(c0.nrh):fmt(c0.tot)),wasEdit?'Registro actualizado':'Registro guardado');
- lists();$('mes').value=r.d.slice(0,7);render();$('n').focus()};
+ fijarTienda(ti);lists();$('mes').value=r.d.slice(0,7);render();$('n').focus()};
 async function del(id,btn){
  if(btn.dataset.s!=='1'){btn.dataset.s='1';btn.textContent='¿Borrar?';btn.style.color='#dc2626';setTimeout(()=>{btn.dataset.s='';btn.textContent='×';btn.style.color=''},3000);return}
  const r=R.find(x=>x.id===id);if(!r)return;
@@ -528,6 +532,17 @@ $('l').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 $('mes').addEventListener('input',render);$('ft').addEventListener('input',render);
 $('t').addEventListener('change',()=>{try{localStorage.setItem('tienda',$('t').value)}catch(e){}if($('t').value){$('ft').value=$('t').value;render()}});
 try{const t0=localStorage.getItem('tienda');if(t0){$('t').value=t0;$('ft').value=t0}}catch(e){}
+/* Cada computador queda fijo en su tienda desde el primer registro: solo ve y registra esa tienda.
+   Para liberarlo, abrir el enlace con ?cambiar-tienda al final. */
+const tiendaFija=()=>{try{return localStorage.getItem('tiendaFija')||''}catch(e){return ''}};
+function aplicarTienda(){
+ try{if(/[?&]cambiar-tienda/i.test(location.search)){localStorage.removeItem('tiendaFija');localStorage.removeItem('tienda');history.replaceState(null,'',location.pathname);$('t').value=''}}catch(e){}
+ let f=tiendaFija();
+ if(!f){const t0=(function(){try{return localStorage.getItem('tienda')||''}catch(e){return ''}})();if(t0&&R.some(r=>r.ti===t0)){f=t0;try{localStorage.setItem('tiendaFija',f)}catch(e){}}}
+ $('t').disabled=!!f;$('ft').disabled=!!f;
+ if(f){$('t').value=f;$('ft').value=f}
+ $('tnota').textContent=f?'🔒 Este computador está asignado a '+f+'. Solo se ven y registran los empleados de esta tienda.':'Elige tu tienda: este computador quedará asignado a ella al guardar el primer registro.'}
+function fijarTienda(ti){if(!ti||tiendaFija())return;try{localStorage.setItem('tiendaFija',ti);localStorage.setItem('tienda',ti)}catch(e){}aplicarTienda()}
 
 render();
 /* Sugerencias de empleados ya registrados (evita escribir mal y duplicar) */
@@ -542,7 +557,7 @@ function addMark(n,a,ti,d,eid,kind,extra){
  const ex=R.find(x=>key(x)===fold(n)+'|'+fold(a)&&x.d===d);
  if(ex){say(n+' '+a+' ya tiene '+queTiene(ex)+' el '+dd(d)+'/'+d.slice(0,4)+'. Elimínalo primero si necesitas cambiarlo.',0,eid);return false}
  const reg=Object.assign({id:Date.now()*1000+Math.floor(Math.random()*1000),ti,n,a,d},extra||{});
- reg[kind]=1;R.push(reg);saveLocal();encolar('r',paraEnviar(reg));
+ reg[kind]=1;R.push(reg);saveLocal();encolar('r',paraEnviar(reg));fijarTienda(ti);
  $('mes').value=d.slice(0,7);render();lists();say('',0,eid);
  done(n+' '+a+' · '+(kind==='nr'?'−'+fmt(calc(reg).nrh):dd(d)+'/'+d.slice(0,4)),kind==='nr'?'Falta no remunerada registrada':'Descanso registrado');return true}
 function marcar(kind,comoSeLlama){
@@ -559,7 +574,7 @@ function marcar(kind,comoSeLlama){
   (kind==='nr'?['n','a','e','s','b']:['n','a']).forEach(i=>$(i).value='');prev();lists();$('n').focus()}}
 $('gd').onclick=()=>marcar('desc','el descanso');
 $('gn').onclick=()=>marcar('nr','la falta no remunerada');
-function emps(){const M={};R.forEach(r=>{const k=key(r);if(!M[k])M[k]={n:r.n,a:r.a}});return Object.values(M).sort((x,y)=>x.n.localeCompare(y.n,'es')||x.a.localeCompare(y.a,'es'))}
+function emps(){const M={},f=tiendaFija();R.forEach(r=>{if(f&&r.ti&&r.ti!==f)return;const k=key(r);if(!M[k])M[k]={n:r.n,a:r.a}});return Object.values(M).sort((x,y)=>x.n.localeCompare(y.n,'es')||x.a.localeCompare(y.a,'es'))}
 function lists(){
  const E=emps(),tn=fold($('n').value),op=v=>'<option value="'+esc(v)+'">';
  $('dn').innerHTML=[...new Set(E.map(e=>e.n))].map(op).join('');
@@ -605,7 +620,7 @@ try{if(/[?&]borrar=todo/i.test(location.search)){
  if(confirm('¿Borrar TODOS los registros guardados en este equipo?\n\nNo se puede deshacer. Lo que ya llegó a Drive no se toca.')){
   ['ch','cola','avisado'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}})}
  location.replace(location.pathname)}}catch(e){}
-loadLocal();lists();render();estadoSync('inicio');sincronizar();
+loadLocal();aplicarTienda();lists();render();estadoSync('inicio');sincronizar();
 
 /* ---- Aviso diario: falta registrar lo de ayer ---- */
 const AVISO_HORA=14;
