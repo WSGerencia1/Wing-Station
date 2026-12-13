@@ -269,7 +269,7 @@ details.adv[open]>summary::after{transform:rotate(180deg)}
 /* Tienda fija en el dispositivo */
 select:disabled{opacity:1;background-image:none;background-color:var(--ch);color:var(--tx);-webkit-text-fill-color:var(--tx);cursor:default}
 .tnota{font-size:12.5px;color:var(--mu);margin-top:8px}.tnota:empty{display:none}
-@media (min-width:620px){.r3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:620px){.r3{grid-template-columns:minmax(0,320px)}}
 /* Horas extra en verde (los negativos siguen en rojo) */
 :root{--xt:#15803d}
 @media (prefers-color-scheme:dark){:root{--xt:#4ade80}}
@@ -321,11 +321,11 @@ select:disabled{opacity:1;background-image:none;background-color:var(--ch);color
 <div class="err" id="er2"></div>
 <div id="l"></div>
 <details class="adv"><summary>⚙️ Opciones avanzadas</summary>
-<div class="card"><div class="r3"><button class="sec" id="bx">💾 Guardar respaldo</button><button class="sec" id="bi">📂 Cargar respaldo</button><button class="sec" id="br">☁️ Reenviar TODO a Drive</button></div>
+<div class="card"><div class="r3"><button class="sec" id="bx" style="display:none">💾 Guardar respaldo</button><button class="sec" id="bi" style="display:none">📂 Cargar respaldo</button><button class="sec" id="br">☁️ Reenviar TODO a Drive</button></div>
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <button class="sec" id="bs" style="margin-top:10px;display:none">☁️ Reintentar envío a Drive</button>
 <div class="err" id="er3"></div>
-<div class="leg">Para pasar tus registros a otro computador: guarda el respaldo aquí y cárgalo allá. Los registros repetidos se omiten.</div></div>
+<div class="leg">Los registros quedan guardados en Drive y la app los trae sola al abrir, en este o en otro computador. Usa este botón solo si ves que algo no llegó a Drive: reenvía todo sin duplicar.</div></div>
 </details>
 
 <div class="ok" id="ok"><div><svg width="84" height="84" viewBox="0 0 52 52"><circle cx="26" cy="26" r="25" fill="#0b8995"/><path d="M14 27l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" stroke-dashoffset="40" style="animation:dr .4s .15s ease forwards"/></svg><b>Registro guardado</b><span id="oks"></span></div></div>
