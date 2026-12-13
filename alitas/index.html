@@ -243,7 +243,7 @@ section.card h2:not(:first-child){margin-top:22px}
 <!-- ================= RESUMEN ================= -->
 <div id="vHist" class="grid hide">
   <section class="card">
-    <h2>Merma del mes</h2>
+    <h2>Reporte de la tienda</h2>
     <div class="row hrow" style="margin-bottom:12px">
       <div><label for="hMes">Mes</label><select id="hMes"></select></div>
       <div><label for="hTienda">Tienda</label><select id="hTienda"></select></div>
@@ -254,10 +254,6 @@ section.card h2:not(:first-child){margin-top:22px}
       <div class="kpi"><b id="hPar">—</b><span>Peso del par promedio</span></div>
       <div class="kpi"><b id="hKg">0</b><span>Kilos recibidos</span></div>
     </div>
-  </section>
-  <section class="card">
-    <h2>Comparativo por tienda</h2>
-    <div class="scroll" id="hCmp"></div>
   </section>
   <section class="card">
     <h2>Recepciones</h2>
@@ -308,7 +304,7 @@ function calc(){
 // ---------- Formulario ----------
 function opts(sel, list, first){ sel.innerHTML = (first!==undefined?`<option value="">${first}</option>`:"") + list.map(t=>`<option>${esc(t)}</option>`).join(""); }
 opts($("tienda"), TIENDAS, "Selecciona…");
-opts($("hTienda"), TIENDAS, "Todas");
+opts($("hTienda"), TIENDAS);
 function provList(){ const l=[...new Set([...PROVEEDORES, ...load(LS_REG,[]).map(r=>r.proveedor).filter(Boolean)])]; $("provList").innerHTML = l.map(p=>`<option value="${esc(p)}">`).join(""); }
 document.querySelectorAll(".pxb").forEach(e=>e.textContent=PARES_BOLSA);
 document.querySelectorAll(".obj").forEach(e=>e.textContent=OBJETIVO);
@@ -382,7 +378,7 @@ async function guardar(){
   dupOk = "";
   const btn = $("btnSave"); btn.disabled = true; btn.textContent = "Guardando…";
   const regs = load(LS_REG, []); regs.push(rec); save(LS_REG, regs);
-  save(LS_PREF, { tienda:rec.tienda, proveedor:rec.proveedor });
+  save(LS_PREF, { tienda:rec.tienda, proveedor:rec.proveedor }); $("hTienda").value = rec.tienda;
   const ok = await send(rec); if (ok) marcar(rec.id, "enviado", true);
   btn.disabled = false; btn.textContent = "Guardar recepción";
   toast(ok ? `Recepción guardada y enviada a Drive · merma ${fmtP(rec.merma)}`
@@ -423,7 +419,7 @@ function tot(list){
 // ---------- Resumen ----------
 function renderHist(){
   const mes = $("hMes").value, t = $("hTienda").value;
-  const todos = regsDelMes(mes), regs = todos.filter(r=>!t || r.tienda===t).sort((a,b)=>b.fecha.localeCompare(a.fecha)||String(b.creado).localeCompare(String(a.creado)));
+  const regs = regsDelMes(mes).filter(r=>r.tienda===t).sort((a,b)=>b.fecha.localeCompare(a.fecha)||String(b.creado).localeCompare(String(a.creado)));
   const s = tot(regs), b = regs.length && bajo(s.merma);
   $("hMerma").textContent = regs.length ? fmtP(s.merma) : "—";
   $("hPar").textContent = regs.length ? fmtG(s.par) : "—";
@@ -433,13 +429,7 @@ function renderHist(){
   const st = remoto[mes], src = $("hSrc");
   src.classList.toggle("on", !!(st && st.ok));
   src.lastElementChild.textContent = !SYNC_URL ? "Muestra solo lo registrado desde este dispositivo: falta conectar el archivo de Drive."
-    : !st ? "Cargando datos de Drive…" : st.ok ? "Incluye las recepciones de todas las tiendas guardadas en Drive." : "Sin conexión con Drive: muestra solo lo registrado desde este dispositivo.";
-  // comparativo
-  const porT = TIENDAS.map(x=>({x, s:tot(todos.filter(r=>r.tienda===x))})).filter(o=>o.s.n);
-  todos.filter(r=>!TIENDAS.includes(r.tienda)).forEach(r=>{ if(!porT.some(o=>o.x===r.tienda)) porT.push({x:r.tienda, s:tot(todos.filter(q=>q.tienda===r.tienda))}); });
-  const all = tot(todos);
-  const fila = (n,o,cls="") => `<tr class="${cls}"><td>${esc(n)}</td><td class="hm">${o.n}</td><td class="hm">${o.kg.toLocaleString("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="hm">${o.b.toLocaleString("es-CO")}</td><td>${fmtG(o.par)}</td><td class="${bajo(o.merma)?"bad":sube(o.merma)?"pos":"ok"}">${fmtP(o.merma)}</td></tr>`;
-  $("hCmp").innerHTML = porT.length ? `<table class="cmp"><thead><tr><th>Tienda</th><th class="hm">Facturas</th><th class="hm">Kilos</th><th class="hm">Bolsas</th><th>Peso del par</th><th>Merma</th></tr></thead><tbody>${porT.map(o=>fila(o.x,o.s)).join("")}${porT.length>1?fila("Todas las tiendas",all,"tot"):""}</tbody></table>` : `<p class="muted">Sin recepciones en este mes.</p>`;
+    : !st ? "Cargando datos de Drive…" : st.ok ? "Incluye todas las recepciones de esta tienda guardadas en Drive." : "Sin conexión con Drive: muestra solo lo registrado desde este dispositivo.";
   $("hBody").innerHTML = regs.length ? regs.map(r=>`<div class="rc ${bajo(num(r.merma))?"bad":sube(num(r.merma))?"pos":""}">
     <div class="t">${esc(r.tienda)}<small>Factura ${esc(r.factura)} · ${esc(r.fecha)} · ${esc(r.proveedor||"")}</small></div><div class="m">${fmtP(num(r.merma))}</div>
     <div class="nums"><span><small>Kilos</small>${fmtKg(num(r.kilos))}</span><span><small>Bolsas</small>${num(r.bolsas).toLocaleString("es-CO")}</span><span><small>Peso del par</small>${fmtG(num(r.par))}</span></div>
