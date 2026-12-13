@@ -151,6 +151,14 @@ input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:point
 @media (max-width:480px){.hrow{grid-template-columns:1fr}}
 
 /* ===== Alitas ===== */
+:root{--pos:#15803d;--pos-l:#e7f6ec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pos:#4ade80;--pos-l:#12291a}}
+:root[data-theme="dark"]{--pos:#4ade80;--pos-l:#12291a}
+.hero.pos{background:var(--pos-l);border-color:var(--pos)} .hero.pos b,.hero.pos .st{color:var(--pos)}
+.kpi.pos{border-top-color:var(--pos);background:var(--pos-l)} .kpi.pos b{color:var(--pos)}
+.cmp td.pos{color:var(--pos);font-weight:800}
+.rc.pos{border-left-color:var(--pos)} .rc.pos .m{color:var(--pos)}
+.live.pos b{color:var(--pos)}
 .line{display:grid;grid-template-columns:1fr 170px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--bd)}
 .line .nm{font-weight:700;font-size:17px}.line .nm small{display:block;font-weight:500;font-size:14px;color:var(--mu)}
 @media (max-width:480px){ .line{grid-template-columns:1fr 140px} .cmp .hm{display:none} }
@@ -273,6 +281,7 @@ function toast(t){ const el=document.createElement("div"); el.className="toast";
 const parDe = (kg,b) => b>0 ? kg*1000/b/PARES_BOLSA : NaN;
 const mermaDe = p => (p-OBJETIVO)/OBJETIVO;
 const espDe = b => b*PARES_BOLSA*OBJETIVO/1000;
+const sube = m => isFinite(m) && m > 1e-9;
 const bajo = m => isFinite(m) && m*100 < -TOLERANCIA - 1e-9;
 function calc(){
   const kilos = num($("kilos").value), bolsas = num($("bolsas").value);
@@ -306,9 +315,9 @@ function render(){
   $("oPar").textContent = ok ? fmtG(c.par) : "—";
   $("oKgB").textContent = ok ? fmtKg(c.kilos/c.bolsas) : "—";
   const h = $("hero"); h.classList.remove("ok","bad");
-  if (ok){ h.classList.add(b?"bad":"ok"); $("oEstado").textContent = b ? "Bajo peso" : "Peso completo"; }
+  if (ok){ h.classList.add(b?"bad":sube(c.merma)?"pos":"ok"); $("oEstado").textContent = b ? "Bajo peso" : sube(c.merma) ? "Sobre el peso" : "Peso completo"; }
   else $("oEstado").textContent = "Faltan datos";
-  const lv = $("live"); lv.classList.toggle("bad", b);
+  const lv = $("live"); lv.classList.toggle("bad", b); lv.classList.toggle("pos", ok && sube(c.merma));
   lv.innerHTML = ok ? `<span>Merma</span> <b>${fmtP(c.merma)}</b> <span>· par ${fmtG(c.par)}</span>` : "";
   const w = [];
   if (b) w.push(["bad",`El par pesa ${fmtG(c.par)} y debería pesar ${OBJETIVO} g.`]);
@@ -405,8 +414,8 @@ function renderHist(){
   $("hMerma").textContent = regs.length ? fmtP(s.merma) : "—";
   $("hPar").textContent = regs.length ? fmtG(s.par) : "—";
   $("hKg").textContent = s.kg.toLocaleString("es-CO",{maximumFractionDigits:1});
-  $("hkMerma").classList.remove("ok","bad");
-  if (regs.length) $("hkMerma").classList.add(b?"bad":"ok");
+  $("hkMerma").classList.remove("ok","bad","pos");
+  if (regs.length) $("hkMerma").classList.add(b?"bad":sube(s.merma)?"pos":"ok");
   const st = remoto[mes], src = $("hSrc");
   src.classList.toggle("on", !!(st && st.ok));
   src.lastElementChild.textContent = !SYNC_URL ? "Muestra solo lo registrado desde este dispositivo: falta conectar el archivo de Drive."
@@ -415,9 +424,9 @@ function renderHist(){
   const porT = TIENDAS.map(x=>({x, s:tot(todos.filter(r=>r.tienda===x))})).filter(o=>o.s.n);
   todos.filter(r=>!TIENDAS.includes(r.tienda)).forEach(r=>{ if(!porT.some(o=>o.x===r.tienda)) porT.push({x:r.tienda, s:tot(todos.filter(q=>q.tienda===r.tienda))}); });
   const all = tot(todos);
-  const fila = (n,o,cls="") => `<tr class="${cls}"><td>${esc(n)}</td><td>${o.n}</td><td>${o.kg.toLocaleString("es-CO",{maximumFractionDigits:1})}</td><td class="hm">${o.b.toLocaleString("es-CO")}</td><td>${fmtG(o.par)}</td><td class="${bajo(o.merma)?"bad":"ok"}">${fmtP(o.merma)}</td></tr>`;
+  const fila = (n,o,cls="") => `<tr class="${cls}"><td>${esc(n)}</td><td>${o.n}</td><td>${o.kg.toLocaleString("es-CO",{maximumFractionDigits:1})}</td><td class="hm">${o.b.toLocaleString("es-CO")}</td><td>${fmtG(o.par)}</td><td class="${bajo(o.merma)?"bad":sube(o.merma)?"pos":"ok"}">${fmtP(o.merma)}</td></tr>`;
   $("hCmp").innerHTML = porT.length ? `<table class="cmp"><thead><tr><th>Tienda</th><th>Facturas</th><th>Kilos</th><th class="hm">Bolsas</th><th>Peso del par</th><th>Merma</th></tr></thead><tbody>${porT.map(o=>fila(o.x,o.s)).join("")}${porT.length>1?fila("Todas las tiendas",all,"tot"):""}</tbody></table>` : `<p class="muted">Sin recepciones en este mes.</p>`;
-  $("hBody").innerHTML = regs.length ? regs.map(r=>`<div class="rc ${r.bajoPeso||bajo(num(r.merma))?"bad":""}">
+  $("hBody").innerHTML = regs.length ? regs.map(r=>`<div class="rc ${bajo(num(r.merma))?"bad":sube(num(r.merma))?"pos":""}">
     <div class="t">${esc(r.tienda)} · Factura ${esc(r.factura)}</div><div class="m">${fmtP(num(r.merma))}</div>
     <div class="d">${esc(r.fecha)} · ${esc(r.proveedor||"")}</div>
     <div class="s"><span>${fmtKg(num(r.kilos))} · ${num(r.bolsas)} bolsas · par ${fmtG(num(r.par))}</span><span>${r.enviado?'<span class="tag ok">En Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}${r.local?` <button class="x" type="button" data-del="${esc(r.id)}">Eliminar</button>`:""}</span></div></div>`).join("")
