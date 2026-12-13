@@ -277,6 +277,7 @@ const ITEMS=[
  {s:5,c:'Bebidas',n:'Productos Coca-Cola',p:8500,d:'Coca-Cola (Original y Zero), Sprite, Quatro, tés, agua.',ll:['Coca-Cola Original y Zero','Sprite','Quatro','Tés','Agua'],cl:[],v:'Ofrece bebida siempre al tomar el pedido.'},
  {s:5,c:'Bebidas',n:'Gaseosa 1.5 L',p:10900,d:'Coca-Cola Zero y Sprite. Solo domicilios y take out.',ll:['Coca-Cola Zero','Sprite'],cl:['Solo para domicilios y take out: no aplica para las mesas'],v:'Ofrécela en pedidos para llevar o a domicilio de grupos.'}
 ];
+{const ix=[],en=[];ITEMS.forEach((it,k)=>{if(it.c==='Entradas'){ix.push(k);en.push(it)}});en.sort((a,b)=>b.p-a.p);ix.forEach((k,n)=>ITEMS[k]=en[n])}
 ITEMS.forEach((it,i)=>it.id='i'+i);
 
 // Lecciones por etapa: bloques de texto. k=key (destacado), w=advertencia, say=frase sugerida
