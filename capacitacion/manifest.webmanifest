@@ -1,0 +1,14 @@
+{
+ "name": "Capacitación meseros - Wing Station",
+ "short_name": "Capacitación WS",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ecf9f9",
+ "theme_color": "#0b8995",
+ "lang": "es",
+ "icons": [
+  {"src": "../icon-180.png", "sizes": "180x180", "type": "image/png"},
+  {"src": "../icon-512.png", "sizes": "512x512", "type": "image/png"}
+ ]
+}

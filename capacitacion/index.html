@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capacitación WS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0b8995">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Capacitación meseros Wing Station</title>
+<meta name="claude:search" content="App de capacitación para meseros de Wing Station: plan por etapas con lección, tarjetas de estudio y quiz; protocolo de servicio, alas y boneless, las 15 salsas, combos y promos, entradas y platos, tiempos de salida, y una consulta rápida de la carta. Diseño turquesa pensado para el celular, con seguimiento del progreso de cada mesero.">
+<style>
+:root{color-scheme:light dark;--bg:#ecf9f9;--card:#fff;--ink:#12303a;--soft:#4d6c75;--ac:#0d9aa8;--btn:#0b8995;--line:#c6e4e7;--pale:#e0f5f6;--ok:#0a7f8c;--or:#ea580c;--hot:#dc2626;--warnbg:#fff3c4;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1b1e;--card:#15292d;--ink:#e8f6f7;--soft:#9bbcc2;--ac:#2cc4d2;--line:#27444a;--pale:#1b3a40;--ok:#4fd8e4;--or:#fb923c;--warnbg:#4a3410;--warn:#ffd99a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1b1e;--card:#15292d;--ink:#e8f6f7;--soft:#9bbcc2;--ac:#2cc4d2;--line:#27444a;--pale:#1b3a40;--ok:#4fd8e4;--or:#fb923c;--warnbg:#4a3410;--warn:#ffd99a}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(900px 380px at 100% -80px,rgba(44,196,210,.22),transparent 60%),radial-gradient(700px 300px at -10% 0,rgba(13,154,168,.14),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+h1{font-size:clamp(24px,5vw,32px);font-weight:800}
+h2{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;margin:18px 0 10px}
+h2::before{content:"";width:5px;height:22px;border-radius:4px;background:linear-gradient(var(--ac),#2cc4d2);flex:none}
+h3{font-size:17px;font-weight:700}
+p{margin:6px 0}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#0b8995,#16b0be);color:#fff;padding:10px 18px;font-weight:700;box-shadow:0 6px 14px rgba(13,154,168,.3);transition:transform .15s,filter .2s}
+button:hover{filter:brightness(1.07)}button:active{transform:scale(.98)}
+button.ghost{background:var(--pale);color:var(--ok);border:1.5px solid var(--ac);box-shadow:none}
+button.link{background:none;box-shadow:none;color:var(--ok);padding:6px 4px;min-height:40px;text-decoration:underline;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input{min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;width:100%}
+input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px rgba(13,154,168,.18)}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header{padding:14px 0 0}
+.hd{background:linear-gradient(135deg,#0b8995,#2cc4d2);color:#fff;border-radius:22px;padding:14px 16px 0;box-shadow:0 8px 22px rgba(13,154,168,.28)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logo img{height:26px;width:auto;display:block}
+.logo span{display:block;font-size:13px;color:rgba(255,255,255,.92);font-weight:600;margin-top:2px}
+.who{min-height:38px;padding:4px 12px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.6);box-shadow:none;font-size:14px}
+nav{display:flex;gap:4px;padding-top:12px}
+nav a{flex:1;text-align:center;color:#fff;text-decoration:none;padding:11px 6px;border-radius:12px 12px 0 0;font-weight:700;font-size:15px;opacity:.92}
+nav a.on{background:var(--bg);color:var(--ok);opacity:1}
+main{padding-bottom:40px}
+main>section{display:none}main>section.on{display:block;animation:up .25s ease both}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(13,154,168,.12);margin-top:12px}
+.note{font-size:14px;color:var(--soft)}
+.pct{font-size:56px;font-weight:800;line-height:1;color:var(--ok)}
+.meter{background:var(--pale);border-radius:99px;height:12px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#0b8995,#2cc4d2);border-radius:99px;transition:width .4s}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.step{width:100%;text-align:left;background:var(--card);color:var(--ink);border-radius:18px;padding:14px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(13,154,168,.12);border:0;border-left:5px solid transparent;font-weight:400}
+.step.next{border-left-color:var(--or)}
+.step.done{border-left-color:var(--ac)}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--pale);color:var(--ok);font-size:18px}
+.step.done .num{background:var(--ac);color:#fff}
+.step small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.f{background:var(--ac)}
+.arrow{font-size:22px;color:var(--ac);font-weight:800}
+.back{margin-top:12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);padding:6px;border-radius:16px;box-shadow:0 6px 20px rgba(13,154,168,.12);margin-top:12px}
+.seg button{background:none;color:var(--soft);box-shadow:none;padding:8px 4px;min-height:52px;font-size:15px;line-height:1.15}
+.seg button.on{background:linear-gradient(135deg,#0b8995,#16b0be);color:#fff}
+.seg button b{display:block;font-size:12px;font-weight:600;opacity:.9}
+.blk{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 6px 20px rgba(13,154,168,.12);margin-top:10px}
+.blk h3{margin-bottom:4px}
+.blk.key{border-left:5px solid var(--ac)}
+.blk.warn{border-left:5px solid var(--or)}
+.say{background:var(--pale);border-radius:12px;padding:10px 12px;margin-top:8px;font-style:italic}
+.pnum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;font-weight:800;font-size:14px;margin-right:8px;flex:none}
+.ph{display:flex;align-items:center}
+.item{background:var(--card);border-radius:18px;box-shadow:0 6px 20px rgba(13,154,168,.12);margin-top:10px;overflow:hidden}
+.item summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.item summary::-webkit-details-marker{display:none}
+.item summary::after{content:"▾";color:var(--ac);font-size:18px;grid-row:1/3;grid-column:2}
+.item[open] summary::after{transform:rotate(180deg)}
+.item summary small{color:var(--soft);font-size:14px}
+.item .body{padding:10px 16px 16px;border-top:1px dashed var(--line);font-size:15.5px}
+.lbl{font-size:13px;font-weight:800;color:var(--ok);margin:12px 0 2px;text-transform:none}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:var(--pale);color:var(--ok);margin:2px 4px 2px 0}
+.tag.time{background:#ffedd5;color:#9a3412}
+:root[data-theme=dark] .tag.time{background:#43260f;color:#fdba74}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.time{background:#43260f;color:#fdba74}}
+.tbd{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.ref{font-size:13px;color:var(--soft)}
+.sauce{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);border-radius:16px;overflow:hidden;margin-top:8px;background:var(--card);box-shadow:0 6px 20px rgba(13,154,168,.12)}
+.sauce .nm{color:#fff;padding:12px 14px;font-weight:800;font-size:18px;line-height:1.1}
+.sauce .nm small{display:block;font-size:13px;font-weight:700;margin-top:4px}
+.sauce .ds{padding:10px 14px;font-size:15px}
+.hl{display:flex;gap:4px;margin-top:6px}.hl i{width:16px;height:8px;border-radius:4px;background:rgba(255,255,255,.35)}.hl i.f{background:#fff}
+@media(max-width:520px){.sauce{grid-template-columns:minmax(0,1fr)}}
+.trow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.trow .tb{height:14px;background:var(--pale);border-radius:8px;overflow:hidden}.trow .tb i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,var(--or));border-radius:8px}
+.trow b{white-space:nowrap}
+.fc{min-height:260px;border-radius:22px;background:linear-gradient(135deg,#0b8995,#2cc4d2);color:#fff;padding:24px 22px;display:flex;flex-direction:column;justify-content:center;gap:10px;border:0;width:100%;text-align:left;font-weight:400;box-shadow:0 12px 26px -12px rgba(11,137,149,.8);margin-top:12px}
+.fc.back{background:linear-gradient(135deg,#0a5c66,#0b8995)}
+.fc .k{font-size:14px;opacity:.9;font-weight:700}
+.fc .f{font-size:clamp(24px,5vw,32px);font-weight:800;line-height:1.15}
+.fc .b{font-size:17px;line-height:1.5}
+.fc .b ul{margin:4px 0;padding-left:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.row>*{flex:1}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button{text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:600;padding:12px 16px;box-shadow:0 4px 12px rgba(13,154,168,.08)}
+.opts button.ok{background:var(--ac);border-color:var(--ac);color:#fff}
+.opts button.no{background:var(--hot);border-color:var(--hot);color:#fff}
+.opts button:disabled{opacity:1}
+.fb{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--pale);border-left:4px solid var(--ac)}
+.qtop{display:flex;justify-content:space-between;gap:10px;color:var(--soft);font-size:15px}
+.bar{height:8px;background:var(--pale);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0b8995,#2cc4d2)}
+.result{text-align:center;padding:16px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-top:10px}
+.chips button{flex:none;min-height:42px;background:var(--card);color:var(--ok);border:1.5px solid var(--line);box-shadow:none;font-size:14px;border-radius:999px;padding:6px 14px}
+.chips button.on{background:linear-gradient(135deg,#0b8995,#16b0be);color:#fff;border-color:transparent}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+thead th{background:var(--btn);color:#fff;font-size:14px}
+.scroll{overflow-x:auto}
+dialog{border:0;border-radius:22px;padding:22px;max-width:min(92vw,420px);background:var(--card);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(10,40,45,.45)}
+label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:10px 0 5px}
+.done-msg{text-align:center;padding:10px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap"><div class="hd">
+  <div class="top">
+    <div class="logo"><img alt="Wing Station" src="data:image/png;base64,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"><span>Capacitación de meseros</span></div>
+    <button class="who" id="swap" type="button">Mesero: <span id="whoName">—</span></button>
+  </div>
+  <nav>
+    <a href="#plan" data-v="plan">Mi plan</a>
+    <a href="#consulta" data-v="consulta">Consulta rápida</a>
+    <a href="#equipo" data-v="equipo">Equipo</a>
+  </nav>
+</div></div></header>
+
+<main class="wrap">
+<section id="v-plan">
+  <div class="card">
+    <h1 id="hello">Tu plan de capacitación</h1>
+    <p class="note">Completa las etapas en orden. Cada una tiene 3 pasos: aprender, repasar con tarjetas y aprobar el quiz con 80% o más.</p>
+    <div class="row" style="align-items:flex-end"><div><div class="pct" id="pctAll">0%</div><div class="note">completado</div></div></div>
+    <div class="meter"><i id="barAll" style="width:0%"></i></div>
+    <button id="goNext" type="button" style="width:100%">Continuar</button>
+  </div>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+<section id="v-etapa">
+  <button class="link back" type="button" data-go="plan">← Volver a mi plan</button>
+  <h1 id="stTitle"></h1>
+  <p class="note" id="stDesc"></p>
+  <div class="seg" id="seg">
+    <button type="button" data-tab="aprender">Aprender<b id="s1">○</b></button>
+    <button type="button" data-tab="tarjetas">Tarjetas<b id="s2">○</b></button>
+    <button type="button" data-tab="quiz">Quiz<b id="s3">○</b></button>
+  </div>
+  <div id="stBody"></div>
+</section>
+
+<section id="v-consulta">
+  <h2>Consulta rápida de la carta</h2>
+  <input id="q" type="search" placeholder="Buscar plato, salsa o ingrediente" aria-label="Buscar">
+  <div class="chips" id="cChips"></div>
+  <div id="cList"></div>
+</section>
+
+<section id="v-equipo">
+  <h2>Progreso del equipo</h2>
+  <div id="teamBox"></div>
+  <div class="card">
+    <h3>Meseros en este celular</h3>
+    <p class="note">Copia el resumen para enviarlo por WhatsApp al gerente.</p>
+    <div class="scroll"><table class="stack" id="localTbl"></table></div>
+    <div class="row"><button id="copySum" type="button">Copiar resumen</button></div>
+    <p class="note" id="copyMsg"></p>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <form id="dlgForm">
+    <h3>¿Quién va a estudiar?</h3>
+    <div id="dlgList" class="row" style="flex-wrap:wrap"></div>
+    <label for="newName">Escribe tu nombre</label>
+    <input id="newName" autocomplete="off" maxlength="40" placeholder="Ej.: Laura">
+    <label for="newStore">Tienda</label>
+    <select id="newStore"><option value="">Elige tu tienda…</option><option>Aeropuerto</option><option>Cedritos</option><option>Calle 95</option><option>Colina</option><option>Pasadena</option><option>Chapinero</option><option>Normandía</option><option>Usaquén</option><option>Calle 85</option></select>
+    <p id="dlgErr" class="note" style="color:var(--or,#c0392b);margin:6px 0 0"></p>
+    <div class="row"><button type="submit">Entrar</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+n.toLocaleString('es-CO').replace(/,/g,'.');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+
+// ================= CONTENIDO =================
+const STAGES=[
+ {n:2,t:'Alas y boneless',d:'Clásicas, boneless y mixtas, sabores por tamaño, bañadas o aparte, y Plain.'},
+ {n:3,t:'Salsas y abreviaciones',d:'Las 15 salsas: picante, secas y húmedas, de qué están hechas y su código en el POS.'},
+ {n:5,t:'Entradas, platos y bebidas',d:'Qué lleva cada plato y qué preguntarle al cliente.'},
+ {n:4,t:'Combos y promos',d:'Qué trae cada combo, cambios de bebida y condiciones de las promos.'},
+ {n:6,t:'Tiempos de salida',d:'Cuánto tarda cada pedido, para decírselo al cliente al confirmar.'},
+ {n:1,t:'El servicio Wing Station',d:'Bienvenida, toma del pedido, confirmación con tiempo de salida y entrega en la mesa.'},
+ {n:7,t:'Examen final',d:'20 preguntas de todo el plan. Se aprueba con 80%.'}];
+const POSI=n=>STAGES.findIndex(s=>s.n===n)+1;
+
+const HEAT=['Sin picante','Ligeramente picante','Picante','Muy picante','Extremadamente picante'];
+const HEATC=['#0b8995','#b07f00','#ea580c','#d03a2c','#9b1f1a'];
+const BUTTER=['Garlic Parmesan','Lemon Pepper','Louisiana Rub'];
+// Abreviaciones del POS (confirmadas por gerencia)
+const POS={'On Fire (P*!* Habanero)':'ATM','Cajún':'CAJ','Spicy Mango':'HAB','Hot & Sweet BBQ':'SWEETBBQ','Original Buffalo':'HOT','Smoked BBQ':'BBQ','Louisiana Rub':'LRB','Spicy Korean':'SPCK','Sweet Chipotle':'SCH','Honey BBQ':'HON BBQ','Lemon Pepper':'LEM','Golden Mustard':'GLD','Teriyaki':'TER','Hawaiian BBQ':'HAW','Garlic Parmesan':'GAR'};
+const SAUCES=[
+ ['On Fire (P*!* Habanero)',4,'Húmeda','¡Nuestra salsa más picante! ¿Te atreves a probarla?',''],
+ ['Cajún',3,'Húmeda','Nuestra salsa Buffalo con un extra de picante.',''],
+ ['Spicy Mango',3,'Húmeda','Mezcla agridulce para los fanáticos del picante.',''],
+ ['Hot & Sweet BBQ',3,'Húmeda','BBQ agridulce, ahumada y picante.','BBQ ahumada mezclada con Spicy Mango'],
+ ['Original Buffalo',2,'Húmeda','La que inició la tradición de las alitas. A base de Tabasco y vinagre.',''],
+ ['Smoked BBQ',2,'Húmeda','Auténtico BBQ americano, ahumado y picante.',''],
+ ['Louisiana Rub',2,'Seca','¡Sabor único! Mezcla de especias, sal y un toque de ajo y cajún.','Mantequilla con sazonador cajún y ajo'],
+ ['Spicy Korean',1,'Húmeda','El sabor asiático en una salsa. Agridulce y ligeramente picante.','Mezcla de Teriyaki, Spicy Mango y Hawaiian BBQ'],
+ ['Sweet Chipotle',1,'Húmeda','Salsa dulce de chipotle mexicano.',''],
+ ['Honey BBQ',1,'Húmeda','Una BBQ dulce, ligeramente picante, ahumada e intensa.','BBQ ahumada con durazno'],
+ ['Lemon Pepper',0,'Seca','Reconocida por su abundante limón y pimienta.','Mantequilla con sazonador de limón, pimienta y ajo'],
+ ['Golden Mustard',0,'Húmeda','Mostaza agridulce con un toque de manzana.','Mostaza, vinagre de manzana, azúcar moreno y un toque de salsa búfalo'],
+ ['Teriyaki',0,'Húmeda','¡Auténtica teriyaki oriental! Ligeramente dulce.',''],
+ ['Hawaiian BBQ',0,'Húmeda','Mezcla frutal y cítrica en una BBQ. A base de melocotón.',''],
+ ['Garlic Parmesan',0,'Seca','La mezcla perfecta de ajo y queso parmesano.','Mantequilla y ajo, con parmesano']
+].map(([n,h,t,d,l])=>({n,h,t,d,l}));
+
+// Tiempos de salida (indicados por gerencia)
+const TIMES=[['Alitas clásicas','15 a 17 min',17],['Chicken Burger','18 a 20 min',20],['Texas Sandwich','16 min',16],['Sampler','8 a 10 min',10],['Flautas Ahogadas','9 min',9],['Voodoo Fries','9 min',9],['Boneless','8 min',8],['BBQ Rib Balls','6 min',6],['Aros de cebolla','6 min',6],['Papas','5 min',5],['Mozzarella Sticks','3 min',3]];
+
+// Productos. s=etapa, c=categoría, p=precio (solo referencia), d=texto del menú, ll=qué lleva, cl=con el cliente, al=alérgenos visibles, t=tiempo de salida, v=venta
+const ITEMS=[
+ {s:2,c:'Alas',n:'Piezas: 5, 10, 20, 30, 50 o 100',p:0,d:'Alas clásicas, boneless o mixtas, con 1 a 13 sabores según el tamaño.',ll:['Clásicas: alitas con hueso (bombón y parte plana del ala)','Boneless: cubos de pechuga apanados','Mixtas: clásicas y boneless (no aplica en 5 piezas ni en el combo Para Ti)','Sabores: 5 pz 1 · 10 pz 2 · 20 pz 4 · 30 pz 6 · 50 pz 10 · 100 pz 13'],cl:['¿Clásicas, boneless o mixtas?','¿Qué sabores?','¿Bañadas o con la salsa aparte? (las de mantequilla siempre van bañadas)','Plain = sin salsa'],t:'Clásicas 15 a 17 min · Boneless 8 min',v:'Ofrece papas y un dip para completar.'},
+ {s:4,c:'Combos',n:'Para Ti',p:48500,d:'8 piezas clásicas o boneless (1 sabor) + papas personales + vegetales + dip + gaseosa.',ll:['8 piezas clásicas o boneless','1 sabor','Papas personales','Vegetales','1 dip','1 gaseosa'],cl:['No puede ir mixto: todas clásicas o todas boneless','Cambiar la gaseosa por cerveza: +$2.500'],v:'El combo individual completo.'},
+ {s:4,c:'Combos',n:'Para Dos',p:91000,d:'16 piezas clásicas o boneless (3 sabores) + papas grandes + vegetales + 2 dips + 2 gaseosas.',ll:['16 piezas clásicas o boneless','3 sabores','Papas grandes','Vegetales','2 dips','2 gaseosas'],cl:['Cambiar cada gaseosa por cerveza: +$2.500'],v:'Al final ofrece la Torta de Chocolate para compartir.'},
+ {s:4,c:'Combos',n:'Wing Station en Casa',p:99000,d:'25 piezas clásicas (3 sabores) + papas grandes + vegetales + dip.',ll:['25 piezas clásicas (con hueso)','3 sabores','Papas grandes','Vegetales','1 dip'],cl:['No trae bebidas: ofrece gaseosa 1.5 L o cervezas'],v:'Ofrece las bebidas.'},
+ {s:4,c:'Combos',n:'Familiar',p:195000,d:'40 piezas clásicas o boneless (4 sabores) + 2 papas grandes + 2 vegetales + 4 dips + 4 gaseosas.',ll:['40 piezas clásicas o boneless','4 sabores','2 papas grandes','2 vegetales','4 dips','4 gaseosas'],cl:['Cambiar cada gaseosa por cerveza: +$2.500','Sugiere un sabor sin picante si hay niños'],v:'Para familias.'},
+ {s:4,c:'Promos',n:'Meal',p:23900,d:'5 piezas clásicas ó Chicken Burger + papas + bebida. Lunes a viernes de 12 a 3 p. m.',ll:['5 piezas clásicas o Chicken Burger','Papas','Bebida'],cl:['Solo lunes a viernes de 12 a 3 p. m.','Solo con alitas clásicas: no se puede pedir boneless ni mixtas, ni pagando adicional'],v:'Promo de almuerzo.'},
+ {s:4,c:'Promos',n:'Wingsday',p:61500,d:'Miércoles: 25 piezas clásicas, 3 sabores.',ll:['25 piezas clásicas','3 sabores'],cl:['Solo miércoles','Si las quiere boneless o mixtas: +$4.500'],v:'El día de las alas.'},
+ {s:4,c:'Promos',n:'Friendsday',p:61500,d:'Viernes: 15 piezas, 2 sabores + 2 Miller.',ll:['15 piezas clásicas','2 sabores','2 cervezas Miller'],cl:['Solo viernes','Si las quiere boneless o mixtas: +$4.500','Las Miller se pueden cambiar por gaseosa sin costo, solo si el cliente lo pide (no se sugiere)'],v:'Para compartir con amigos.'},
+ {s:5,c:'Entradas',n:'Papas Personales o Grandes',p:10900,d:'Papas personales (265 g) o grandes (465 g).',ll:['Papa fresca cortada en el restaurante','Sazonador de papas de la casa'],cl:['Personales para una persona','Grandes: alcanzan para 2 o 3 personas'],t:'5 min',v:'Acompañante natural de las alas.'},
+ {s:5,c:'Entradas',n:'Voodoo Fries',p:29000,d:'Papas grandes con ranch, cajún y cheddar. Chicken o Texas.',ll:['Papas grandes','Salsa de cheddar, ranch y sazonador cajún','Chicken: boneless en trocitos','Texas: BBQ Rib Balls en trocitos'],cl:['¿Chicken o Texas?','El cajún es muy picante'],al:['Lácteos (cheddar)','Huevo (ranch)'],t:'9 min',v:'Entrada para compartir.'},
+ {s:5,c:'Entradas',n:'Dips: Ranch, Honey Mustard, Blue Cheese',p:5000,d:'Ranch, Honey Mustard, Blue Cheese, o cualquier salsa WS adicional.',ll:['Ranch: mayonesa con sazonador ranch','Honey Mustard: mostaza, mayonesa y miel','Blue Cheese: mayonesa, crema agria y queso azul'],cl:['Blue Cheese con Buffalo es la combinación clásica'],al:['Huevo (mayonesa) en los 3','Lácteos en Blue Cheese','Mostaza en Honey Mustard'],v:'Ofrece un dip extra con las alas.'},
+ {s:5,c:'Entradas',n:'Sticks Vegetales + Dip',p:7500,d:'Sticks de vegetales con dip.',ll:['Sticks de vegetales','1 dip'],cl:['¿Qué dip?'],v:'Refresca entre sabores picantes.'},
+ {s:5,c:'Entradas',n:'Aros de Cebolla + Dressing',p:10900,d:'Aros de cebolla con dressing.',ll:['5 aros de cebolla en tempura','Dressing de miel y salsa inglesa, aparte'],cl:['El dressing va aparte'],t:'6 min',v:'Alternativa a las papas.'},
+ {s:5,c:'Entradas',n:'Mozzarella Sticks + Dip',p:24000,d:'Mozzarella sticks con dip.',ll:['Palitos de mozzarella apanados con tomillo','1 dip'],cl:['¿Qué dip?'],al:['Lácteos (mozzarella)'],t:'3 min',v:'Sale rápido: ideal mientras llegan las alas.'},
+ {s:5,c:'Entradas',n:'BBQ Rib Balls + Dip',p:24000,d:'Bolitas de costilla de cerdo BBQ desmechado, apanadas.',ll:['5 bolitas de costilla de cerdo ahumada en Honey BBQ, apanadas','1 dip'],cl:['¿Qué dip?'],al:['Cerdo'],t:'6 min',v:'Plato diferencial de la casa.'},
+ {s:5,c:'Entradas',n:'Sampler',p:75000,d:'5 BBQ Rib Balls + 5 Boneless + 5 Aros de Cebolla + 5 Mozzarella Sticks + Sticks de Vegetales + 2 dips ó salsas.',ll:['5 BBQ Rib Balls','5 Boneless','5 Aros de cebolla','5 Mozzarella Sticks','Sticks de vegetales','2 dips o salsas'],cl:['¿Qué 2 dips o salsas?'],al:['Lácteos (mozzarella)','Cerdo'],t:'8 a 10 min',v:'Para grupos que quieren probar de todo.'},
+ {s:5,c:'Entradas',n:'Flautas Ahogadas',p:24500,d:'3 flautas de maíz rellenas de queso, ahogadas en salsa de guacamole, sour cream y salsa WS. Chicken o Texas.',ll:['3 flautas de maíz rellenas de mozzarella','Salsa de aguacate y cilantro','Crema agria','Chicken: boneless en trocitos · Texas: Rib Balls en trocitos','Salsa WS a elección'],cl:['¿Chicken o Texas?','¿Qué salsa WS?'],al:['Lácteos (queso, crema agria)','Maíz'],t:'9 min',v:'Con picante, sugiere una cerveza Sol.'},
+ {s:5,c:'Platos',n:'Texas BBQ Sandwich + Papas',p:32500,d:'Costilla de cerdo ahumada desmechada en Honey BBQ con mozzarella y cebolla caramelizada.',ll:['Pan artesanal de papa','Costilla de cerdo ahumada en Honey BBQ','Mozzarella','Cebolla caramelizada','Lechuga romana','Papas'],cl:['Lleva lechuga romana aunque el menú no la menciona'],al:['Lácteos (mozzarella)','Cerdo','Pan (gluten)'],t:'16 min',v:'Para quien no quiere alas.'},
+ {s:5,c:'Platos',n:'Full Filled Chicken Burger + Papas',p:32500,d:'Doble pechuga de pollo apanada, rellena de mozzarella y salseada en tu sabor WS preferido.',ll:['Pan artesanal','Pechuga apanada rellena de mozzarella','Lechuga romana','Salsa WS a elección','Papas'],cl:['¿Qué salsa WS?','Salsas de mantequilla (Garlic Parmesan, Lemon Pepper, Louisiana Rub): la pechuga va bañada; las demás pueden ir aparte','Es el plato que más tarda: avísale al cliente'],al:['Lácteos (mozzarella)','Pan (gluten)'],t:'18 a 20 min',v:'Explica el picante con la escala de salsas.'},
+ {s:5,c:'Postre',n:'Torta Artesanal de Chocolate',p:15900,d:'Torta artesanal de chocolate.',ll:['Torta de chocolate artesanal'],cl:['Ofrécela al recoger los platos'],v:'“¿Cerramos con la torta de chocolate de la casa?”'},
+ {s:5,c:'Bebidas',n:'Cervezas',p:13900,d:'Heineken botella, Tres Cordilleras (artesanal), Sol, Miller Lite.',ll:['Heineken','Tres Cordilleras (artesanal)','Sol','Miller Lite'],cl:['Solo para mayores de edad'],v:'Sol para picantes; Heineken con BBQ.'},
+ {s:5,c:'Bebidas',n:'Productos Coca-Cola',p:8500,d:'Coca-Cola (Original y Zero), Sprite, Quatro, tés, agua.',ll:['Coca-Cola Original y Zero','Sprite','Quatro','Tés','Agua'],cl:[],v:'Ofrece bebida siempre al tomar el pedido.'},
+ {s:5,c:'Bebidas',n:'Gaseosa 1.5 L',p:10900,d:'Coca-Cola Zero y Sprite.',ll:['Coca-Cola Zero','Sprite'],cl:['Para compartir en grupo'],v:'Rinde para la mesa.'}
+];
+ITEMS.forEach((it,i)=>it.id='i'+i);
+
+// Lecciones por etapa: bloques de texto. k=key (destacado), w=advertencia, say=frase sugerida
+const LESSONS={
+1:[
+ {h:'1. Bienvenida cálida',b:'Recibe a cada cliente con una bienvenida calurosa a Wing Station y preséntate con tu nombre.',say:'¡Hola, bienvenidos a Wing Station! Mi nombre es {nombre} y hoy los voy a atender.',k:1},
+ {h:'2. Toma el pedido',b:'Pregunta lo necesario para que el pedido salga bien:',l:['¿Clásicas, boneless o mixtas? ¿Qué sabores?','¿Las alas bañadas o con la salsa aparte?','¿Qué dip?','Voodoo Fries y Flautas: ¿Chicken o Texas?','Chicken Burger y Flautas: ¿qué salsa WS?','¿Qué van a tomar?']},
+ {h:'3. Confirma la orden y di el tiempo',b:'Repite el pedido completo al cliente y dile cuánto tardará. Es parte fundamental del servicio.',say:'Les confirmo: 20 boneless, 10 en Honey BBQ y 10 en Lemon Pepper, unas papas grandes y dos Sol. Su pedido sale en unos 8 minutos.',k:1},
+ {h:'4. Venta sugestiva',l:['Con las alas: papas y un dip','Bebida para todos (gaseosa 1.5 L en grupos)','Para grupos indecisos: el Sampler','Al recoger los platos: la Torta de Chocolate']},
+ {h:'5. Entrega en la mesa',b:'Al llevar la orden, di qué plato entregas y qué salsa lleva cada uno.',say:'Aquí tienen sus 10 boneless en Honey BBQ, estas son las 10 en Lemon Pepper, y sus papas grandes.',k:1},
+ {h:'Si preguntan por alérgenos',b:'Nunca adivines. Lo que sabemos: los dips llevan mayonesa (huevo); mozzarella, queso azul y crema agria son lácteos; hay apanados, maíz y cerdo. Ante cualquier alergia, confirma con cocina.',w:1}
+],
+2:[
+ {h:'Tipos de pieza',l:['<b>Clásicas:</b> alitas con hueso, bombón y parte plana del ala','<b>Boneless:</b> cubos de pechuga apanados','<b>Mixtas:</b> clásicas y boneless en el mismo pedido'],k:1},
+ {h:'Cuándo NO pueden ir mixtas',b:'Las piezas por 5 y el combo personal (Para Ti) no pueden ir mixtas: son todas clásicas o todas boneless.',w:1},
+ {h:'Sabores según el tamaño',l:['5 piezas: 1 sabor','10 piezas: 2 sabores','20 piezas: 4 sabores','30 piezas: 6 sabores','50 piezas: 10 sabores','100 piezas: 13 sabores']},
+ {h:'Bañadas o con la salsa aparte',b:'Todas las piezas salen bañadas en salsa, a menos que el cliente pida la salsa aparte. Pregúntaselo al tomar la orden.',k:1},
+ {h:'Salsas que no pueden ir aparte',b:'Las salsas a base de mantequilla siempre van bañadas: Garlic Parmesan, Lemon Pepper y Louisiana Rub.',w:1},
+ {h:'Plain',b:'“Plain” son alitas sin salsa. Úsalo cuando el cliente las pida sin salsa.'},
+ {h:'Tiempos',l:['Alitas clásicas: 15 a 17 min','Boneless: 8 min']}
+],
+3:[
+ {h:'Abreviaciones en el POS',b:'Cada sabor tiene su código en el POS. Están en la tabla de sabores de abajo y en la Consulta rápida.'},
+ {h:'Cómo recomendar',b:'Pregunta “¿Qué tan picante te gusta?” y usa la escala: sin picante, ligeramente picante, picante, muy picante y extremadamente picante (On Fire).',k:1},
+ {h:'Secas y húmedas',b:'Húmeda: salsa líquida que baña la pieza. Seca: Louisiana Rub, Lemon Pepper y Garlic Parmesan. Las tres son a base de mantequilla y siempre van bañadas.',w:1}
+],
+4:[
+ {h:'Cambio de bebida en combos',l:['Cambiar una gaseosa del combo por cerveza: <b>+$2.500</b>','Si el combo trae cervezas, se pueden cambiar por gaseosa sin costo, pero no se sugiere: solo si el cliente lo pide'],k:1},
+ {h:'Condiciones de las promos',l:['El precio de la promo es con piezas clásicas, con hueso','Wingsday y Friendsday: si el cliente las quiere <b>boneless o mixtas</b>, <b>+$4.500</b>','Meal: <b>solo alitas clásicas</b>. No se cambia a boneless ni a mixtas, ni pagando adicional','Meal: solo lunes a viernes de 12 a 3 p. m.'],w:1}
+],
+5:[
+ {h:'Preguntas que no pueden faltar',l:['Voodoo Fries y Flautas: ¿Chicken o Texas?','Flautas y Chicken Burger: ¿qué salsa WS?','Entradas con dip: ¿qué dip?'],k:1},
+ {h:'Chicken o Texas',b:'Chicken lleva boneless en trocitos. Texas lleva BBQ Rib Balls (costilla de cerdo ahumada) en trocitos.'}
+],
+6:[
+ {h:'Por qué importa',b:'Al confirmar la orden, dile al cliente cuánto tardará. Si el pedido mezcla platos, guíate por el que más tarda.',k:1}
+]};
+
+// ================= ESTADO =================
+const KEY='ws-cap-v3';
+let S={actual:'',perfiles:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r);else{const o=JSON.parse(localStorage.getItem('ws-cap-v1')||'null');if(o&&o.perfiles){Object.keys(o.perfiles).forEach(n=>S.perfiles[n]={etapas:{},sabe:{}});S.actual=o.actual||''}}}catch(e){}
+S.perfiles=S.perfiles||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};sync()};
+const P=()=>{if(!S.actual)return null;const p=S.perfiles[S.actual]||(S.perfiles[S.actual]={etapas:{},sabe:{}});p.etapas=p.etapas||{};p.sabe=p.sabe||{};return p};
+const E=(p,n)=>p.etapas[n]||(p.etapas[n]={leido:false,mejor:0,aprobado:false,intentos:0,tarjetas:false});
+const FINAL=7;
+
+// ================= TARJETAS =================
+function cardsFor(st){
+ const c=[];
+ (LESSONS[st]||[]).forEach((b,i)=>c.push({id:`L${st}-${i}`,k:'Etapa '+POSI(st),f:b.h.replace(/^\d\.\s*/,''),b:(b.b?esc(b.b):'')+(b.l?ul(b.l):'')+(b.say?'<p><i>“'+esc(b.say.replace('{nombre}',S.actual||'tu nombre'))+'”</i></p>':'')}));
+ if(st===2)ITEMS.filter(i=>i.c==='Alas').forEach(i=>c.push({id:'A'+i.id,k:'Alas',f:'Lo que debes preguntar',b:ul(i.cl.map(esc))}));
+ if(st===3)SAUCES.forEach((s,i)=>c.push({id:'S'+i,k:'Salsa',f:s.n,b:`<b>${HEAT[s.h]} · ${s.t} · POS: ${POS[s.n]}</b><br>${esc(s.d)}${s.l?'<br>Lleva: '+esc(s.l):''}`}));
+ if(st===4||st===5)ITEMS.filter(i=>i.s===st).forEach(i=>c.push({id:'I'+i.id,k:i.c,f:i.n,b:ul(i.ll.map(esc))+(i.cl.length?'<b>Con el cliente:</b> '+i.cl.map(esc).join(' · '):'')}));
+ if(st===6)TIMES.forEach(([n,t],i)=>c.push({id:'T'+i,k:'Tiempo de salida',f:n,b:'<span style="font-size:30px;font-weight:800">'+t+'</span>'}));
+ return c;
+}
+
+// ================= PREGUNTAS =================
+const pick=(pool,n,not)=>shuf([...new Set(pool)].filter(x=>!not.includes(x))).slice(0,n);
+const mc=(q,ok,wrong,ex)=>({q,ok,opts:shuf([ok,...wrong]),ex});
+function qsFor(st){
+ const Q=[],all=st===FINAL,has=n=>all||st===n;
+ if(has(1)){
+  Q.push(mc('¿Cómo recibes a un cliente?','Con una bienvenida cálida a Wing Station y diciendo mi nombre',['Le entrego la carta sin decir nada','Le pregunto de una vez qué va a pedir','Espero a que me llame'],'La bienvenida cálida con tu nombre es el primer paso del servicio.'));
+  Q.push(mc('El cliente terminó de ordenar. ¿Qué haces?','Le repito el pedido y le digo cuánto tardará',['Voy directo a la cocina','Le cobro de una vez','Le pregunto si quiere algo más y me voy'],'Confirmar la orden y el tiempo es parte fundamental del servicio.'));
+  Q.push(mc('Al llevar los platos a la mesa, ¿qué debes hacer?','Decir qué plato entrego y qué salsa lleva cada uno',['Dejarlos en el centro de la mesa','Preguntar de quién es cada plato','Dejar la cuenta con los platos'],'Explicar cada plato y su salsa evita confusiones.'));
+  Q.push(mc('Un cliente pide 20 piezas. ¿Qué le preguntas?','Clásicas, boneless o mixtas, sus 4 sabores y si las quiere bañadas o con salsa aparte',['Solo el sabor','Si quiere papas grandes','Nada, salen en Buffalo'],'Son las preguntas clave para que el pedido salga bien.'));
+  Q.push(mc('Pidieron Flautas Ahogadas. ¿Qué preguntas?','¿Chicken o Texas? y ¿qué salsa WS?',['¿Con o sin queso?','¿Fritas u horneadas?','¿Maíz o trigo?'],'Las Flautas vienen Chicken o Texas y con salsa WS a elección.'));
+  Q.push(mc('Un cliente es alérgico al huevo y quiere un dip. ¿Qué haces?','Le explico que los dips llevan mayonesa y lo confirmo con cocina',['Le recomiendo Ranch','Le digo que Honey Mustard no tiene huevo','Le sirvo Blue Cheese'],'Los tres dips llevan mayonesa. Ante cualquier alergia, confirma con cocina.'));
+  Q.push(mc('¿Para cuántas personas alcanzan unas papas grandes?','2 o 3 personas',['1 persona','4 o 5 personas','6 personas'],'Papas personales para una persona; grandes para 2 o 3.'));
+  Q.push(mc('Un grupo no sabe qué pedir de entrada. ¿Qué le recomiendas?','El Sampler para compartir',['Papas personales','Un Para Ti','La torta'],'El Sampler trae Rib Balls, Boneless, Aros y Mozzarella Sticks.'));
+  Q.push(mc('¿Cuándo ofreces la Torta de Chocolate?','Al recoger los platos',['Al saludar','Solo si la piden','Con la entrada'],'Es el cierre de la venta sugestiva.'));
+  Q.push(mc('Un cliente pregunta si un plato tiene gluten. ¿Qué haces?','Lo confirmo con cocina antes de responder',['Le digo que no tiene','Le digo que sí por si acaso','Le cambio el plato sin preguntar'],'Nunca adivines sobre alérgenos.'));
+  Q.push(mc('Pidieron 10 piezas solas. ¿Cuál es la mejor venta sugestiva?','Ofrecer papas, un dip y bebida',['Ofrecer el Familiar','No ofrecer nada','Ofrecer solo postre'],'Completa el pedido con papas, dip y bebida.'));
+ }
+ if(has(2)){
+  Q.push(mc('¿Qué son las alitas clásicas?','Alitas con hueso: bombón y parte plana del ala',['Cubos de pechuga apanados','Alitas sin salsa','Pechuga entera a la parrilla'],'Clásicas = con hueso, bombón y parte plana.'));
+  Q.push(mc('¿Qué son los boneless?','Cubos de pechuga apanados',['Alitas con hueso','Alitas sin salsa','Muslos de pollo'],'Boneless = cubos de pechuga apanados.'));
+  Q.push(mc('¿Qué significa pedir las alitas “Plain”?','Sin salsa',['Con la salsa aparte','Sin picante','Solo boneless'],'Plain = alitas sin salsa.'));
+  Q.push(mc('Si el cliente no dice nada, ¿cómo salen las piezas?','Bañadas en la salsa',['Con la salsa aparte','Sin salsa','Con dip'],'Todas salen bañadas, salvo que pida la salsa aparte.'));
+  Q.push(mc('¿Qué salsas NO pueden ir aparte?','Garlic Parmesan, Lemon Pepper y Louisiana Rub',['Honey BBQ, Teriyaki y Buffalo','On Fire, Cajún y Spicy Mango','Ninguna, todas pueden ir aparte'],'Son a base de mantequilla: siempre van bañadas.'));
+  Q.push(mc('Un cliente pide sus alas en Lemon Pepper con la salsa aparte. ¿Qué le dices?','Que Lemon Pepper es a base de mantequilla y va bañada',['Que sí, sin problema','Que cuesta más','Que solo se puede en boneless'],'Las salsas de mantequilla no pueden ir aparte.'));
+  Q.push(mc('Un cliente pide 5 piezas mixtas. ¿Qué le dices?','Que las 5 piezas no pueden ir mixtas: todas clásicas o todas boneless',['Que sí, sin problema','Que cuesta $2.500 más','Que solo puede ser boneless'],'Las piezas por 5 y el combo Para Ti no pueden ir mixtas.'));
+  Q.push(mc('¿Qué pedidos NO pueden ir mixtos?','5 piezas y el combo Para Ti',['20 piezas y el Familiar','Todos los combos','Ninguno'],'Las piezas por 5 y el combo personal van todas clásicas o todas boneless.'));
+  Q.push(mc('¿En qué estilos se pueden pedir las piezas?','Clásicas, boneless o mixtas',['Solo clásicas','Clásicas o a la parrilla','Boneless o Plain'],'Pídelas en alas clásicas, boneless o mixtas.'));
+  [[5,1],[10,2],[20,4],[30,6],[50,10],[100,13]].forEach(([p,s])=>Q.push(mc(`¿Cuántos sabores incluye la orden de ${p} piezas?`,s+' sabores',pick(['1','2','3','4','5','6','8','10','12','13'],3,[String(s)]).map(x=>x+' sabores'),`${p} piezas = ${s} sabores.`)));
+  Q.push(mc('¿Cuánto tardan las alitas clásicas?','15 a 17 min',['8 min','5 min','25 min'],'Clásicas: 15 a 17 min. Boneless: 8 min.'));
+ }
+ if(has(3)){
+  SAUCES.forEach(s=>{
+   Q.push(mc(`¿Qué nivel de picante tiene ${s.n}?`,HEAT[s.h],pick(HEAT,3,[HEAT[s.h]]),`${s.n}: ${HEAT[s.h]}.`));
+   Q.push(mc(`¿Cómo se marca ${s.n} en el POS?`,POS[s.n],pick(Object.values(POS),3,[POS[s.n]]),`${s.n} = ${POS[s.n]}.`));
+   Q.push(mc(`¿Cuál salsa es: “${s.d}”?`,s.n,pick(SAUCES.map(x=>x.n),3,[s.n]),`Es ${s.n}.`));
+  });
+  Q.push(mc('¿Cuál es la salsa más picante?','On Fire (P*!* Habanero)',['Cajún','Spicy Mango','Original Buffalo'],'On Fire es la única extremadamente picante.'));
+  Q.push(mc('Un cliente quiere algo sin picante y dulce. ¿Qué recomiendas?','Teriyaki o Hawaiian BBQ',['Honey BBQ o Sweet Chipotle','Spicy Korean','Hot & Sweet BBQ'],'Teriyaki y Hawaiian no pican; Honey BBQ y Sweet Chipotle pican ligeramente.'));
+  Q.push(mc('¿Cuáles son las 3 salsas secas?','Louisiana Rub, Lemon Pepper y Garlic Parmesan',['Lemon Pepper, Teriyaki y Cajún','Garlic Parmesan, Golden Mustard y Smoked BBQ','Louisiana Rub, Spicy Korean y Honey BBQ'],'Las tres secas son a base de mantequilla.'));
+  Q.push(mc('¿Con qué se prepara la Spicy Korean?','Teriyaki, Spicy Mango y Hawaiian BBQ',['Teriyaki y soya','Honey BBQ y Sweet Chipotle','Spicy Mango y ajo'],'Es una mezcla de tres salsas de la casa.'));
+  Q.push(mc('¿Con qué se prepara la Hot & Sweet BBQ?','BBQ ahumada y Spicy Mango',['BBQ y durazno','Honey BBQ y On Fire','BBQ y miel'],'BBQ ahumada + Spicy Mango.'));
+  Q.push(mc('¿Qué salsa es nuestra Buffalo con extra de picante?','Cajún',['Original Buffalo','Smoked BBQ','Louisiana Rub'],'Cajún: Buffalo con un extra de picante.'));
+ }
+ if(has(4)){
+  Q.push(mc('El cliente quiere cambiar la gaseosa del combo por cerveza. ¿Cuánto cuesta?','$2.500 adicionales',['Sin costo','$4.500 adicionales','No se puede'],'Cambio de gaseosa por cerveza en combos: +$2.500.'));
+  Q.push(mc('En Friendsday el cliente pregunta si puede cambiar las Miller por gaseosa. ¿Qué respondes?','Sí, sin costo adicional',['Sí, con $2.500 adicionales','No se puede','Solo una de las dos'],'Las cervezas se cambian por gaseosa sin costo.'));
+  Q.push(mc('¿Debes ofrecer cambiar las cervezas de un combo por gaseosa?','No, solo si el cliente lo pregunta',['Sí, siempre','Solo los viernes','Solo a grupos'],'El cambio existe pero no se sugiere.'));
+  Q.push(mc('En Wingsday el cliente pide boneless. ¿Qué le dices?','Tiene un valor adicional de $4.500',['No se puede','Es el mismo precio','Tiene $2.500 adicionales'],'Wingsday y Friendsday: boneless o mixtas con valor adicional de $4.500.'));
+  Q.push(mc('En Friendsday el cliente quiere las piezas mixtas. ¿Qué le dices?','Tiene un valor adicional de $4.500',['No se puede','Es el mismo precio','Tiene $2.500 adicionales'],'Wingsday y Friendsday: boneless o mixtas con valor adicional de $4.500.'));
+  Q.push(mc('En la promo Meal el cliente quiere boneless y ofrece pagar el adicional. ¿Qué le dices?','No se puede: Meal es solo con alitas clásicas',['Sí, con $4.500 adicionales','Sí, con $2.500 adicionales','Sí, sin costo'],'Meal aplica solo con alitas clásicas, ni siquiera con adicional.'));
+  Q.push(mc('¿Qué días y en qué horario aplica la promo Meal?','Lunes a viernes, 12 a 3 p. m.',['Todos los días, 12 a 3 p. m.','Lunes a viernes, todo el día','Fines de semana'],'Meal: lunes a viernes de 12 a 3 p. m.'));
+  Q.push(mc('¿Qué día es Wingsday?','Miércoles',['Lunes','Jueves','Viernes'],'Wingsday: miércoles.'));
+  Q.push(mc('¿Qué día es Friendsday?','Viernes',['Miércoles','Sábado','Jueves'],'Friendsday: viernes.'));
+  Q.push(mc('¿Qué incluye Friendsday?','15 piezas, 2 sabores + 2 Miller',['25 piezas, 3 sabores','15 piezas + 2 gaseosas','20 piezas + 2 Miller'],'Friendsday: 15 piezas, 2 sabores + 2 Miller.'));
+  Q.push(mc('¿Qué incluye Wingsday?','25 piezas clásicas, 3 sabores',['25 piezas + papas','20 piezas, 4 sabores','15 piezas + 2 Miller'],'Wingsday: 25 piezas clásicas, 3 sabores.'));
+  Q.push(mc('¿Qué combo NO trae bebidas?','Wing Station en Casa',['Para Ti','Para Dos','Familiar'],'Wing Station en Casa: piezas, papas, vegetales y dip.'));
+  Q.push(mc('¿El combo Para Ti puede ir con piezas mixtas?','No, todas clásicas o todas boneless',['Sí, sin costo','Sí, con $2.500 adicionales','Solo los viernes'],'El combo personal no puede ir mixto.'));
+  Q.push(mc('¿Cuántas piezas y sabores trae Para Dos?','16 piezas, 3 sabores',['10 piezas, 2 sabores','20 piezas, 4 sabores','16 piezas, 2 sabores'],'Para Dos: 16 piezas, 3 sabores.'));
+  Q.push(mc('¿Cuántos sabores trae el Familiar?','4 sabores',['3 sabores','6 sabores','2 sabores'],'Familiar: 40 piezas, 4 sabores.'));
+  Q.push(mc('¿Con qué piezas es el precio normal de las promos?','Clásicas, con hueso',['Solo boneless','Cualquier pieza sin costo','Solo mixtas'],'El precio de la promo es con clásicas. En Wingsday y Friendsday boneless o mixtas tienen +$4.500; en Meal no se permite.'));
+ }
+ if(has(5)){
+  const its=ITEMS.filter(i=>i.s===5&&i.c!=='Bebidas');
+  its.forEach(i=>Q.push(mc(`¿Qué producto es? “${i.d}”`,i.n,pick(its.map(x=>x.n),3,[i.n]),`Es ${i.n}.`)));
+  Q.push(mc('¿Qué lleva la Voodoo Fries Texas?','BBQ Rib Balls en trocitos',['Boneless en trocitos','Costilla entera','Pechuga a la plancha'],'Texas = Rib Balls; Chicken = boneless.'));
+  Q.push(mc('¿Con qué van las Voodoo Fries?','Ranch, cajún y cheddar',['Guacamole y crema agria','Honey BBQ y mozzarella','Blue cheese y cebolla'],'Papas grandes con ranch, cajún y cheddar.'));
+  Q.push(mc('¿Qué lleva el Texas Sandwich que el menú no menciona?','Lechuga romana',['Tocineta','Pepinillos','Tomate'],'Lleva lechuga romana.'));
+  Q.push(mc('¿Con qué viene el dressing de los Aros de Cebolla?','Miel y salsa inglesa, aparte',['Ranch encima','Mostaza y mayonesa','No trae dressing'],'Dressing de miel y salsa inglesa, servido aparte.'));
+  Q.push(mc('¿Qué lleva la Blue Cheese?','Mayonesa, crema agria y queso azul',['Solo queso azul','Yogur y queso azul','Ranch y queso azul'],'Lleva lácteos y huevo.'));
+  Q.push(mc('¿Qué sabores tiene la Gaseosa 1.5 L?','Coca-Cola Zero y Sprite',['Coca-Cola Original y Quatro','Sprite y Quatro','Coca-Cola Original y Zero'],'Gaseosa 1.5 L: Coca-Cola Zero y Sprite.'));
+  Q.push(mc('¿Cuál cerveza es artesanal?','Tres Cordilleras',['Heineken','Sol','Miller Lite'],'Tres Cordilleras es la artesanal.'));
+  Q.push(mc('Pidieron On Fire y preguntan qué tomar. ¿Qué sugieres?','Una cerveza ligera como Sol',['Una gaseosa 1.5 L para uno','Nada','La torta'],'Algo ligero y refrescante con lo muy picante.'));
+ }
+ if(has(6)){
+  const ts=TIMES.map(t=>t[1]);
+  TIMES.forEach(([n,t])=>Q.push(mc(`¿Cuál es el tiempo de salida de ${n}?`,t,pick(ts,3,[t]),`${n}: ${t}.`)));
+  Q.push(mc('¿Qué plato tarda más en salir?','Chicken Burger (18 a 20 min)',['Texas Sandwich','Sampler','Flautas'],'La Chicken Burger es la que más tarda.'));
+  Q.push(mc('¿Cuál es el más rápido?','Mozzarella Sticks (3 min)',['Papas (5 min)','Boneless (8 min)','Aros (6 min)'],'Mozzarella Sticks salen en 3 min.'));
+  Q.push(mc('¿Cuándo le dices el tiempo de salida al cliente?','Al confirmar la orden',['Cuando pregunte','Al llevar los platos','Nunca'],'Confirmar la orden con el tiempo es parte fundamental del servicio.'));
+ }
+ return Q;
+}
+
+// ================= VISTAS =================
+let cur=1,tab='aprender',shown=0;
+function stagePct(p,n){const e=E(p,n);if(n===FINAL)return e.aprobado?100:0;return Math.round(((e.leido?1:0)+(e.tarjetas?1:0)+(e.aprobado?2:0))/4*100)}
+function nextStage(p){return STAGES.find(s=>stagePct(p,s.n)<100)}
+function renderPlan(){
+ const p=P();if(!p)return;
+ $('#hello').textContent='Hola, '+S.actual;
+ const pcs=STAGES.map(s=>stagePct(p,s.n));const all=Math.round(pcs.reduce((a,b)=>a+b,0)/STAGES.length);
+ $('#pctAll').textContent=all+'%';$('#barAll').style.width=all+'%';
+ const nx=nextStage(p);
+ $('#goNext').textContent=nx?'Continuar: '+nx.t:'¡Capacitación completa!';$('#goNext').disabled=!nx;
+ $('#steps').innerHTML=STAGES.map((s,i)=>{const e=E(p,s.n);const cls=pcs[i]===100?'done':(nx&&nx.n===s.n?'next':'');
+  const d=s.n===FINAL?[e.aprobado]:[e.leido,e.tarjetas,e.aprobado];
+  return `<li><button class="step ${cls}" type="button" data-st="${s.n}"><span class="num">${pcs[i]===100?'✓':i+1}</span><span><b>${s.t}</b><small>${s.d}</small></span><span><span class="dots">${d.map(x=>`<i class="${x?'f':''}"></i>`).join('')}</span></span></button></li>`}).join('');
+}
+function openStage(n,t){cur=n;shown=n;const p=P(),e=E(p,n);tab=t||(n===FINAL?'quiz':!e.leido?'aprender':!e.tarjetas?'tarjetas':'quiz');QZ=null;if(tab==='tarjetas')loadDeck();
+ if(location.hash!=='#etapa-'+n)location.hash='etapa-'+n;else show()}
+function renderStage(){
+ const s=STAGES.find(x=>x.n===cur),p=P(),e=E(p,cur);
+ $('#stTitle').textContent='Etapa '+POSI(cur)+' · '+s.t;$('#stDesc').textContent=s.d;
+ $('#seg').style.display=cur===FINAL?'none':'';
+ $('#s1').textContent=e.leido?'✓ listo':'pendiente';$('#s2').textContent=e.tarjetas?'✓ listo':'pendiente';$('#s3').textContent=e.aprobado?'✓ aprobado':'pendiente';
+ document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ if(cur===FINAL)tab='quiz';
+ ({aprender:renderLesson,tarjetas:showCard,quiz:renderQ})[tab]();
+}
+function block(b){const nm=esc(S.actual||'tu nombre');return `<div class="blk ${b.k?'key':''} ${b.w?'warn':''}"><h3>${b.h}</h3>${b.b?'<p>'+b.b+'</p>':''}${b.l?ul(b.l):''}${b.say?'<div class="say">“'+esc(b.say).replace('{nombre}',nm)+'”</div>':''}</div>`}
+function itemHTML(i,open){return `<details class="item"${open?' open':''}><summary><h3>${esc(i.n)}</h3><small>${esc(i.c)}${i.p?' · ref. '+money(i.p):''}</small></summary><div class="body">
+ <div class="lbl">Qué lleva</div>${ul(i.ll.map(esc))}
+ ${i.cl.length?'<div class="lbl">Con el cliente</div>'+ul(i.cl.map(esc)):''}
+ ${i.t?'<div class="lbl">Tiempo de salida</div><span class="tag time">'+esc(i.t)+'</span>':''}
+ ${i.al?'<div class="lbl">Alérgenos</div>'+i.al.map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+' <span class="tbd">Confirmar con cocina</span>':''}
+ <div class="lbl">Para vender</div><p>${esc(i.v)}</p></div></details>`}
+function sauceHTML(s){return `<div class="sauce"><div class="nm" style="background:${HEATC[s.h]}">${s.n}<small>${HEAT[s.h]} · ${s.t}${POS[s.n]?' · POS: '+POS[s.n]:''}</small><div class="hl">${[0,1,2,3,4].map(k=>`<i class="${k<=s.h?'f':''}"></i>`).join('')}</div></div><div class="ds">${esc(s.d)}${s.l?'<div class="note" style="margin-top:4px">Lleva: '+esc(s.l)+'</div>':''}${BUTTER.includes(s.n)?'<div class="note" style="margin-top:4px"><b>A base de mantequilla: siempre va bañada.</b></div>':''}</div></div>`}
+function flavorTable(){return '<div class="card scroll"><table><thead><tr><th>Sabor</th><th>POS</th><th>Picante</th><th>Tipo</th></tr></thead><tbody>'+SAUCES.map(s=>`<tr><td><b>${esc(s.n)}</b></td><td>${POS[s.n]||'—'}</td><td>${HEAT[s.h]}</td><td>${s.t}</td></tr>`).join('')+'</tbody></table></div>'}
+function timesHTML(){return '<div class="blk">'+TIMES.map(([n,t,m])=>`<div class="trow"><span>${n}</span><span class="tb"><i style="width:${m/20*100}%"></i></span><b>${t}</b></div>`).join('')+'</div>'}
+function renderLesson(){
+ const e=E(P(),cur);let h=(LESSONS[cur]||[]).map(block).join('');
+ if(cur===2)h+=ITEMS.filter(i=>i.c==='Alas').map(i=>itemHTML(i,false)).join('');
+ if(cur===3)h+='<h2>Tabla de sabores</h2>'+flavorTable()+'<h2>Detalle de cada salsa</h2>'+SAUCES.map(sauceHTML).join('');
+ if(cur===4){h+='<h2>Combos</h2>'+ITEMS.filter(i=>i.c==='Combos').map(i=>itemHTML(i)).join('')+'<h2>Promos</h2>'+ITEMS.filter(i=>i.c==='Promos').map(i=>itemHTML(i)).join('')}
+ if(cur===5){['Entradas','Platos','Postre','Bebidas'].forEach(c=>{h+='<h2>'+c+'</h2>'+ITEMS.filter(i=>i.s===5&&i.c===c).map(i=>itemHTML(i)).join('')})}
+ if(cur===6)h+=timesHTML();
+ h+=`<div class="card done-msg">${e.leido?'<p><b>✓ Lección terminada.</b></p><button type="button" data-tab="tarjetas">Ir a las tarjetas</button>':'<p>¿Ya leíste todo?</p><button type="button" id="markRead">Terminé de leer</button>'}</div>`;
+ $('#stBody').innerHTML=h;
+}
+
+// ---- Tarjetas
+let deck=[],ci=0,flip=false;
+function loadDeck(){const p=P();deck=shuf(cardsFor(cur).filter(c=>!p.sabe[c.id]));ci=0;flip=false}
+function showCard(){
+ const p=P(),all=cardsFor(cur),known=all.filter(c=>p.sabe[c.id]).length;
+ let h=`<p class="note" style="margin-top:12px">Toca la tarjeta para ver la respuesta. Dominadas: ${known} de ${all.length}</p>`;
+ if(!deck.length){
+  const e=E(p,cur);if(!e.tarjetas){e.tarjetas=true;save()}
+  h+=`<div class="card done-msg"><h3>¡Mazo completo!</h3><p>Ya dominas todas las tarjetas de esta etapa.</p><button type="button" data-tab="quiz">Presentar el quiz</button><div><button class="link" type="button" id="cReset">Repasar todo otra vez</button></div></div>`;
+ }else{
+  const c=deck[ci%deck.length];
+  h+=`<button class="fc${flip?' back':''}" id="card" type="button">${flip?`<span class="k">${esc(c.k)}</span><span class="f" style="font-size:22px">${esc(c.f)}</span><div class="b">${c.b}</div>`:`<span class="k">${esc(c.k)}</span><span class="f">${esc(c.f)}</span><span class="note" style="color:#e0f7f9">Toca para voltear</span>`}</button>
+  <div class="row"><button class="ghost" id="cAgain" type="button">Aún no</button><button id="cKnow" type="button">Me la sé</button></div>`;
+ }
+ $('#stBody').innerHTML=h;
+}
+
+// ---- Quiz
+let QZ=null;
+function startQuiz(){const pool=shuf(qsFor(cur));QZ={qs:pool.slice(0,cur===FINAL?20:10),i:0,ok:0,ans:null};renderQ()}
+function renderQ(){
+ const b=$('#stBody');
+ if(!QZ){const e=E(P(),cur);b.innerHTML=`<div class="card done-msg"><h3>Quiz de la etapa</h3><p>${cur===FINAL?20:10} preguntas. Necesitas 80% para aprobar.${e.mejor?' Tu mejor resultado: '+e.mejor+'%.':''}</p><button type="button" id="qStart">Empezar</button></div>`;return}
+ if(QZ.i>=QZ.qs.length){
+  const pct=Math.round(QZ.ok/QZ.qs.length*100),pass=pct>=80,p=P(),e=E(p,cur);
+  e.intentos++;e.mejor=Math.max(e.mejor,pct);if(pass)e.aprobado=true;save();
+  const nx=nextStage(p);
+  b.innerHTML=`<div class="card result"><div class="pct">${pct}%</div><h3>${pass?'¡Aprobado!':'Aún no. Repasa y vuelve a intentarlo.'}</h3><p>${QZ.ok} de ${QZ.qs.length} correctas.</p><div class="row">${pass&&nx?`<button type="button" data-st="${nx.n}">Siguiente etapa</button>`:`<button type="button" id="qAgain">Intentar otra vez</button>`}</div><div class="row"><button class="ghost" type="button" data-go="plan">Volver a mi plan</button></div></div>`;QZ=null;return}
+ const q=QZ.qs[QZ.i];
+ b.innerHTML=`<div class="card"><div class="qtop"><span>Pregunta ${QZ.i+1} de ${QZ.qs.length}</span><span>${QZ.ok} correctas</span></div><div class="bar" style="margin:8px 0 14px"><i style="width:${QZ.i/QZ.qs.length*100}%"></i></div>
+ <h3 style="font-size:20px">${esc(q.q)}</h3><div class="opts">${q.opts.map((o,k)=>{let c='';if(QZ.ans!==null){if(o===q.ok)c='ok';else if(k===QZ.ans)c='no'}return `<button type="button" data-o="${k}" class="${c}" ${QZ.ans!==null?'disabled':''}>${esc(o)}</button>`}).join('')}</div>
+ ${QZ.ans!==null?`<div class="fb">${q.opts[QZ.ans]===q.ok?'<b>¡Correcto!</b> ':'<b>Correcta: '+esc(q.ok)+'.</b> '}${esc(q.ex)}</div><div class="row"><button type="button" id="qNext">Siguiente</button></div>`:''}</div>`;
+}
+
+// ---- Consulta rápida
+let cF='Alas';
+const CF=['Alas','Salsas','Entradas','Platos','Bebidas','Combos','Promos','Tiempos'];
+function renderConsulta(){
+ $('#cChips').innerHTML=CF.map(k=>`<button type="button" data-cf="${k}" class="${cF===k?'on':''}">${k}</button>`).join('');
+ const q=$('#q').value.trim().toLowerCase();let h='';
+ if(q){
+  const its=ITEMS.filter(i=>(i.n+' '+i.d+' '+i.ll.join(' ')+' '+i.cl.join(' ')).toLowerCase().includes(q));
+  const ss=SAUCES.filter(s=>(s.n+' '+s.d+' '+s.l+' '+HEAT[s.h]).toLowerCase().includes(q));
+  h=its.map(i=>itemHTML(i)).join('')+ss.map(sauceHTML).join('')||'<p class="note">Sin resultados.</p>';
+ }else if(cF==='Salsas')h=flavorTable()+SAUCES.map(sauceHTML).join('');
+ else if(cF==='Tiempos')h=timesHTML();
+ else{const c=cF==='Platos'?['Platos','Postre']:[cF];h=ITEMS.filter(i=>c.includes(i.c)).map(i=>itemHTML(i)).join('');if(cF==='Alas')h=LESSONS[2].map(block).join('')+h}
+ $('#cList').innerHTML=h;
+}
+
+// ---- Equipo
+let db=null,user=null,uid=null,team=null;
+function summary(name,p){const pcs=STAGES.map(s=>stagePct(p,s.n));return{nombre:name,total:Math.round(pcs.reduce((a,b)=>a+b,0)/STAGES.length),etapas:pcs,actualizado:Date.now()}}
+function renderEquipo(){
+ const names=Object.keys(S.perfiles);
+ const head='<thead><tr><th>Mesero</th><th>Total</th>'+STAGES.map((s,i)=>`<th>E${i+1}</th>`).join('')+'</tr></thead>';
+ $('#localTbl').innerHTML=head+'<tbody>'+(names.length?names.map(n=>{const s=summary(n,S.perfiles[n]);return `<tr><td>${esc(n)}</td><td><b>${s.total}%</b></td>${s.etapas.map(x=>`<td>${x===100?'✓':x+'%'}</td>`).join('')}</tr>`}).join(''):'<tr><td colspan="9">Aún no hay meseros.</td></tr>')+'</tbody>';
+ const tb=$('#teamBox');
+ if(!team){tb.innerHTML=`<div class="card"><h3>Vista del gerente</h3><p class="note">${db?'Cargando el progreso del equipo…':window.claude?.use?'Para ver aquí el avance de todos, comparte esta página con tu equipo con permiso para editar. Mientras tanto, cada mesero puede copiar su resumen abajo.':'El avance de cada mesero se envía solo a la hoja de Google «Capacitación meseros». Abajo ves los perfiles de este dispositivo.'}</p></div>`;return}
+ const rows=[];team.forEach(d=>Object.values(d.perfiles||{}).forEach(r=>rows.push(r)));rows.sort((a,b)=>b.total-a.total);
+ tb.innerHTML=`<div class="card scroll"><table class="stack"><thead><tr><th>Mesero</th><th>Total</th>${STAGES.map((s,i)=>`<th>E${i+1}</th>`).join('')}<th>Actualizado</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${esc(r.nombre)}</td><td><b>${esc(r.total)}%</b></td>${(r.etapas||[]).map(x=>`<td>${x===100?'✓':esc(x)+'%'}</td>`).join('')}<td>${r.actualizado?esc(new Date(r.actualizado).toLocaleDateString('es-CO')):''}</td></tr>`).join(''):'<tr><td colspan="10">Todavía nadie ha guardado progreso.</td></tr>'}</tbody></table></div>`;
+}
+// Envío del avance a la hoja de Google (versión web). Vacío = no envía.
+const SYNC_URL='';
+let dev='';try{dev=localStorage.getItem('ws-cap-dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('ws-cap-dev',dev)}}catch(e){}
+let sheetT=null;
+function sheetSync(){if(!SYNC_URL||!S.actual||!S.perfiles[S.actual])return;clearTimeout(sheetT);const n=S.actual;sheetT=setTimeout(()=>{const p=S.perfiles[n],s=summary(n,p);
+ const body=JSON.stringify({id:dev+'|'+n,nombre:n,tienda:p.tienda||'',total:s.total,etapas:STAGES.map((st,i)=>({etapa:(i+1)+'. '+st.t,pct:s.etapas[i]}))});
+ sheetT=null;fetch(SYNC_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})},1500)}
+addEventListener('pagehide',()=>{if(!sheetT||!SYNC_URL||!S.actual)return;clearTimeout(sheetT);sheetT=null;const n=S.actual,p=S.perfiles[n],s=summary(n,p);try{navigator.sendBeacon(SYNC_URL,new Blob([JSON.stringify({id:dev+'|'+n,nombre:n,tienda:p.tienda||'',total:s.total,etapas:STAGES.map((st,i)=>({etapa:(i+1)+'. '+st.t,pct:s.etapas[i]}))})],{type:'text/plain;charset=utf-8'}))}catch(e){}});
+let syncT=null;
+function sync(){sheetSync();if(!db||!uid)return;clearTimeout(syncT);syncT=setTimeout(()=>{const per={};Object.keys(S.perfiles).forEach(n=>per[n.replace(/[.\/]/g,'_')]=summary(n,S.perfiles[n]));db.doc('progreso/'+uid).set({perfiles:per,v:4}).catch(()=>{})},1200)}
+(async()=>{try{
+ if(!window.claude?.use)return;
+ db=await window.claude.use('db');user=await window.claude.use('user');
+ if(!db||!user)return;uid=await user.id();if(!uid)return;sync();
+ const admin=(await user.canEdit?.())||(await user.isOwner?.());
+ if(admin){const tm=setTimeout(()=>{if(!team){team=[];renderEquipo()}},10000);
+  db.collection('progreso').onSnapshot(s=>{clearTimeout(tm);team=s.docs.map(d=>d.data()).filter(d=>d.v===4);renderEquipo()},()=>clearTimeout(tm))}
+ renderEquipo();
+}catch(e){}})();
+
+// ---- Navegación
+function show(){
+ const h=location.hash.slice(1);let v='plan';
+ if(h.startsWith('etapa-')){const n=+h.slice(6);if(n>=1&&n<=STAGES.length){if(n!==shown&&P()){const e=E(P(),n);tab=n===FINAL?'quiz':!e.leido?'aprender':!e.tarjetas?'tarjetas':'quiz';QZ=null;cur=n;if(tab==='tarjetas')loadDeck()}cur=n;shown=n;v='etapa'}}
+ else if(['consulta','equipo'].includes(h))v=h;
+ if(v!=='etapa')shown=0;
+ ['plan','etapa','consulta','equipo'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='etapa'&&a.dataset.v==='plan')));
+ $('#whoName').textContent=S.actual||'—';
+ if(!P()){askName();return}
+ ({plan:renderPlan,etapa:renderStage,consulta:renderConsulta,equipo:renderEquipo})[v]();window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.go){location.hash=t.dataset.go;return}
+ if(t.dataset.st){openStage(+t.dataset.st);return}
+ if(t.dataset.tab){tab=t.dataset.tab;if(tab==='tarjetas')loadDeck();QZ=null;renderStage();window.scrollTo(0,0);return}
+ if(t.dataset.cf){cF=t.dataset.cf;$('#q').value='';renderConsulta();return}
+ if(t.dataset.pick){S.actual=t.dataset.pick;save();$('#dlg').close();show();return}
+ if(t.dataset.o!==undefined&&QZ&&QZ.ans===null){QZ.ans=+t.dataset.o;if(QZ.qs[QZ.i].opts[QZ.ans]===QZ.qs[QZ.i].ok)QZ.ok++;renderQ();$('#qNext')?.focus();return}
+ switch(t.id){
+  case 'qNext':QZ.i++;QZ.ans=null;renderQ();break;
+  case 'qStart':case 'qAgain':startQuiz();break;
+  case 'markRead':E(P(),cur).leido=true;save();tab='tarjetas';loadDeck();renderStage();window.scrollTo(0,0);break;
+  case 'card':flip=!flip;showCard();break;
+  case 'cKnow':{const c=deck[ci%deck.length];P().sabe[c.id]=true;save();deck.splice(ci%deck.length,1);if(ci>=deck.length)ci=0;flip=false;showCard();renderStageMarks();break}
+  case 'cAgain':ci=(ci+1)%deck.length;flip=false;showCard();break;
+  case 'cReset':{const p=P();cardsFor(cur).forEach(c=>delete p.sabe[c.id]);save();loadDeck();showCard();break}
+  case 'goNext':{const nx=nextStage(P());if(nx)openStage(nx.n);break}
+  case 'swap':askName();break;
+  case 'copySum':{const txt='Capacitación Wing Station\n'+Object.keys(S.perfiles).map(n=>{const s=summary(n,S.perfiles[n]);return `${n}: ${s.total}% (${s.etapas.map((x,i)=>'E'+(i+1)+' '+(x===100?'✓':x+'%')).join(', ')})`}).join('\n');navigator.clipboard.writeText(txt).then(()=>$('#copyMsg').textContent='Copiado.',()=>$('#copyMsg').textContent='No se pudo copiar en este navegador.');break}
+ }
+});
+function renderStageMarks(){const e=E(P(),cur);$('#s2').textContent=e.tarjetas?'✓ listo':'pendiente'}
+$('#q').addEventListener('input',renderConsulta);
+function askName(){const names=Object.keys(S.perfiles);$('#dlgList').innerHTML=names.map(n=>`<button type="button" class="ghost" data-pick="${esc(n)}">${esc(n)}</button>`).join('');$('#newName').value='';$('#newStore').value='';$('#dlgErr').textContent='';try{if(!$('#dlg').open)$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}}
+$('#dlgForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#newName').value.trim().slice(0,40),t=$('#newStore').value;if(!n){$('#dlgErr').textContent='Escribe tu nombre.';return}if(!t&&!S.perfiles[n]?.tienda){$('#dlgErr').textContent='Elige tu tienda.';return}S.actual=n;const p=P();if(t)p.tienda=t;save();$('#dlg').close();show()});
+show();
+}
+</script>
+</body>
+</html>
