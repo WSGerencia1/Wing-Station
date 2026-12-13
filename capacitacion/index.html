@@ -293,7 +293,8 @@ const LESSONS={
 2:[
  {h:'Tipos de pieza',l:['<b>Clásicas:</b> alitas con hueso, bombón y parte plana del ala','<b>Boneless:</b> cubos de pechuga apanados','<b>Mixtas:</b> clásicas y boneless en el mismo pedido'],k:1},
  {h:'Cuándo NO pueden ir mixtas',b:'Las piezas por 5 y el combo personal (Para Ti) no pueden ir mixtas: son todas clásicas o todas boneless.',w:1},
- {h:'Sabores según el tamaño',l:['5 piezas: 1 sabor','10 piezas: 2 sabores','20 piezas: 4 sabores','30 piezas: 6 sabores','50 piezas: 10 sabores','100 piezas: 13 sabores']},
+ {h:'¿Qué es un sabor?',b:'Cuando el menú dice «sabor» se refiere a una de las 15 salsas de Wing Station (por ejemplo Honey BBQ, Lemon Pepper u Original Buffalo). «2 sabores» quiere decir que el cliente elige 2 de las 15 salsas para repartir sus piezas.',k:1},
+ {h:'Sabores según el tamaño',b:'Cada sabor es una salsa de las 15.',l:['5 piezas: 1 sabor','10 piezas: 2 sabores','20 piezas: 4 sabores','30 piezas: 6 sabores','50 piezas: 10 sabores','100 piezas: 13 sabores']},
  {h:'Bañadas o con la salsa aparte',b:'Todas las piezas salen bañadas en salsa, a menos que el cliente pida la salsa aparte. Pregúntaselo al tomar la orden.',k:1},
  {h:'Salsas que no pueden ir aparte',b:'Las salsas a base de mantequilla siempre van bañadas: Garlic Parmesan, Lemon Pepper y Louisiana Rub.',w:1},
  {h:'Plain',b:'“Plain” son alitas sin salsa. Úsalo cuando el cliente las pida sin salsa.'},
@@ -364,6 +365,7 @@ function qsFor(st){
   Q.push(mc('Pidieron 10 piezas solas. ¿Cuál es la mejor venta sugestiva?','Ofrecer papas, un dip y bebida',['Ofrecer el Familiar','No ofrecer nada','Ofrecer solo postre'],'Completa el pedido con papas, dip y bebida.'));
  }
  if(has(2)){
+  Q.push(mc('El menú dice «10 piezas, 2 sabores». ¿Qué es un sabor?','Una de las 15 salsas de Wing Station',['Un tipo de pieza (clásica o boneless)','Un dip','Un nivel de picante'],'Sabor = una de las 15 salsas. 2 sabores = el cliente elige 2 salsas.'));
   Q.push(mc('¿Qué son las alitas clásicas?','Alitas con hueso: bombón y parte plana del ala',['Cubos de pechuga apanados','Alitas sin salsa','Pechuga entera a la parrilla'],'Clásicas = con hueso, bombón y parte plana.'));
   Q.push(mc('¿Qué son los boneless?','Cubos de pechuga apanados',['Alitas con hueso','Alitas sin salsa','Muslos de pollo'],'Boneless = cubos de pechuga apanados.'));
   Q.push(mc('¿Qué significa pedir las alitas “Plain”?','Sin salsa',['Con la salsa aparte','Sin picante','Solo boneless'],'Plain = alitas sin salsa.'));
