@@ -427,7 +427,8 @@ function dayChip(){
   +'<span class="hr">'+DIAS[t.getUTCDay()]+' '+t.getUTCDate()+' de '+MESN[t.getUTCMonth()]+'  ·  '+(fes?'<b class="tf">festivo</b>':dom?'<b class="td">domingo</b>':'día ordinario')+'</span>'
   +'<span class="hr">Entrada '+h12(e)+'   →   Salida '+h12(s)+(min?'   ·   break '+min+' min':'   ·   sin break')+'</span>'}
 /* Envío a la base de datos en Drive (Google Sheets vía Apps Script) */
-const SYNC_URL='https://script.google.com/macros/s/AKfycbwk_h1zuov1TSLg9yNewVgR6QGzs5pfst1DhPGR0BrUPwAi8HRF_OmTkd56oJPdyTcrig/exec';
+/* Un solo proyecto: «Registro Horas WS» recibe los registros y entrega el historial. */
+const SYNC_URL='https://script.google.com/macros/s/AKfycbzuKNB7GSgbWnb_mJtnukjAGT7Sxf5p4MWIs01_mUO8rbNQUvcKQK7OfWALUsFIqjrHag/exec';
 let COLA=[],enviando=false;
 try{COLA=JSON.parse(localStorage.getItem('cola')||'[]')}catch(e){COLA=[]}
 const saveCola=()=>{try{localStorage.setItem('cola',JSON.stringify(COLA))}catch(e){}};
@@ -462,7 +463,7 @@ setInterval(function(){if(COLA.length)sincronizar()},60000);
    Así la app no depende de lo guardado en el navegador. Lo que este equipo tenga y Drive no, se reenvía. */
 const TRAIDO={};
 /* La lectura vive en el proyecto «Registro Horas WS»; el envío sigue por SYNC_URL. */
-const HIST_URL='https://script.google.com/macros/s/AKfycbzuKNB7GSgbWnb_mJtnukjAGT7Sxf5p4MWIs01_mUO8rbNQUvcKQK7OfWALUsFIqjrHag/exec';
+const HIST_URL=SYNC_URL;
 function desdeDrive(x){
  if(!x||!x.n||!x.a||!/^\d{4}-\d{2}-\d{2}$/.test(x.d||''))return null;
  const id=Number(x.id);if(!isFinite(id)||!id)return null;
