@@ -28,6 +28,7 @@ main{padding:14px 16px 60px}
 .btn{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--ac);background:var(--ch);color:var(--okc);font-weight:700;font-size:15px}
 .btn.pri{border:0;color:#fff;background:linear-gradient(135deg,#0b8995,#16b0be);box-shadow:0 6px 14px rgba(13,154,168,.3)}
 .btn.pri:disabled{opacity:.5}
+.banner:empty{display:none}.tabs button:disabled{opacity:.4;cursor:not-allowed}
 .btn.warn{color:var(--bad);border-color:var(--bad);background:var(--badbg)}
 .btn:active{transform:scale(.98)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -199,6 +200,9 @@ function score(a){
   const done=secs.reduce((t,s)=>t+s.done,0),tot=secs.reduce((t,s)=>t+s.tot,0);
   return{secs,crit,total,done,tot};
 }
+const REQ=[["sede","Sede"],["fecha","Fecha"],["franq","Franquiciado"],["admin","Administrador"],["correo","Correo del administrador"],["atienden","Atienden la auditoría"],["auditor","Auditor"]];
+function faltan(a){return REQ.filter(([k])=>!String(a[k]||"").trim()||(k==="correo"&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.correo.trim()))).map(([,n])=>n)}
+function updGate(){const m=faltan(cur),ok=!m.length||cur.estado==="finalizada";app.querySelectorAll(".tabs button").forEach(b=>{if(b.dataset.t!=="G")b.disabled=!ok});const go=$("#go");if(go)go.disabled=!ok;const w=$("#falta");if(w)w.innerHTML=ok?"":"Para empezar completa: <b>"+m.join(", ")+"</b>."}
 function blank(){return{sede:"",fecha:today(),franq:"GESCOUNT SAS",admin:"",correo:"",atienden:"",auditor:"",r:{},c:{},h:{},f:{},sig:{},estado:"borrador",creado:Date.now()}}
 
 /* ---------- lista ---------- */
@@ -230,7 +234,8 @@ function renderAudit(){
   <div id="body" class="${ro?"ro":""}"></div>`;
   $("#volver").onclick=async()=>{await flush();renderList()};
   app.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderAudit();window.scrollTo(0,0)});
-  renderBody();showSave();
+  if(tab!=="G"&&faltan(cur).length&&!ro)tab="G";
+  renderBody();showSave();updGate();
 }
 function renderBody(){
   const body=$("#body"),ro=cur.estado==="finalizada";
@@ -241,11 +246,11 @@ function renderBody(){
     <label class="f">Trimestre<input id="g-trim" value="${esc(quarter(cur.fecha))}" disabled></label>
     <label class="f">Franquiciado<input id="g-franq" list="fq" value="${esc(cur.franq)}"><datalist id="fq"><option>GESCOUNT SAS</option></datalist></label>
     <label class="f">Administrador<input id="g-admin" value="${esc(cur.admin)}"></label>
-    <label class="f">Correo del administrador<input type="email" id="g-correo" value="${esc(cur.correo)}" placeholder="para el borrador de Gmail"></label>
+    <label class="f">Correo del administrador<input type="email" id="g-correo" value="${esc(cur.correo)}" placeholder="nombre@correo.com"></label>
     <label class="f">Atienden la auditoría<input id="g-atienden" value="${esc(cur.atienden)}"></label>
     <label class="f">Auditor<input id="g-auditor" value="${esc(cur.auditor)}"></label></div>
-    ${ro?"":`<div class="row" style="margin-top:16px"><button class="btn pri" id="go">Empezar: Apariencia →</button></div>`}</section>`;
-    ["sede","fecha","franq","admin","correo","atienden","auditor"].forEach(k=>{const el=$("#g-"+k);el.oninput=el.onchange=()=>{cur[k]=el.value;if(k==="fecha")$("#g-trim").value=quarter(el.value);changed()}});
+    ${ro?"":`<p class="banner" id="falta"></p><div class="row" style="margin-top:16px"><button class="btn pri" id="go">Empezar: Apariencia →</button></div>`}</section>`;
+    ["sede","fecha","franq","admin","correo","atienden","auditor"].forEach(k=>{const el=$("#g-"+k);el.oninput=el.onchange=()=>{cur[k]=el.value;if(k==="fecha")$("#g-trim").value=quarter(el.value);changed();updGate()}});
     const go=$("#go");if(go)go.onclick=()=>{tab="A";renderAudit();window.scrollTo(0,0)};
     return;
   }
