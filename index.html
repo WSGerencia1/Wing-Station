@@ -428,7 +428,7 @@ function dayChip(){
   +'<span class="hr">Entrada '+h12(e)+'   →   Salida '+h12(s)+(min?'   ·   break '+min+' min':'   ·   sin break')+'</span>'}
 /* Envío a la base de datos en Drive (Google Sheets vía Apps Script) */
 /* Un solo proyecto: «Registro Horas WS» recibe los registros y entrega el historial. */
-const SYNC_URL='https://script.google.com/macros/s/AKfycbzuKNB7GSgbWnb_mJtnukjAGT7Sxf5p4MWIs01_mUO8rbNQUvcKQK7OfWALUsFIqjrHag/exec';
+const SYNC_URL='https://script.google.com/macros/s/AKfycbwghLmqZw01VGXZPvfcbYV-VLVf1ppeTtbLwaw0yW63lcghSDp5oCCkPh1lr91g1pNCWg/exec';
 let COLA=[],enviando=false;
 try{COLA=JSON.parse(localStorage.getItem('cola')||'[]')}catch(e){COLA=[]}
 const saveCola=()=>{try{localStorage.setItem('cola',JSON.stringify(COLA))}catch(e){}};
