@@ -348,7 +348,7 @@ function sigPad(k,ro){
 }
 
 /* ---------- Drive y Gmail ---------- */
-const PRIO={S:["Alta","48 horas",2],C:["Alta","48 horas",2],E:["Media","7 días",7],P:["Media","7 días",7],A:["Baja","15 días",15],X:["Baja","15 días",15]};
+const PRIO={S:["Alta","48 horas",2],C:["Alta","48 horas",2],E:["Media","3 días",3],P:["Media","3 días",3],A:["Baja","4 días",4],X:["Baja","4 días",4]};
 const addDays=(f,n)=>{const d=new Date(f+"T12:00:00");d.setDate(d.getDate()+n);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
 function mejoras(a){
   const out=[];
@@ -382,10 +382,10 @@ function mailHtml(a){
   <table style="border-collapse:collapse;width:100%"><tr><th ${th}>Prioridad</th><th ${th}>Qué corregir</th><th ${th}>Fecha límite</th><th ${th}>Responsable</th></tr>
   ${m.map(x=>{const p=PRIO[x.k];return`<tr><td ${td}><b>${p[0]}</b></td><td ${td}>${esc(x.t)}</td><td ${td}>${addDays(a.fecha,p[2])} (${p[1]})</td><td ${td}>${esc(a.admin||"Administrador de sede")}</td></tr>`}).join("")}</table>
   <p>Por favor responde a este correo con una foto de evidencia de cada corrección antes de su fecha límite.</p>`:""}
-  <p>Detalle completo: <a href="%%REPORTE%%">reporte de la auditoría en Google Drive</a>. Adjuntos: el resultado original de la auditoría (Excel) y las fotos de la visita.</p>
+  <p>En Google Drive están el <a href="%%REPORTE%%">resultado completo de la auditoría</a> y las <a href="%%FOTOS%%">fotos de la visita</a>.</p>
   <p>Gracias,<br>${esc(a.auditor||"Equipo de auditoría")}<br>Wing Station</p></div>`;
 }
-function mailText(a){const sc=score(a),m=mejoras(a);return`Resultados de auditoría ${a.sede} (${fmtDate(a.fecha)}, ${quarter(a.fecha)})\n\nResultado: ${Math.round(sc.total*100)}% (${lname[level(sc.total)]}). Críticos: ${sc.crit}.\n\nPuntos de mejora y plan de ejecución:\n${m.map(x=>`- [${PRIO[x.k][0]}, antes del ${addDays(a.fecha,PRIO[x.k][2])}] ${x.sec}: ${x.t}`).join("\n")||"- Ninguno"}\n\nPor favor responde con fotos de evidencia de cada corrección.\n\nReporte completo: %%REPORTE%%\nAdjuntos: resultado original de la auditoría (Excel) y fotos de la visita.\n\n${a.auditor||"Equipo de auditoría"}\nWing Station`}
+function mailText(a){const sc=score(a),m=mejoras(a);return`Resultados de auditoría ${a.sede} (${fmtDate(a.fecha)}, ${quarter(a.fecha)})\n\nResultado: ${Math.round(sc.total*100)}% (${lname[level(sc.total)]}). Críticos: ${sc.crit}.\n\nPuntos de mejora y plan de ejecución:\n${m.map(x=>`- [${PRIO[x.k][0]}, antes del ${addDays(a.fecha,PRIO[x.k][2])}] ${x.sec}: ${x.t}`).join("\n")||"- Ninguno"}\n\nPor favor responde con fotos de evidencia de cada corrección.\n\nReporte completo: %%REPORTE%%\nFotos de la visita: %%FOTOS%%\n\n${a.auditor||"Equipo de auditoría"}\nWing Station`}
 async function finalizarRemoto(){
   if(!SYNC_URL||!cur)return;const a=cur;shMsg("Generando reporte y borrador…");
   const to=/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test((a.correo||"").trim())?a.correo.trim():"";
