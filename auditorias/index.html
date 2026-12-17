@@ -92,6 +92,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .save{font-size:13px}
 .ro .seg button,.ro textarea,.ro input,.ro select{pointer-events:none}
 .ro .seg button:not(.on){opacity:.35}
+.scroll{overflow-x:auto}.tb td,.tb th{white-space:nowrap}.tb tr.go{cursor:pointer}.tb tr.go:hover td{background:var(--ch)}
+.cr{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:8px}.cr .t{font-weight:600}.cr .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.cr .btn{min-height:42px;font-size:14px}.cr.ok .t{color:var(--mute);text-decoration:line-through}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+label.f.inl{display:inline-grid}label.f.inl select{height:44px;font-size:15px}
 @media(prefers-reduced-motion:no-preference){.panel,.hero,.card{animation:up .35s ease both}@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 </style>
 </head>
@@ -213,12 +218,13 @@ function renderList(){
   const q=quarter(today());
   const thisQ=new Set(fin.filter(a=>a.trimestre===q).map(a=>a.sede));
   app.innerHTML=`<section class="hero"><h2>Auditorías de sede</h2><p>Diligencia la auditoría en sitio desde el celular, la tablet o el portátil. El puntaje se calcula solo y queda guardado.</p>
-  <button class="btn pri" id="nueva">+ Nueva auditoría</button>
+  <div class="row"><button class="btn pri" id="nueva">+ Nueva auditoría</button><button class="btn" id="tablero">📊 Tablero de sedes</button></div>
   <div class="kpis" style="margin-top:16px"><div class="kpi"><b>${thisQ.size}/10</b><span>sedes auditadas en ${esc(q)}</span></div><div class="kpi"><b>${fin.length}</b><span>auditorías finalizadas</span></div><div class="kpi"><b>${pctTxt(avg)}</b><span>promedio general</span></div></div></section>
   ${!SYNC_URL?`<div class="banner">La app todavía no está conectada al Sheet de auditorías. Lo que diligencies queda guardado en este equipo.</div>`:loaded&&!online?`<div class="banner">Sin conexión con el Sheet. Lo que diligencies queda en este equipo y se envía cuando vuelva la conexión.</div>`:""}
   <div class="list">${audits.length?audits.map(a=>{const lv=level(a.estado==="finalizada"?a.total:null);return`<button class="card" data-id="${esc(a.id)}"><div><h3>${esc(a.sede||"Sin sede")}</h3><div class="note">${esc(fmtDate(a.fecha))} · ${esc(a.trimestre||"")} · ${esc(a.auditor||"sin auditor")}</div></div><div class="pct">${pctTxt(a.total)}</div><div>${a.estado==="finalizada"?`<span class="chip c-${lv}">${lname[lv]}</span>`:`<span class="chip c-na">Borrador · ${esc(a.avance||"0%")}</span>`}${local[a.id]&&local[a.id]._pend?` <span class="chip c-mid">Sin enviar</span>`:""}${a.crit?` <span class="chip c-bad">${esc(a.crit)} crítico${a.crit>1?"s":""}</span>`:""}</div></button>`}).join(""):`<p class="note">${loaded?"Todavía no hay auditorías guardadas.":"Cargando…"}</p>`}</div>`;
   $("#nueva").onclick=()=>{cur=blank();cur.id=newId();tab="G";renderAudit()};
   app.querySelectorAll(".card").forEach(b=>b.onclick=()=>openAudit(b.dataset.id));
+  $("#tablero").onclick=renderTablero;
 }
 
 /* ---------- auditoría ---------- */
@@ -226,12 +232,12 @@ function renderAudit(){
   view="audit";
   const ro=cur.estado==="finalizada";
   const sc=score(cur);
-  const tabs=[["G","Datos"],...SECS.map(s=>[s.k,s.n.split(" ")[0]]),["C","Críticos"],["R","Resumen y firmas"]];
+  const tabs=[["G","Datos"],...SECS.map(s=>[s.k,s.n.split(" ")[0]]),["C","Críticos"],["R","Resumen y firmas"],...(ro?[["K","Correcciones"]]:[])];
   const lv=level(sc.done?sc.total:null);
   app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="btn" id="volver">← Auditorías</button><span class="save note" id="sv"></span></div>
   <div class="sticky"><div class="score"><span class="big" id="tot">${pctTxt(sc.done?sc.total:null)}</span><span class="chip c-${lv}" id="totc">${lname[lv]}</span><span class="note" id="av">${sc.done}/${sc.tot} respondidas${sc.crit?` · ${sc.crit} crítico(s)`:""}</span></div>
   <nav class="tabs">${tabs.map(([k,n])=>{const s=sc.secs.find(x=>x.k===k);return`<button data-t="${k}" class="${k===tab?"on":""}">${n}${s?`<span class="p">${s.done}/${s.tot}</span>`:""}</button>`}).join("")}</nav></div>
-  <div id="body" class="${ro?"ro":""}"></div>`;
+  <div id="body" class="${ro&&tab!=="K"?"ro":""}"></div>`;
   $("#volver").onclick=async()=>{await flush();renderList()};
   app.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderAudit();window.scrollTo(0,0)});
   if(tab!=="G"&&faltan(cur).length&&!ro)tab="G";
@@ -262,6 +268,7 @@ function renderBody(){
     ${extras(s.k)}</section>${navNext()}`;
     bindQ(body);bindExtras(s.k);bindNext();return;
   }
+  if(tab==="K"){renderCorr(body);return}
   if(tab==="C"){
     body.innerHTML=`<section class="panel sec"><h2>Críticos</h2><p class="note sub">Cada crítico en NO resta 10 puntos del total. Los tres primeros se marcan solos desde Seguridad Alimentaria.</p>
     ${CRIT.map((c,i)=>c.auto?`<div class="q ${critVal(cur,i)==="NO"?"no":""}"><div><div class="t">${i+1}. ${esc(c.t)}</div><div class="auto">Automático: ${esc(c.ref)}</div></div><span class="chip c-${critVal(cur,i)==="NO"?"bad":critVal(cur,i)?"ok":"na"}">${critVal(cur,i)||"Pendiente"}</span></div>`:qRow("c"+i,(i+1)+". "+c.t,null,cur.c[i])).join("")}
@@ -347,13 +354,92 @@ function sigPad(k,ro){
   cv.onpointerup=cv.onpointercancel=()=>{if(!on)return;on=false;cur.sig[k]=cv.toDataURL("image/png");changed()};
 }
 
+/* ---------- seguimiento de correcciones ---------- */
+const dueISO=(f,n)=>{const d=new Date(f+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const isoOf=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const diasEntre=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+// estado de cada punto del plan: ok (a tiempo), tarde, venc (vencido sin corregir), pend
+function corrEstado(a,x){const due=dueISO(a.fecha,PRIO[x.k][2]),c=(a.corr||{})[x.id],hoy=today();
+  if(c)return{e:isoOf(c.at)>due?"tarde":"ok",due,c};return{e:hoy>due?"venc":"pend",due,dias:diasEntre(due,hoy)}}
+function corrStats(a){const m=mejoras(a),o={tot:m.length,ok:0,tarde:0,venc:0,pend:0};m.forEach(x=>o[corrEstado(a,x).e]++);return o}
+function renderCorr(body){
+  const m=mejoras(cur),k=corrStats(cur);
+  body.innerHTML=`<section class="panel"><h2>Seguimiento de correcciones</h2>
+  <p class="note sub">Plazos: Alta 48 horas, Media 3 días y Baja 4 días desde la visita. Marca cada punto cuando la sede lo corrija y sube la foto de evidencia; queda guardada en Drive.</p>
+  <div class="kpis" style="margin-bottom:8px"><div class="kpi"><b>${k.ok+k.tarde}/${k.tot}</b><span>corregidos</span></div><div class="kpi"><b>${k.pend}</b><span>pendientes en plazo</span></div><div class="kpi"><b style="color:var(--bad)">${k.venc}</b><span>vencidos</span></div><div class="kpi"><b>${k.tarde}</b><span>corregidos tarde</span></div></div>
+  <p class="note" id="crst"></p>
+  ${m.length?m.map(x=>{const e=corrEstado(cur,x),p=PRIO[x.k],c=e.c,okUrl=c&&typeof c.foto==="string"&&/^https:\/\//.test(c.foto);
+    return`<div class="cr ${c?"ok":""}"><div class="t">${esc(x.t)}</div>
+    <div class="meta"><span class="chip c-${p[0]==="Alta"?"bad":p[0]==="Media"?"mid":"ok"}">${p[0]}</span><span>${esc(x.sec)}</span><span>· Límite ${esc(fmtDate(e.due))}</span>
+    ${e.e==="ok"?`<span class="chip c-ok">Corregido el ${esc(fmtDate(isoOf(c.at)))}</span>`:e.e==="tarde"?`<span class="chip c-mid">Corregido tarde, el ${esc(fmtDate(isoOf(c.at)))}</span>`:e.e==="venc"?`<span class="chip c-bad">Vencido hace ${e.dias} día${e.dias>1?"s":""}</span>`:`<span class="chip c-na">Pendiente</span>`}
+    ${okUrl?`<a href="${esc(c.foto)}" target="_blank" rel="noopener">Ver evidencia</a>`:c&&c.foto?"<span>Evidencia enviada</span>":""}${c&&c.nota?`<span>· ${esc(c.nota)}</span>`:""}</div>
+    <div class="row">${c?`<button class="btn" data-undo="${esc(x.id)}">Deshacer</button>`:`<label class="btn pri" style="display:inline-flex;align-items:center">📷 Corregido, subir foto<input type="file" accept="image/*" capture="environment" hidden data-foto="${esc(x.id)}"></label><button class="btn" data-sin="${esc(x.id)}">Corregido sin foto</button>`}</div></div>`}).join("")
+  :`<p>Esta auditoría no tiene puntos por corregir.</p>`}</section>`;
+  body.querySelectorAll("[data-foto]").forEach(i=>i.onchange=()=>{if(i.files[0])marcar(i.dataset.foto,i.files[0])});
+  body.querySelectorAll("[data-sin]").forEach(b=>b.onclick=()=>marcar(b.dataset.sin));
+  body.querySelectorAll("[data-undo]").forEach(b=>b.onclick=async()=>{if(await ask("¿Quitar la marca de corregido de este punto?"))marcar(b.dataset.undo,null,true)});
+}
+async function marcar(item,file,quitar){
+  const s=$("#crst"),a=cur;if(s)s.textContent=file?"Subiendo evidencia…":"Guardando…";
+  try{
+    let b64="";if(file){const full=await shrink(file,1600,.8);b64=(await toDataURL(full)).split(",")[1]}
+    const total=mejoras(a).length;a.corr=a.corr||{};
+    if(SYNC_URL){const j=await apiPost({accion:"corregir",id:a.id,item,quitar:!!quitar,b64,total,por:a.auditor||""});
+      if(!j.blind&&j.corr)a.corr=j.corr;else{if(quitar)delete a.corr[item];else a.corr[item]={at:Date.now(),foto:b64?"enviada":""}}}
+    else{if(quitar)delete a.corr[item];else a.corr[item]={at:Date.now()}}
+    if(cur===a){saveLocal(!SYNC_URL);renderBody()}
+  }catch(e){console.error("corregir",e);if(s)s.textContent=e&&e.error==="accion"?"Falta actualizar el Apps Script para guardar correcciones.":"No se pudo guardar. Revisa la conexión y vuelve a intentarlo."}
+}
+
+/* ---------- tablero de sedes ---------- */
+let tabData=[],tabQ="";
+const qKey=q=>{const m=/^Q(\d) (\d{4})$/.exec(q||"");return m?+m[2]*10+ +m[1]:0};
+async function renderTablero(){
+  view="tab";app.innerHTML=`<p class="note">Cargando tablero…</p>`;let aviso="";
+  const locales=()=>Object.values(local).filter(a=>a.estado==="finalizada");
+  if(SYNC_URL){try{const j=await apiGet({accion:"tablero"});tabData=j.items||[]}catch(e){tabData=locales();aviso=e&&e.error==="accion"?"Falta actualizar el Apps Script: el tablero muestra solo las auditorías guardadas en este equipo.":"Sin conexión: el tablero muestra solo las auditorías guardadas en este equipo."}}
+  else tabData=locales();
+  tabData=tabData.filter(a=>a&&a.sede&&a.fecha).map(a=>({...a,r:a.r||{},c:a.c||{},corr:a.corr||{},tri:quarter(a.fecha)}));
+  const qs=[...new Set(tabData.map(a=>a.tri))].sort((x,y)=>qKey(y)-qKey(x));
+  if(!qs.includes(tabQ))tabQ=qs[0]||quarter(today());
+  drawTablero(qs,aviso);
+}
+function drawTablero(qs,aviso){
+  const enQ=tabData.filter(a=>a.tri===tabQ),per={};
+  enQ.forEach(a=>{if(!per[a.sede]||per[a.sede].fecha<a.fecha)per[a.sede]=a});
+  const rows=SEDES.map(sd=>{const a=per[sd];if(!a)return{sd};return{sd,a,sc:score(a),k:corrStats(a)}}).sort((x,y)=>(y.sc?y.sc.total:-9)-(x.sc?x.sc.total:-9));
+  const hechas=rows.filter(r=>r.a),avg=hechas.length?hechas.reduce((t,r)=>t+r.sc.total,0)/hechas.length:null;
+  const cnt=l=>hechas.filter(r=>level(r.sc.total)===l).length,crit=hechas.reduce((t,r)=>t+r.sc.crit,0);
+  const venc=[];enQ.forEach(a=>mejoras(a).forEach(x=>{const e=corrEstado(a,x);if(e.e==="venc")venc.push({a,x,e})}));venc.sort((p,q)=>q.e.dias-p.e.dias);
+  const fal={};enQ.forEach(a=>mejoras(a).forEach(x=>{(fal[x.id]=fal[x.id]||{x,n:0,s:new Set()}).n++;fal[x.id].s.add(a.sede)}));
+  const top=Object.values(fal).sort((p,q)=>q.n-p.n||(q.x.k==="C")-(p.x.k==="C")).slice(0,10);
+  const ult=qs.filter(q=>qKey(q)<=qKey(tabQ)).slice(0,4).reverse();
+  const tot=(sd,q)=>{let b=null;tabData.forEach(a=>{if(a.sede===sd&&a.tri===q&&(!b||b.fecha<a.fecha))b=a});return b?score(b).total:null};
+  const cell=p=>p==null?`<td class="n note">—</td>`:`<td class="n"><span class="chip c-${level(p)}">${pctTxt(p)}</span></td>`;
+  app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="btn" id="volver">← Auditorías</button></div>
+  ${aviso?`<div class="banner">${esc(aviso)}</div>`:""}
+  <section class="hero"><div class="hrow"><h2>Tablero de sedes</h2><label class="f inl">Trimestre<select id="tq">${(qs.length?qs:[tabQ]).map(q=>`<option ${q===tabQ?"selected":""}>${esc(q)}</option>`).join("")}</select></label></div>
+  <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${hechas.length}/10</b><span>sedes auditadas</span></div><div class="kpi"><b>${pctTxt(avg)}</b><span>promedio</span></div><div class="kpi"><b>${cnt("ok")}</b><span>Top Gun</span></div><div class="kpi"><b>${cnt("mid")}</b><span>Cumple</span></div><div class="kpi"><b style="color:var(--bad)">${cnt("bad")}</b><span>No cumple</span></div><div class="kpi"><b style="color:var(--bad)">${crit}</b><span>críticos</span></div></div></section>
+  <section class="panel"><h2>Ranking ${esc(tabQ)}</h2><div class="scroll"><table class="tb"><thead><tr><th>#</th><th>Sede</th><th class="n">Total</th>${SECS.map(s=>`<th class="n">${esc(s.n.split(" ")[0].replace("Procedimientos","Proced.").replace("Seguridad","Seg. alim."))}</th>`).join("")}<th class="n">Críticos</th><th class="n">Correcciones</th></tr></thead><tbody>
+  ${rows.map((r,i)=>r.a?`<tr class="go" data-id="${esc(r.a.id)}"><td>${i+1}</td><td><b>${esc(r.sd)}</b><div class="note">${esc(fmtDate(r.a.fecha))}</div></td>${cell(r.sc.total)}${r.sc.secs.map(x=>cell(x.p)).join("")}<td class="n">${r.sc.crit?`<span class="chip c-bad">${r.sc.crit}</span>`:"0"}</td><td class="n">${r.k.ok+r.k.tarde}/${r.k.tot}${r.k.venc?` <span class="chip c-bad">${r.k.venc} vencida${r.k.venc>1?"s":""}</span>`:""}</td></tr>`
+    :`<tr><td></td><td><b>${esc(r.sd)}</b></td><td class="n note" colspan="${SECS.length+3}">Sin auditar en ${esc(tabQ)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="note">Toca una sede para abrir su auditoría.</p></section>
+  <section class="panel"><h2>Evolución por trimestre</h2>${ult.length>1?`<div class="scroll"><table class="tb"><thead><tr><th>Sede</th>${ult.map(q=>`<th class="n">${esc(q)}</th>`).join("")}<th class="n">Cambio</th></tr></thead><tbody>
+  ${SEDES.map(sd=>{const v=ult.map(q=>tot(sd,q)),f=v.filter(x=>x!=null),d=f.length>1?f[f.length-1]-f[f.length-2]:null;return`<tr><td><b>${esc(sd)}</b></td>${v.map(cell).join("")}<td class="n">${d==null?"—":`<b style="color:var(--${d>=0?"ok":"bad"})">${d>=0?"▲ +":"▼ "}${Math.round(d*100)} pts</b>`}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">La evolución aparece cuando haya auditorías de más de un trimestre.</p>`}</section>
+  <section class="panel"><h2>Fallas más repetidas en ${esc(tabQ)}</h2>${top.length?`<table><thead><tr><th>Punto</th><th class="n">Sedes</th></tr></thead><tbody>${top.map(f=>`<tr><td>${f.x.k==="C"?`<span class="chip c-bad">Crítico</span> `:""}${esc(f.x.t)}<div class="note">${esc(f.x.sec)} · ${esc([...f.s].join(", "))}</div></td><td class="n"><b>${f.s.size}</b></td></tr>`).join("")}</tbody></table>`:`<p class="note">Sin fallas registradas en este trimestre.</p>`}</section>
+  <section class="panel"><h2>Correcciones vencidas en ${esc(tabQ)}</h2>${venc.length?(()=>{const g={};venc.forEach(v=>(g[v.a.sede]=g[v.a.sede]||[]).push(v));return Object.entries(g).sort((p,q)=>q[1].length-p[1].length).map(([sd,l])=>`<details class="cr"><summary class="hrow" style="cursor:pointer"><b>${esc(sd)}</b><span><span class="chip c-bad">${l.length} vencida${l.length>1?"s":""}</span> <span class="note">la más antigua hace ${l[0].e.dias} día${l[0].e.dias>1?"s":""}</span></span></summary><table><tbody>${l.map(v=>`<tr class="go" data-id="${esc(v.a.id)}"><td>${esc(v.x.t)}<div class="note">${PRIO[v.x.k][0]} · ${esc(v.x.sec)} · límite ${esc(fmtDate(v.e.due))}</div></td><td class="n"><span class="chip c-bad">${v.e.dias} d</span></td></tr>`).join("")}</tbody></table></details>`).join("")})():`<p class="note">No hay correcciones vencidas. 👍</p>`}</section>`;
+  $("#volver").onclick=renderList;
+  $("#tq").onchange=e=>{tabQ=e.target.value;drawTablero(qs,aviso);window.scrollTo(0,0)};
+  app.querySelectorAll("tr.go").forEach(t=>t.onclick=()=>openAudit(t.dataset.id));
+}
+
 /* ---------- Drive y Gmail ---------- */
 const PRIO={S:["Alta","48 horas",2],C:["Alta","48 horas",2],E:["Media","3 días",3],P:["Media","3 días",3],A:["Baja","4 días",4],X:["Baja","4 días",4]};
 const addDays=(f,n)=>{const d=new Date(f+"T12:00:00");d.setDate(d.getDate()+n);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
 function mejoras(a){
   const out=[];
-  CRIT.forEach((c,i)=>{if(critVal(a,i)==="NO")out.push({k:"C",sec:"Críticos",t:c.t})});
-  for(const k of ["S","E","P","A","X"]){const s=SECS.find(x=>x.k===k);s.q.forEach(([id,t])=>{if(a.r[id]==="NO")out.push({k,sec:s.n,t})})}
+  CRIT.forEach((c,i)=>{if(critVal(a,i)==="NO")out.push({id:"c"+i,k:"C",sec:"Críticos",t:c.t})});
+  for(const k of ["S","E","P","A","X"]){const s=SECS.find(x=>x.k===k);s.q.forEach(([id,t])=>{if(a.r[id]==="NO")out.push({id,k,sec:s.n,t})})}
   return out;
 }
 function shareBox(){
@@ -480,11 +566,11 @@ async function push(id){
 }
 async function syncPending(){for(const id of Object.keys(local))if(local[id]._pend)await push(id);if(view==="list")renderList()}
 async function openAudit(id){
-  if(local[id]&&(local[id]._pend||!SYNC_URL)){cur=structuredClone(local[id]);delete cur._pend;tab="G";renderAudit();return}
+  if(local[id]&&(local[id]._pend||!SYNC_URL)){cur=structuredClone(local[id]);delete cur._pend;tab=cur.estado==="finalizada"?"K":"G";renderAudit();return}
   app.innerHTML=`<p class="note">Abriendo auditoría…</p>`;
   try{const j=await apiGet({accion:"get",id});cur=j.audit||(local[id]?structuredClone(local[id]):null)}catch(e){cur=local[id]?structuredClone(local[id]):null}
   if(!cur){renderList();return}
-  delete cur._pend;["r","c","h","f","sig"].forEach(k=>cur[k]=cur[k]||{});tab="G";renderAudit();
+  delete cur._pend;["r","c","h","f","sig"].forEach(k=>cur[k]=cur[k]||{});tab=cur.estado==="finalizada"?"K":"G";renderAudit();
 }
 async function loadList(){
   if(!SYNC_URL){audits=Object.values(local).map(summary);loaded=true;renderList();return}
