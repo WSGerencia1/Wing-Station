@@ -405,14 +405,95 @@ const FINAL=7;
 
 // ================= TARJETAS =================
 function cardsFor(st){
- const c=[],sv=x=>(x||'').replace('{nombre}',S.actual||'tu nombre');
- (LESSONS[st]||[]).forEach((b,i)=>{if(b.m&&b.m!==MENU())return;const t=b.h.replace(/^\d\.\s*/,'');c.push({id:`L${st}-${i}`,k:'Repaso · Etapa '+POSI(st),q:`¿Qué debes saber sobre «${t}»?`,hint:'Dilo en voz alta y luego voltea para comprobar.',b:(b.b?'<p>'+esc(b.b)+'</p>':'')+(b.l?ul(b.l):'')+(b.say?'<p><b>Cómo decirlo:</b> <i>“'+esc(sv(b.say))+'”</i></p>':'')})});
- if(st===2)IT().filter(i=>i.c==='Piezas').forEach(i=>c.push({id:'A'+i.id,k:'Piezas',q:`Piden ${i.n}. ¿Qué le preguntas al cliente?`,hint:'Piensa en todas las preguntas antes de voltear.',b:ul(i.cl.map(esc))}));
- if(st===3)SAUCES.forEach((x,i)=>{
-  c.push({id:'S'+i,k:'Salsas',q:`¿Cómo es la salsa ${x.n}?`,hint:'Qué tan picante es, si es seca o húmeda y de qué está hecha.',b:`<p><b>Picante:</b> ${HEAT[x.h]}<br><b>Tipo:</b> ${x.t}</p><p>${esc(x.d)}${x.l?'<br><b>Lleva:</b> '+esc(x.l):''}</p>`});
-  c.push({id:'P'+i,k:'Abreviaciones POS',q:`¿Cuál es el código en el POS de ${x.n}?`,hint:'Escríbelo mentalmente como en la caja.',b:`<p class="big">${esc(POS[x.n]||'')}</p>`})});
- if(st===4||st===5)IT().filter(i=>i.s===st).forEach(i=>c.push({id:'I'+i.id,k:i.c,q:`¿Qué lleva ${i.n}?`,hint:i.cl.length?'Y qué tienes que preguntarle o decirle al cliente.':'Nombra todo lo que trae.',b:'<p><b>Lleva:</b></p>'+ul(i.ll.map(esc))+(i.cl.length?'<p><b>Con el cliente:</b></p>'+ul(i.cl.map(esc)):'')}));
- if(st===6)TM().forEach(([n,t],i)=>c.push({id:'T'+i,k:'Tiempos de salida',q:`¿Cuánto tarda en salir ${n}?`,hint:'Es lo que le dices al cliente al confirmar la orden.',b:`<p class="big">${t}</p>`}));
+ // 10 tarjetas por etapa: pregunta concreta y respuesta corta
+ const c=[],M=MENU();
+ const C=(id,k,q,hint,a,n)=>c.push({id:'K'+st+'-'+id,k,q,hint,b:(Array.isArray(a)?ul(a):`<p class="big" style="font-size:26px">${a}</p>`)+(n?`<p class="note">${n}</p>`:'')});
+ const P4=SAUCES.map(s=>`<b>${esc(s.n)}</b>: ${POS[s.n]||'—'}`);
+ if(st===2){
+  C(1,'Tipos de pieza','¿Qué son las alitas clásicas?','Una frase corta.','Alitas con hueso','Bombón y parte plana del ala.');
+  C(2,'Tipos de pieza','¿Qué son los boneless?','Una frase corta.','Cubos de pechuga apanados');
+  C(3,'Tipos de pieza','¿Qué es un pedido mixto?','Una frase corta.','Clásicas y boneless en el mismo pedido');
+  C(4,'Sabores','En el menú, ¿qué quiere decir «sabor»?','Ej.: «10 piezas, 2 sabores».','Una de las 15 salsas','2 sabores = el cliente elige 2 salsas.');
+  C(5,'Sabores','¿Cuántos sabores trae cada cantidad de piezas?','5, 10, 20, 30, 50 y 100 piezas.',['5 piezas: 1 sabor','10 piezas: 2 sabores','20 piezas: 4 sabores','30 piezas: 6 sabores','50 piezas: 10 sabores','100 piezas: 13 sabores']);
+  C(6,'Mixtas','¿Qué pedidos NO pueden ir mixtos?','Son 2.','5 piezas y combo Para Ti','Van todas clásicas o todas boneless.');
+  C(7,'Salsa','Si el cliente no dice nada, ¿cómo salen las piezas?','¿Bañadas o con salsa aparte?','Bañadas en la salsa','Salvo que pida la salsa aparte.');
+  C(8,'Salsa','¿Qué significa pedir las alitas «Plain»?','Una palabra.','Sin salsa');
+  C(9,'Salsa','¿Qué 3 salsas NUNCA van aparte?','Son las de mantequilla.',['Garlic Parmesan','Lemon Pepper','Louisiana Rub'],'Siempre van bañadas.');
+  C(10,'Con el cliente','¿Qué 3 cosas le preguntas siempre al que pide piezas?','Tipo, salsa y cómo la quiere.',['¿Clásicas, boneless o mixtas?','¿Qué sabores?','¿Bañadas o con la salsa aparte?']);
+ }
+ if(st===3){
+  C(1,'Picante','¿Cuál es la salsa más picante?','Extremadamente picante.','On Fire','Código POS: ATM.');
+  C(2,'Picante','¿Qué salsas NO pican?','Para quien no quiere nada de picante.',SAUCES.filter(s=>s.h===0).map(s=>esc(s.n)));
+  C(3,'Secas','¿Cuáles son las 3 salsas secas?','Son a base de mantequilla.',['Louisiana Rub','Lemon Pepper','Garlic Parmesan'],'Siempre van bañadas.');
+  C(4,'Preparación','¿Qué es la salsa Cajún?','Compárala con otra salsa.','Buffalo con extra de picante');
+  C(5,'Preparación','¿Con qué 3 salsas se hace la Spicy Korean?','Son salsas de la casa.',['Teriyaki','Spicy Mango','Hawaiian BBQ']);
+  C(6,'Preparación','¿Con qué 2 salsas se hace la Hot & Sweet BBQ?','Una BBQ y una picante.',['BBQ ahumada','Spicy Mango']);
+  C(7,'Recomendar','¿Qué le preguntas al cliente para recomendarle una salsa?','Una pregunta.','«¿Qué tan picante te gusta?»','Luego usa la escala: sin picante → extremadamente picante.');
+  [[0,5],[5,10],[10,15]].forEach(([a,b],k)=>C(8+k,'Códigos POS',`¿Cuál es el código POS de cada salsa? ${SAUCES.slice(a,b).map(s=>s.n.replace(/ \(.*\)/,'')).join(' · ')}`,'Dilos como se marcan en la caja.',P4.slice(a,b)));
+ }
+ if(st===5){
+  C(1,'Entradas','¿Cómo son las papas de Wing Station?','Tipo, corte y quién las hace.','Rústicas, con cáscara, corte francesa, hechas en casa','Personales: 1 persona. Grandes: 2 o 3 personas.');
+  C(2,'Entradas','¿Qué trae el Sampler?','Son 4 entradas + vegetales y dips.',['5 BBQ Rib Balls','5 Boneless','5 Aros de cebolla','5 Mozzarella Sticks','Sticks de vegetales + 2 dips']);
+  C(3,'Entradas','Voodoo Fries: ¿qué cambia entre Chicken y Texas?','Qué proteína lleva cada una.',['Chicken: boneless en trocitos','Texas: BBQ Rib Balls en trocitos'],'Las dos: papas grandes con ranch, cajún y cheddar.');
+  C(4,'Entradas','Sticks de vegetales: ¿qué son y cómo se piden?','Dos vegetales.','Apio y/o zanahoria','Pregunta: ¿solo zanahoria, solo apio o mixtos?');
+  C(5,'Entradas','¿Cuáles son los 3 dips?','Todos llevan mayonesa.',['Ranch','Honey Mustard','Blue Cheese']);
+  C(6,'Cocteles','¿Qué licores lleva el WS Bomb?','Son 4 licores.',['Vodka','Ginebra','Ron','Blue curaçao'],'Con limón, hielo y soda.');
+  C(7,'Cocteles','Margarita: ¿qué cambia entre Blue y tradicional?','Mismo valor.',['Blue: blue curaçao','Tradicional: triple sec'],'Las dos con 2 oz de tequila y limón.');
+  C(8,'Tragos','¿Cómo se sirve un trago doble?','Cuántas copas y cuántas onzas.','2 copas shot de 1 onza');
+  if(M==='A'){
+   C(9,'Aeropuerto','¿Qué incluyen los sandwiches y el burrito en Aeropuerto?','Lo que viene con el plato.','Papas y bebida','Grilled, Full Filled y Texas Sandwich (con cheddar) y Chicken Burrito.');
+   C(10,'Aeropuerto','¿Qué le preguntas al que pide Limonada?','Hay 2 opciones.','¿Natural o de coco?');
+  }else{
+   C(9,'Otros fuertes','¿Cómo es la Full Filled Chicken Burger?','Pan, pollo y vegetal.',['Pan artesanal de papa','Doble pechuga apanada rellena de queso mozzarella','Lechuga crespa fresca'],'Igual que el Texas BBQ Sandwich: grupo «Otros fuertes».');
+   C(10,'Bebidas','¿Se puede vender la gaseosa 1.5 L en la mesa?','Piensa dónde aplica.','No','Solo domicilios y take out. En mesa, ofrece gaseosas personales.');
+  }
+ }
+ if(st===4){
+  C(1,'Combos','¿Qué trae el combo Para Ti?','Piezas, sabores y acompañantes.',['8 piezas clásicas o boneless (no mixtas)','1 sabor','Papas personales, vegetales, dip y gaseosa']);
+  C(2,'Combos','¿Qué trae el combo Para Dos?','Piezas, sabores y acompañantes.',['16 piezas clásicas o boneless','3 sabores','Papas grandes, vegetales, 2 dips y 2 gaseosas']);
+  C(3,'Combos','¿Qué trae el combo Familiar?','Piezas, sabores y acompañantes.',['40 piezas clásicas o boneless','4 sabores','2 papas grandes, 2 vegetales, 4 dips y 4 gaseosas']);
+  C(4,'Combos','¿Qué trae el Wings, Fries & Beers?','Piezas, sabores, acompañantes y cerveza.',['25 piezas clásicas','3 sabores','Papas grandes, vegetales y dip','3 Miller Lite']);
+  C(5,'Combos',M==='A'?'Wings, Fries & Beers con boneless o mixtas: ¿cuánto más?':'Wings, Fries & Beers o Wing Station en Casa con boneless o mixtas: ¿cuánto más?','El precio es con alitas clásicas.','+$4.500');
+  C(6,'Cambios de bebida','Cambiar la gaseosa del combo por cerveza: ¿cuánto más?','Un valor fijo.','+$2.500');
+  C(7,'Cambios de bebida','Cambiar las cervezas del combo por gaseosa: ¿cuánto cuesta?','¿Y lo ofreces tú?','Sin costo','Solo si el cliente lo pide. No se sugiere.');
+  C(8,'Promos','¿Qué es Wingsday?','Día y qué trae.',['Miércoles','25 piezas clásicas, 3 sabores','Boneless o mixtas: +$4.500']);
+  if(M==='A'){
+   C(9,'Promos','¿Qué promos aplican en Aeropuerto?','Solo una.','Solo Wingsday','Meal y Friendsday no aplican.');
+   C(10,'Combos','¿Qué combos hay en Aeropuerto?','Son 4.',['Para Ti','Para Dos','Wings, Fries & Beers','Familiar']);
+  }else{
+   C(9,'Promos','¿Qué es la promo Meal?','Días, horario, qué trae y su regla.',['Lunes a viernes, 12 a 3 p. m.','5 piezas clásicas o Chicken Burger + papas + bebida','Solo alitas clásicas: ni boneless ni mixtas, ni pagando adicional']);
+   C(10,'Promos','¿Qué es Friendsday?','Día y qué trae.',['Viernes','15 piezas, 2 sabores + 2 Miller','Boneless o mixtas: +$4.500']);
+  }
+ }
+ if(st===6){
+  C(1,'Servicio','¿Cuándo le dices al cliente el tiempo de salida?','En qué momento del servicio.','Al confirmar la orden');
+  C(2,'Tiempos','¿Cuánto tardan las alitas clásicas?','Rango de minutos.','15 a 17 min');
+  C(3,'Tiempos','¿Cuánto tardan los boneless?','Minutos.','8 min');
+  C(4,'Tiempos','¿Cuánto tardan las papas?','Minutos.','5 min');
+  C(5,'Tiempos','¿Cuánto tardan los Mozzarella Sticks?','Es lo más rápido.','3 min');
+  C(6,'Tiempos','¿Cuánto tardan los Rib Balls y los Aros de cebolla?','Los dos tardan lo mismo.','6 min');
+  C(7,'Tiempos','¿Cuánto tardan las Flautas y las Voodoo Fries?','Las dos tardan lo mismo.','9 min');
+  C(8,'Tiempos','¿Cuánto tarda el Sampler?','Rango de minutos.','8 a 10 min');
+  if(M==='A'){
+   C(9,'Tiempos','¿Cuánto tardan el Full Filled y el Texas Sandwich?','Son los que más tardan.',['Full Filled Sandwich: 18 a 20 min','Texas Sandwich: 16 min']);
+   C(10,'Tiempos','¿Cuánto tardan el Grilled Sandwich, el Burrito y la Ensalada?','Los tres tardan lo mismo.','15 a 17 min');
+  }else{
+   C(9,'Tiempos','¿Cuánto tarda la Chicken Burger?','Es lo que más tarda.','18 a 20 min');
+   C(10,'Tiempos','¿Cuánto tarda el Texas BBQ Sandwich?','Minutos.','16 min');
+  }
+ }
+ if(st===1){
+  C(1,'Bienvenida','¿Cómo recibes a un cliente?','Dos cosas.','Bienvenida cálida a Wing Station y tu nombre',esc(`«¡Hola, bienvenidos a Wing Station! Mi nombre es ${S.actual||'…'}».`));
+  C(2,'Pedido','¿Qué preguntas al tomar un pedido de alas?','Tipo, salsa, cómo la quiere y dip.',['¿Clásicas, boneless o mixtas?','¿Qué sabores?','¿Bañadas o salsa aparte?','¿Qué dip?']);
+  C(3,'Confirmar','¿Qué haces cuando el cliente termina de ordenar?','Dos cosas.','Repites el pedido y dices el tiempo de salida');
+  C(4,'Entrega','¿Qué dices al llevar los platos a la mesa?','Qué es cada plato.','Qué plato entregas y qué salsa lleva');
+  C(5,'Venta sugestiva','¿Qué ofreces con las alas?','Tres cosas.',['Papas','Un dip','Bebida']);
+  C(6,'Venta sugestiva','Un grupo no sabe qué pedir de entrada. ¿Qué recomiendas?','Una entrada para compartir.','El Sampler');
+  C(7,'Venta sugestiva','¿Cuándo ofreces la Torta de Chocolate?','En qué momento.','Al recoger los platos');
+  C(8,'Venta sugestiva','Pidieron On Fire. ¿Qué bebida sugieres?','Algo refrescante.','Una cerveza ligera, como Sol');
+  C(9,'Recomendar','¿Cómo recomiendas una salsa?','Una pregunta.','«¿Qué tan picante te gusta?»','Y usas la escala de picante.');
+  C(10,'Alérgenos','Un cliente pregunta por alérgenos. ¿Qué haces?','Nunca adivines.','Lo confirmas con cocina','Los dips llevan mayonesa (huevo).');
+ }
  return c;
 }
 
