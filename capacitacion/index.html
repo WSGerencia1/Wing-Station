@@ -227,7 +227,6 @@ label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:10px
 
 <section id="v-consulta">
   <h2>Consulta rápida de la carta</h2>
-  <input id="q" type="search" placeholder="Buscar plato, salsa o ingrediente" aria-label="Buscar">
   <div class="tiles" id="cChips"></div>
   <div id="cList"></div>
 </section>
@@ -654,14 +653,9 @@ function qSauce(s){return `<details class="item qs"><summary><i class="hd" style
 const qH=t=>`<h3 class="qh">${esc(t)}</h3>`;
 function renderConsulta(){
  const G=CG();if(!G.some(g=>g.k===cF))cF='Piezas';
- const q=$('#q').value.trim().toLowerCase();
- $('#cChips').innerHTML=G.map(g=>`<button type="button" data-cf="${g.k}" class="${!q&&cF===g.k?'on':''}"><span>${g.i}</span>${g.k}</button>`).join('');
+ $('#cChips').innerHTML=G.map(g=>`<button type="button" data-cf="${g.k}" class="${cF===g.k?'on':''}"><span>${g.i}</span>${g.k}</button>`).join('');
  let h='';
- if(q){
-  const its=IT().filter(i=>(i.n+' '+i.d+' '+i.ll.join(' ')+' '+i.cl.join(' ')).toLowerCase().includes(q));
-  const ss=SAUCES.filter(s=>(s.n+' '+s.d+' '+s.l+' '+HEAT[s.h]+' '+(POS[s.n]||'')).toLowerCase().includes(q));
-  h=(its.length?qH('Productos')+its.map(qItem).join(''):'')+(ss.length?qH('Salsas')+ss.map(qSauce).join(''):'')||'<p class="note">Sin resultados.</p>';
- }else if(cF==='Piezas'){
+ if(cF==='Piezas'){
   h=block({h:'Lo básico',l:['<b>Clásicas:</b> alitas con hueso','<b>Boneless:</b> cubos de pechuga apanados','<b>Mixtas:</b> clásicas y boneless en el mismo pedido','<b>Sabor</b> = una de las 15 salsas','Salen <b>bañadas</b>, salvo que pidan la salsa aparte. <b>Plain</b> = sin salsa','Garlic Parmesan, Lemon Pepper y Louisiana Rub: <b>siempre bañadas</b>','5 piezas y Para Ti: <b>no pueden ir mixtas</b>']})+qH('Cantidades y sabores')+piecesTable()+block({h:'Siempre pregunta',l:['¿Clásicas, boneless o mixtas?','¿Qué sabores?','¿Bañadas o con la salsa aparte?'],k:1});
  }else if(cF==='Salsas'){
   h='<p class="note">Toca una salsa para ver su descripción. El código es el del POS.</p>'+[4,3,2,1,0].map(l=>{const ss=SAUCES.filter(x=>x.h===l);return ss.length?qH(HEAT[l])+ss.map(qSauce).join(''):''}).join('');
@@ -726,7 +720,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(t.dataset.st){openStage(+t.dataset.st);return}
  if(t.dataset.lp!==undefined){lp=+t.dataset.lp;renderLesson();window.scrollTo(0,0);return}
  if(t.dataset.tab){tab=t.dataset.tab;if(tab==='tarjetas')loadDeck();QZ=null;renderStage();window.scrollTo(0,0);return}
- if(t.dataset.cf){cF=t.dataset.cf;$('#q').value='';renderConsulta();return}
+ if(t.dataset.cf){cF=t.dataset.cf;renderConsulta();return}
  if(t.dataset.pick){S.actual=t.dataset.pick;save();$('#dlg').close();show();return}
  if(t.dataset.o!==undefined&&QZ&&QZ.ans===null){QZ.ans=+t.dataset.o;if(QZ.qs[QZ.i].opts[QZ.ans]===QZ.qs[QZ.i].ok)QZ.ok++;else QZ.miss.push(QZ.qs[QZ.i]);renderQ();$('#qNext')?.focus();return}
  switch(t.id){
@@ -743,7 +737,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  }
 });
 function renderStageMarks(){const e=E(P(),cur);$('#s2').textContent=e.tarjetas?'✓ listo':'pendiente'}
-$('#q').addEventListener('input',renderConsulta);
 function askName(){const names=Object.keys(S.perfiles);$('#dlgList').innerHTML=names.map(n=>`<button type="button" class="ghost" data-pick="${esc(n)}">${esc(n)}</button>`).join('');$('#newName').value='';$('#newStore').value='';$('#dlgErr').textContent='';try{if(!$('#dlg').open)$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}}
 $('#dlgForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#newName').value.trim().slice(0,40),t=$('#newStore').value;if(!n){$('#dlgErr').textContent='Escribe tu nombre.';return}if(!t&&!S.perfiles[n]?.tienda){$('#dlgErr').textContent='Elige tu tienda.';return}S.actual=n;const p=P();if(t)p.tienda=t;save();$('#dlg').close();show()});
 show();
