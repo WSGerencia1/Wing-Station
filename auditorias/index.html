@@ -440,8 +440,8 @@ async function finalizarRemoto(){
     const j=await apiPost({accion:"finalizar",audit:packed(a),fechaTxt:fmtDate(a.fecha),xlsx:b64(reportXlsx(a)),correo:{to,subject:`Resultados auditoría ${a.sede} · ${quarter(a.fecha)} · ${Math.round(score(a).total*100)}%`,html:mailHtml(a),text:mailText(a)}},{wait:true});
     if(j.blind){shMsg("Enviado. El reporte y el borrador aparecerán en unos segundos en Drive y Gmail.");return}
     if(cur===a){cur.share=j.share||{driveUrl:j.url};saveLocal(false)}
-    renderBody();if(!to)shMsg("Listo. El borrador quedó sin destinatario: agrega el correo del administrador en Gmail.");
-  }catch(e){console.error("finalizar",e);shMsg(e&&e.error==="clave"?"La clave de auditores no es válida.":"No se pudo generar el reporte. Revisa la conexión y vuelve a intentarlo.")}
+    renderBody();if(j.aviso){const s=$("#shst");if(s)s.append(document.createElement("br"),String(j.aviso))}else if(!to)shMsg("Listo. El borrador quedó sin destinatario: agrega el correo del administrador en Gmail.");
+  }catch(e){console.error("finalizar",e);shMsg(e&&e.error?"No se pudo generar el reporte. Detalle del servidor: "+String(e.error):"No se pudo generar el reporte. Revisa la conexión y vuelve a intentarlo.")}
 }
 
 
