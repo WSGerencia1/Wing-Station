@@ -166,6 +166,19 @@ label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:10px
 .about summary::after{content:'▾';margin-left:auto}.about:not([open]) summary::after{content:'▸'}
 .about ul{margin:.3rem 0 .6rem 1.1rem;padding:0}.about li{margin:.25rem 0}
 .about .ab-h{font-weight:700;margin:.8rem 0 .2rem;color:#0b8995}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:6px 2px;background:var(--card);color:var(--ok);border:1.5px solid var(--line);box-shadow:none;border-radius:14px;font-size:13px;font-weight:700}
+.tiles button span{font-size:22px;line-height:1}
+.tiles button.on{background:linear-gradient(135deg,#0b8995,#16b0be);color:#fff;border-color:transparent}
+.qh{font-size:15px;font-weight:800;color:var(--ok);margin:16px 2px 0;text-transform:uppercase;letter-spacing:.03em}
+.qi summary small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.35}
+.qi .qf{grid-column:1;justify-self:start;margin-top:4px;background:var(--warnbg);color:var(--warn);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.qs summary{grid-template-columns:auto minmax(0,1fr) auto auto;padding:11px 14px}
+.qs summary::after{grid-row:1;grid-column:4}
+.qs summary h3{margin:0;font-size:16px}
+.qs .hd{display:block;width:12px!important;max-width:12px;height:12px;padding:0;margin:0;border-radius:50%;justify-self:start}
+.qs code{background:var(--pale);color:var(--ok);border-radius:8px;padding:2px 8px;font-weight:800;font-size:13px}
+.qs .body p{margin:.3rem 0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -185,18 +198,10 @@ label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:10px
 <section id="v-plan">
   <details class="card about" id="about" open>
     <summary><span>🍗 Antes de empezar: conoce Wing Station</span></summary>
-    <p><b>Wing Station</b> es un restaurante bogotano especializado en <b>alitas de pollo</b>. Tenemos 9 tiendas en la ciudad, una de ellas en el Aeropuerto El Dorado.</p>
-    <p class="ab-h">Qué ofrecemos</p>
-    <ul>
-      <li><b>Alitas clásicas y boneless</b> en <b>15 salsas de la casa</b>, desde sin picante hasta extremadamente picante.</li>
-      <li><b>Entradas para compartir</b>: papas rústicas hechas en casa, Voodoo Fries, Sampler, Mozzarella Sticks, Rib Balls y más.</li>
-      <li><b>Otros fuertes</b> como la Full Filled Chicken Burger y el Texas BBQ Sandwich.</li>
-      <li><b>Combos y promos</b> para comer solo, en pareja o en grupo.</li>
-      <li><b>Cervezas, cocteles y tragos</b> para acompañar.</li>
-      <li><b>Domicilios y take out</b>, con Wing Station en Casa.</li>
-    </ul>
-    <p class="ab-h">Tu papel</p>
-    <p>Tú eres la cara de Wing Station: un cliente bien atendido vuelve. Este plan te enseña el menú y el servicio para que cada visita sea cálida, rápida y sin errores.</p>
+    <p><b>Wing Station</b> es un restaurante bogotano especializado en <b>alitas de pollo</b>, con 9 tiendas en la ciudad, una de ellas en el Aeropuerto El Dorado.</p>
+    <p>Su producto principal son las <b>alitas clásicas y los boneless</b>, preparados en <b>15 salsas de la casa</b> que van desde sin picante hasta extremadamente picante.</p>
+    <p>La carta se completa con <b>entradas para compartir</b> (papas rústicas hechas en casa, Voodoo Fries, Sampler, Mozzarella Sticks y Rib Balls, entre otras), <b>otros fuertes</b> como sandwiches y burgers, <b>combos y promos</b> para una persona, parejas o grupos, y <b>cervezas, cocteles y tragos</b>.</p>
+    <p>Además atiende <b>domicilios y take out</b>, con combos pensados para llevar como Wing Station en Casa.</p>
   </details>
   <div class="card">
     <h1 id="hello">Tu plan de capacitación</h1>
@@ -223,7 +228,7 @@ label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:10px
 <section id="v-consulta">
   <h2>Consulta rápida de la carta</h2>
   <input id="q" type="search" placeholder="Buscar plato, salsa o ingrediente" aria-label="Buscar">
-  <div class="chips" id="cChips"></div>
+  <div class="tiles" id="cChips"></div>
   <div id="cList"></div>
 </section>
 
@@ -630,18 +635,39 @@ function renderQ(){
 
 // ---- Consulta rápida
 let cF='Piezas';
-const CFS=()=>['Piezas','Salsas','Entradas',MENU()==='A'?'Sandwiches, burrito y ensalada':'Otros fuertes','Postre','Bebidas','Cocteles','Combos','Promos','Tiempos'];
+const CG=()=>[
+ {k:'Piezas',i:'🍗'},{k:'Salsas',i:'🌶️'},{k:'Entradas',i:'🍟',c:['Entradas']},
+ {k:'Fuertes',i:'🍔',c:[MENU()==='A'?'Sandwiches, burrito y ensalada':'Otros fuertes','Postre']},
+ {k:'Bebidas',i:'🍺',c:['Bebidas','Cocteles']},{k:'Combos',i:'🍱',c:['Combos','Promos']},
+ {k:'Tiempos',i:'⏱️'},{k:'Servicio',i:'🤝'}];
+const CFS=()=>CG().map(g=>g.k);
+function qItem(i){const f=i.m==='K'?'<span class="qf">Solo domicilios y take out</span>':'';
+ return `<details class="item qi"><summary><h3>${esc(i.n)}</h3><small>${esc(i.d||'')}</small>${f}</summary><div class="body">${IMG[i.n]?'<div class="ip-img sm">'+IMG[i.n]+'</div>':''}
+ <div class="lbl">Qué lleva</div>${ul(i.ll.map(esc))}
+ ${i.cl.length?'<div class="lbl">Con el cliente</div>'+ul(i.cl.map(esc)):''}
+ ${i.t?'<div class="lbl">Tiempo de salida</div><span class="tag time">'+esc(i.t)+'</span>':''}
+ ${i.al?'<div class="lbl">Alérgenos</div>'+i.al.map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+' <span class="tbd">Confirmar con cocina</span>':''}
+ ${REC[i.n]?'<div class="lbl">Receta</div>'+ul(REC[i.n][0].map(esc))+'<ol>'+REC[i.n][1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':''}
+ <div class="lbl">Para vender</div><p>${esc(i.v)}</p></div></details>`}
+function qSauce(s){return `<details class="item qs"><summary><i class="hd" style="background:${HEATC[s.h]}"></i><h3>${esc(s.n)}</h3><code>${POS[s.n]||'—'}</code></summary><div class="body">
+ <p><span class="tag" style="background:${HEATC[s.h]};color:#fff">${HEAT[s.h]}</span><span class="tag">${s.t}</span></p><p>${esc(s.d)}</p>${s.l?'<p class="note">Lleva: '+esc(s.l)+'</p>':''}${BUTTER.includes(s.n)?'<p class="note"><b>A base de mantequilla: siempre va bañada.</b></p>':''}</div></details>`}
+const qH=t=>`<h3 class="qh">${esc(t)}</h3>`;
 function renderConsulta(){
- const CF=CFS();if(!CF.includes(cF))cF='Piezas';
- $('#cChips').innerHTML=CF.map(k=>`<button type="button" data-cf="${k}" class="${cF===k?'on':''}">${k}</button>`).join('');
- const q=$('#q').value.trim().toLowerCase();let h='';
+ const G=CG();if(!G.some(g=>g.k===cF))cF='Piezas';
+ const q=$('#q').value.trim().toLowerCase();
+ $('#cChips').innerHTML=G.map(g=>`<button type="button" data-cf="${g.k}" class="${!q&&cF===g.k?'on':''}"><span>${g.i}</span>${g.k}</button>`).join('');
+ let h='';
  if(q){
   const its=IT().filter(i=>(i.n+' '+i.d+' '+i.ll.join(' ')+' '+i.cl.join(' ')).toLowerCase().includes(q));
-  const ss=SAUCES.filter(s=>(s.n+' '+s.d+' '+s.l+' '+HEAT[s.h]).toLowerCase().includes(q));
-  h=its.map(i=>itemHTML(i)).join('')+ss.map(sauceHTML).join('')||'<p class="note">Sin resultados.</p>';
- }else if(cF==='Salsas')h=flavorTable()+SAUCES.map(sauceHTML).join('');
- else if(cF==='Tiempos')h=timesHTML();
- else{const c=[cF];h=IT().filter(i=>c.includes(i.c)).map(i=>itemHTML(i)).join('');if(cF==='Piezas')h=LESSONS[2].map(block).join('')+h}
+  const ss=SAUCES.filter(s=>(s.n+' '+s.d+' '+s.l+' '+HEAT[s.h]+' '+(POS[s.n]||'')).toLowerCase().includes(q));
+  h=(its.length?qH('Productos')+its.map(qItem).join(''):'')+(ss.length?qH('Salsas')+ss.map(qSauce).join(''):'')||'<p class="note">Sin resultados.</p>';
+ }else if(cF==='Piezas'){
+  h=block({h:'Lo básico',l:['<b>Clásicas:</b> alitas con hueso','<b>Boneless:</b> cubos de pechuga apanados','<b>Mixtas:</b> clásicas y boneless en el mismo pedido','<b>Sabor</b> = una de las 15 salsas','Salen <b>bañadas</b>, salvo que pidan la salsa aparte. <b>Plain</b> = sin salsa','Garlic Parmesan, Lemon Pepper y Louisiana Rub: <b>siempre bañadas</b>','5 piezas y Para Ti: <b>no pueden ir mixtas</b>']})+qH('Cantidades y sabores')+piecesTable()+block({h:'Siempre pregunta',l:['¿Clásicas, boneless o mixtas?','¿Qué sabores?','¿Bañadas o con la salsa aparte?'],k:1});
+ }else if(cF==='Salsas'){
+  h='<p class="note">Toca una salsa para ver su descripción. El código es el del POS.</p>'+[4,3,2,1,0].map(l=>{const ss=SAUCES.filter(x=>x.h===l);return ss.length?qH(HEAT[l])+ss.map(qSauce).join(''):''}).join('');
+ }else if(cF==='Tiempos')h=timesHTML();
+ else if(cF==='Servicio')h=(LESSONS[1]||[]).map(block).join('');
+ else{const g=G.find(x=>x.k===cF);h=g.c.map(c=>{const its=IT().filter(i=>i.c===c);return its.length?(g.c.length>1?qH(c):'')+its.map(qItem).join(''):''}).join('')}
  $('#cList').innerHTML=h;
 }
 
