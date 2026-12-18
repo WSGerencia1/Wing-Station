@@ -271,7 +271,7 @@ const SAUCES=[
 ].map(([n,h,t,d,l])=>({n,h,t,d,l}));
 
 // Tiempos de salida (indicados por gerencia)
-const TIMES=[['Alitas clásicas','15 a 17 min',17],['Chicken Burger','18 a 20 min',20],['Texas Sandwich','16 min',16],['Sampler','8 a 10 min',10],['Flautas Ahogadas','9 min',9],['Voodoo Fries','9 min',9],['Boneless','8 min',8],['BBQ Rib Balls','6 min',6],['Aros de cebolla','6 min',6],['Papas','5 min',5],['Mozzarella Sticks','3 min',3]];
+const TIMES=[['Alitas clásicas','15 a 17 min',17],['Chicken Burger','18 a 20 min',20,'T'],['Texas BBQ Sandwich','16 min',16,'T'],['Sampler','8 a 10 min',10],['Flautas Ahogadas','9 min',9],['Voodoo Fries','9 min',9],['Boneless','8 min',8],['BBQ Rib Balls','6 min',6],['Aros de cebolla','6 min',6],['Papas','5 min',5],['Mozzarella Sticks','3 min',3]];
 
 // Productos. s=etapa, c=categoría, p=precio (solo referencia), d=texto del menú, ll=qué lleva, cl=con el cliente, al=alérgenos visibles, t=tiempo de salida, v=venta
 const ITEMS=[
@@ -283,11 +283,12 @@ const ITEMS=[
  {s:2,c:'Piezas',n:'100 piezas',p:0,d:'Alas clásicas, boneless o mixtas, 13 sabors.',ll:['Alas clásicas (con hueso), boneless o mixtas','13 sabores (elige 13 de las 15 salsas)'],cl:['¿Alas clásicas, boneless o mixtas?','¿Qué 13 sabores?','¿Bañadas o con la salsa aparte? (las de mantequilla siempre van bañadas)','Plain = sin salsa'],t:'Clásicas 15 a 17 min · Boneless 8 min',v:'Ofrece papas y un dip para completar.'},
  {s:4,c:'Combos',n:'Para Ti',p:48500,d:'8 piezas clásicas o boneless (1 sabor) + papas personales + vegetales + dip + gaseosa.',ll:['8 piezas clásicas o boneless','1 sabor','Papas personales','Sticks de vegetales (apio y/o zanahoria)','1 dip','1 gaseosa'],cl:['No puede ir mixto: todas clásicas o todas boneless','Cambiar la gaseosa por cerveza: +$2.500'],v:'El combo individual completo.'},
  {s:4,c:'Combos',n:'Para Dos',p:91000,d:'16 piezas clásicas o boneless (3 sabores) + papas grandes + vegetales + 2 dips + 2 gaseosas.',ll:['16 piezas clásicas o boneless','3 sabores','Papas grandes','Sticks de vegetales (apio y/o zanahoria)','2 dips','2 gaseosas'],cl:['Cambiar cada gaseosa por cerveza: +$2.500'],v:'Al final ofrece la Torta de Chocolate para compartir.'},
- {s:4,c:'Combos',n:'Wing Station en Casa',p:99000,d:'25 piezas clásicas (3 sabores) + papas grandes + vegetales + dip.',ll:['25 piezas clásicas (con hueso)','3 sabores','Papas grandes','Sticks de vegetales (apio y/o zanahoria)','1 dip'],cl:['No trae bebidas: ofrécelas (la gaseosa 1.5 L es solo para domicilios y take out)'],v:'Ofrece las bebidas.'},
+ {s:4,m:'K',c:'Combos',n:'Wing Station en Casa',p:99000,d:'25 piezas clásicas (3 sabores) + papas grandes + vegetales + dip.',ll:['25 piezas clásicas (con hueso)','3 sabores','Papas grandes','Sticks de vegetales (apio y/o zanahoria)','1 dip'],cl:['No trae bebidas: ofrécelas (la gaseosa 1.5 L es solo para domicilios y take out)'],v:'Ofrece las bebidas.'},
+ {s:4,c:'Combos',n:'Wings, Fries & Beers',p:140000,d:'25 piezas clásicas (3 sabores) + papas grandes + vegetales + dip.',ll:['25 piezas clásicas (con hueso)','3 sabores','Papas grandes','Sticks de vegetales (apio y/o zanahoria)','1 dip'],cl:['Solo alitas clásicas','¿Qué 3 sabores?','¿Qué dip?'],t:'15 a 17 min',v:'Para grupos: ofrece cervezas para acompañar.'},
  {s:4,c:'Combos',n:'Familiar',p:195000,d:'40 piezas clásicas o boneless (4 sabores) + 2 papas grandes + 2 vegetales + 4 dips + 4 gaseosas.',ll:['40 piezas clásicas o boneless','4 sabores','2 papas grandes','2 sticks de vegetales (apio y/o zanahoria)','4 dips','4 gaseosas'],cl:['Cambiar cada gaseosa por cerveza: +$2.500','Sugiere un sabor sin picante si hay niños'],v:'Para familias.'},
- {s:4,c:'Promos',n:'Meal',p:23900,d:'5 piezas clásicas ó Chicken Burger + papas + bebida. Lunes a viernes de 12 a 3 p. m.',ll:['5 piezas clásicas o Chicken Burger','Papas','Bebida'],cl:['Solo lunes a viernes de 12 a 3 p. m.','Solo con alitas clásicas: no se puede pedir boneless ni mixtas, ni pagando adicional'],v:'Promo de almuerzo.'},
+ {s:4,m:'T',c:'Promos',n:'Meal',p:23900,d:'5 piezas clásicas ó Chicken Burger + papas + bebida. Lunes a viernes de 12 a 3 p. m.',ll:['5 piezas clásicas o Chicken Burger','Papas','Bebida'],cl:['Solo lunes a viernes de 12 a 3 p. m.','Solo con alitas clásicas: no se puede pedir boneless ni mixtas, ni pagando adicional'],v:'Promo de almuerzo.'},
  {s:4,c:'Promos',n:'Wingsday',p:61500,d:'Miércoles: 25 piezas clásicas, 3 sabores.',ll:['25 piezas clásicas','3 sabores'],cl:['Solo miércoles','Si las quiere boneless o mixtas: +$4.500'],v:'El día de las alas.'},
- {s:4,c:'Promos',n:'Friendsday',p:61500,d:'Viernes: 15 piezas, 2 sabores + 2 Miller.',ll:['15 piezas clásicas','2 sabores','2 cervezas Miller'],cl:['Solo viernes','Si las quiere boneless o mixtas: +$4.500','Las Miller se pueden cambiar por gaseosa sin costo, solo si el cliente lo pide (no se sugiere)'],v:'Para compartir con amigos.'},
+ {s:4,m:'T',c:'Promos',n:'Friendsday',p:61500,d:'Viernes: 15 piezas, 2 sabores + 2 Miller.',ll:['15 piezas clásicas','2 sabores','2 cervezas Miller'],cl:['Solo viernes','Si las quiere boneless o mixtas: +$4.500','Las Miller se pueden cambiar por gaseosa sin costo, solo si el cliente lo pide (no se sugiere)'],v:'Para compartir con amigos.'},
  {s:5,c:'Entradas',n:'Papas Personales o Grandes',p:10900,d:'Papas rústicas con cáscara, corte tipo francesa, hechas en casa. Personales (265 g) o grandes (465 g).',ll:['Papas rústicas con cáscara','Corte tipo francesa','Hechas en casa','Sazonador de papas de la casa'],cl:['Personales para una persona','Grandes: alcanzan para 2 o 3 personas'],t:'5 min',v:'Acompañante natural de las alas.'},
  {s:5,c:'Entradas',n:'Voodoo Fries',p:29000,d:'Papas grandes con ranch, cajún y cheddar. Chicken o Texas.',ll:['Papas grandes','Salsa de cheddar, ranch y sazonador cajún','Chicken: boneless en trocitos','Texas: BBQ Rib Balls en trocitos'],cl:['¿Chicken o Texas?','El cajún es muy picante'],al:['Lácteos (cheddar)','Huevo (ranch)'],t:'9 min',v:'Entrada para compartir.'},
  {s:5,c:'Entradas',n:'Dips: Ranch, Honey Mustard, Blue Cheese',p:5000,d:'Ranch, Honey Mustard, Blue Cheese, o cualquier salsa WS adicional.',ll:['Ranch: mayonesa con sazonador ranch','Honey Mustard: mostaza, mayonesa y miel','Blue Cheese: mayonesa, crema agria y queso azul'],cl:['Blue Cheese con Buffalo es la combinación clásica'],al:['Huevo (mayonesa) en los 3','Lácteos en Blue Cheese','Mostaza en Honey Mustard'],v:'Ofrece un dip extra con las alas.'},
@@ -297,21 +298,35 @@ const ITEMS=[
  {s:5,c:'Entradas',n:'BBQ Rib Balls + Dip',p:24000,d:'Bolitas de costilla de cerdo BBQ desmechado, apanadas.',ll:['5 bolitas de costilla de cerdo ahumada en Honey BBQ, apanadas','1 dip'],cl:['¿Qué dip?'],al:['Cerdo'],t:'6 min',v:'Plato diferencial de la casa.'},
  {s:5,c:'Entradas',n:'Sampler',p:75000,d:'5 BBQ Rib Balls + 5 Boneless + 5 Aros de Cebolla + 5 Mozzarella Sticks + Sticks de Vegetales + 2 dips ó salsas.',ll:['5 BBQ Rib Balls','5 Boneless','5 Aros de cebolla','5 Mozzarella Sticks','Sticks de vegetales (apio y/o zanahoria)','2 dips o salsas'],cl:['¿Qué 2 dips o salsas?'],al:['Lácteos (queso mozzarella)','Cerdo'],t:'8 a 10 min',v:'Para grupos que quieren probar de todo.'},
  {s:5,c:'Entradas',n:'Flautas Ahogadas',p:24500,d:'3 flautas de maíz rellenas de queso, ahogadas en salsa de guacamole, sour cream y salsa WS. Chicken o Texas.',ll:['3 flautas de maíz rellenas de queso mozzarella','Salsa de aguacate y cilantro','Crema agria','Chicken: boneless en trocitos · Texas: Rib Balls en trocitos','Salsa WS a elección'],cl:['¿Chicken o Texas?','¿Qué salsa WS?'],al:['Lácteos (queso, crema agria)','Maíz'],t:'9 min',v:'Con picante, sugiere una cerveza Sol.'},
- {s:5,c:'Otros fuertes',n:'Texas BBQ Sandwich + Papas',p:32500,d:'Costilla de cerdo ahumada desmechada en Honey BBQ con queso mozzarella y cebolla caramelizada.',ll:['Pan artesanal de papa','Costilla de cerdo ahumada en Honey BBQ','Queso mozzarella','Cebolla caramelizada','Lechuga crespa fresca','Papas'],cl:['Lleva lechuga crespa fresca aunque el menú no la menciona'],al:['Lácteos (queso mozzarella)','Cerdo','Pan (gluten)'],t:'16 min',v:'Para quien no quiere alas.'},
- {s:5,c:'Otros fuertes',n:'Full Filled Chicken Burger + Papas',p:32500,d:'Doble pechuga de pollo apanada, rellena de queso mozzarella, en pan artesanal de papa, y salseada en tu sabor WS preferido.',ll:['Pan artesanal de papa','Pechuga apanada rellena de queso mozzarella','Lechuga crespa fresca','Salsa WS a elección','Papas'],cl:['¿Qué salsa WS?','Salsas de mantequilla (Garlic Parmesan, Lemon Pepper, Louisiana Rub): la pechuga va bañada; las demás pueden ir aparte','Es el plato que más tarda: avísale al cliente'],al:['Lácteos (queso mozzarella)','Pan (gluten)'],t:'18 a 20 min',v:'Explica el picante con la escala de salsas.'},
+ {s:5,m:'T',c:'Otros fuertes',n:'Texas BBQ Sandwich + Papas',p:32500,d:'Costilla de cerdo ahumada desmechada en Honey BBQ con queso mozzarella y cebolla caramelizada.',ll:['Pan artesanal de papa','Costilla de cerdo ahumada en Honey BBQ','Queso mozzarella','Cebolla caramelizada','Lechuga crespa fresca','Papas'],cl:['Lleva lechuga crespa fresca aunque el menú no la menciona'],al:['Lácteos (queso mozzarella)','Cerdo','Pan (gluten)'],t:'16 min',v:'Para quien no quiere alas.'},
+ {s:5,m:'T',c:'Otros fuertes',n:'Full Filled Chicken Burger + Papas',p:32500,d:'Doble pechuga de pollo apanada, rellena de queso mozzarella, en pan artesanal de papa, y salseada en tu sabor WS preferido.',ll:['Pan artesanal de papa','Pechuga apanada rellena de queso mozzarella','Lechuga crespa fresca','Salsa WS a elección','Papas'],cl:['¿Qué salsa WS?','Salsas de mantequilla (Garlic Parmesan, Lemon Pepper, Louisiana Rub): la pechuga va bañada; las demás pueden ir aparte','Es el plato que más tarda: avísale al cliente'],al:['Lácteos (queso mozzarella)','Pan (gluten)'],t:'18 a 20 min',v:'Explica el picante con la escala de salsas.'},
  {s:5,c:'Postre',n:'Torta Artesanal de Chocolate',p:15900,d:'Torta artesanal de chocolate.',ll:['Torta de chocolate artesanal'],cl:['Ofrécela al recoger los platos'],v:'“¿Cerramos con la torta de chocolate de la casa?”'},
  {s:5,c:'Bebidas',n:'Cervezas',p:13900,d:'Heineken botella, Tres Cordilleras (artesanal), Sol, Miller Lite.',ll:['Heineken','Tres Cordilleras (artesanal)','Sol','Miller Lite'],cl:['Solo para mayores de edad'],v:'Sol para picantes; Heineken con BBQ.'},
- {s:5,c:'Bebidas',n:'Productos Coca-Cola',p:8500,d:'Coca-Cola (Original y Zero), Sprite, Quatro, tés, agua.',ll:['Coca-Cola Original y Zero','Sprite','Quatro','Tés','Agua'],cl:[],v:'Ofrece bebida siempre al tomar el pedido.'},
- {s:5,c:'Bebidas',n:'Gaseosa 1.5 L',p:10900,d:'Coca-Cola Zero y Sprite. Solo domicilios y take out.',ll:['Coca-Cola Zero','Sprite'],cl:['Solo para domicilios y take out: no aplica para las mesas'],v:'Ofrécela en pedidos para llevar o a domicilio de grupos.'}
+ {s:5,c:'Bebidas',n:'Productos Coca-Cola',p:8500,d:'Coca-Cola (Original y Zero), Sprite, Quatro, tés, aguas.',ll:['Coca-Cola Original y Zero','Sprite','Quatro','Tés','Aguas'],cl:[],v:'Ofrece bebida siempre al tomar el pedido.'},
+ {s:5,m:'K',c:'Bebidas',n:'Gaseosa 1.5 L',p:10900,d:'Coca-Cola Zero y Sprite. Solo domicilios y take out.',ll:['Coca-Cola Zero','Sprite'],cl:['Solo para domicilios y take out: no aplica para las mesas ni en Aeropuerto'],v:'Ofrécela en pedidos para llevar o a domicilio de grupos.'},
+ {s:5,m:'A',c:'Sandwiches, burrito y ensalada',n:'Grilled Sandwich + Papas y Bebida',p:48000,d:'200 g de pechuga de pollo a la parrilla, queso mozzarella, vegetales frescos y mayonesa de cilantro.',ll:['200 g de pechuga de pollo a la parrilla','Queso mozzarella','Vegetales frescos','Mayonesa de cilantro','Papas','Bebida'],cl:['¿Qué bebida?'],al:['Lácteos (queso mozzarella)','Huevo (mayonesa)','Pan (gluten)'],v:'Opción a la parrilla, no apanada.'},
+ {s:5,m:'A',c:'Sandwiches, burrito y ensalada',n:'Full Filled Sandwich + Papas y Bebida',p:48000,d:'200 g de pechuga de pollo apanada salseada en tu sabor preferido, queso mozzarella y vegetales frescos.',ll:['200 g de pechuga de pollo apanada','Salseada en el sabor (salsa WS) que elija el cliente','Queso mozzarella','Vegetales frescos','Papas','Bebida'],cl:['¿Qué salsa WS?','¿Qué bebida?'],al:['Lácteos (queso mozzarella)','Apanado (gluten)','Pan (gluten)'],v:'Explica el picante con la escala de salsas.'},
+ {s:5,m:'A',c:'Sandwiches, burrito y ensalada',n:'Texas Sandwich + Papas y Bebida',p:48000,d:'200 g de costilla de cerdo ahumada desmechada y bañada en Honey BBQ, con queso cheddar y cebolla caramelizada.',ll:['200 g de costilla de cerdo ahumada desmechada','Bañada en Honey BBQ','Queso cheddar','Cebolla caramelizada','Papas','Bebida'],cl:['¿Qué bebida?','En Aeropuerto lleva queso cheddar'],al:['Lácteos (queso cheddar)','Cerdo','Pan (gluten)'],v:'Para quien no quiere alas.'},
+ {s:5,m:'A',c:'Sandwiches, burrito y ensalada',n:'Chicken Burrito + Papas y Bebida',p:48000,d:'180 g de filetes de contramuslo apanados salseados en tu sabor preferido, pico de gallo, queso cheddar y fríjoles refritos.',ll:['180 g de filetes de contramuslo apanados','Salseados en el sabor (salsa WS) que elija el cliente','Pico de gallo','Queso cheddar','Fríjoles refritos','Papas','Bebida'],cl:['¿Qué salsa WS?','¿Qué bebida?'],al:['Lácteos (queso cheddar)','Apanado (gluten)','Tortilla (gluten)'],v:'Buena opción para comer rápido antes del vuelo.'},
+ {s:5,m:'A',c:'Sandwiches, burrito y ensalada',n:'Ensalada Wing Station',p:32500,d:'Lechuga, tomate, maíz tierno, crutones y pollo a la plancha. Con tu dip favorito.',ll:['Lechuga','Tomate','Maíz tierno','Crutones','Pollo a la plancha','1 dip'],cl:['¿Qué dip?'],al:['Pan (crutones, gluten)','Huevo (dip)'],v:'Opción ligera.'},
+ {s:5,m:'A',c:'Bebidas',n:'Limonada',p:9900,d:'Natural o de coco.',ll:['Limonada natural','Limonada de coco'],cl:['¿Natural o de coco?'],v:'Refrescante con las salsas picantes.'},
+ {s:5,c:'Cocteles',n:'WS Bomb',p:28000,d:'Coctel de la casa.',ll:['Coctel de la casa'],cl:['Solo para mayores de edad'],v:'Ofrécelo como el coctel de Wing Station.'},
+ {s:5,c:'Cocteles',n:'Mojito',p:28000,d:'Coctel.',ll:['Coctel clásico'],cl:['Solo para mayores de edad'],v:'Refrescante para acompañar las alas.'},
+ {s:5,c:'Cocteles',n:'Blue Margarita',p:28000,d:'Escarchado con sal, Lemon Pepper o Cajún.',ll:['Margarita azul','Escarchado a elección: sal, Lemon Pepper o Cajún'],cl:['¿Escarchado con sal, Lemon Pepper o Cajún?','Solo para mayores de edad'],v:'El escarchado con Lemon Pepper o Cajún la hace única.'},
+ {s:5,c:'Cocteles',n:'Tragos dobles',p:24000,d:'Bacardí, José Cuervo, Absolut Vodka, Tanqueray y Buchanan\'s.',ll:['Bacardí (ron)','José Cuervo (tequila)','Absolut Vodka (vodka)','Tanqueray (ginebra)','Buchanan\'s (whisky)'],cl:['¿Cuál trago?','Solo para mayores de edad'],v:'Son tragos dobles.'},
 ];
 {const ix=[],en=[];ITEMS.forEach((it,k)=>{if(it.c==='Entradas'){ix.push(k);en.push(it)}});en.sort((a,b)=>b.p-a.p);ix.forEach((k,n)=>ITEMS[k]=en[n])}
 ITEMS.forEach((it,i)=>it.id='i'+i);
+const MENU=()=>((S.perfiles&&S.actual&&S.perfiles[S.actual]&&S.perfiles[S.actual].tienda)==='Aeropuerto'?'A':'T');
+const vis=i=>(i.m||'TA').includes(MENU())||(i.m==='K'&&MENU()==='T');
+const IT=()=>ITEMS.filter(vis);
+const TM=()=>TIMES.filter(t=>!t[3]||t[3]===MENU());
 
 // Lecciones por etapa: bloques de texto. k=key (destacado), w=advertencia, say=frase sugerida
 const LESSONS={
 1:[
  {h:'1. Bienvenida cálida',b:'Recibe a cada cliente con una bienvenida calurosa a Wing Station y preséntate con tu nombre.',say:'¡Hola, bienvenidos a Wing Station! Mi nombre es {nombre} y hoy los voy a atender.',k:1},
- {h:'2. Toma el pedido',b:'Pregunta lo necesario para que el pedido salga bien:',l:['¿Clásicas, boneless o mixtas? ¿Qué sabores?','¿Las alas bañadas o con la salsa aparte?','¿Qué dip?','Voodoo Fries y Flautas: ¿Chicken o Texas?','Chicken Burger y Flautas: ¿qué salsa WS?','¿Qué van a tomar?']},
+ {h:'2. Toma el pedido',b:'Pregunta lo necesario para que el pedido salga bien:',l:['¿Clásicas, boneless o mixtas? ¿Qué sabores?','¿Las alas bañadas o con la salsa aparte?','¿Qué dip?','Voodoo Fries y Flautas: ¿Chicken o Texas?','Platos salseados (Flautas, Chicken Burger, Full Filled, Burrito): ¿qué salsa WS?','¿Qué van a tomar?']},
  {h:'3. Confirma la orden y di el tiempo',b:'Repite el pedido completo al cliente y dile cuánto tardará. Es parte fundamental del servicio.',say:'Les confirmo: 20 boneless, 10 en Honey BBQ y 10 en Lemon Pepper, unas papas grandes y dos Sol. Su pedido sale en unos 8 minutos.',k:1},
  {h:'4. Venta sugestiva',l:['Con las alas: papas y un dip','Bebida para todos','Para grupos indecisos: el Sampler','Al recoger los platos: la Torta de Chocolate']},
  {h:'5. Entrega en la mesa',b:'Al llevar la orden, di qué plato entregas y qué salsa lleva cada uno.',say:'Aquí tienen sus 10 boneless en Honey BBQ, estas son las 10 en Lemon Pepper, y sus papas grandes.',k:1},
@@ -333,10 +348,12 @@ const LESSONS={
 ],
 4:[
  {h:'Cambio de bebida en combos',l:['Cambiar una gaseosa del combo por cerveza: <b>+$2.500</b>','Si el combo trae cervezas, se pueden cambiar por gaseosa sin costo, pero no se sugiere: solo si el cliente lo pide'],k:1},
- {h:'Condiciones de las promos',l:['El precio de la promo es con piezas clásicas, con hueso','Wingsday y Friendsday: si el cliente las quiere <b>boneless o mixtas</b>, <b>+$4.500</b>','Meal: <b>solo alitas clásicas</b>. No se cambia a boneless ni a mixtas, ni pagando adicional','Meal: solo lunes a viernes de 12 a 3 p. m.'],w:1}
+ {h:'Condiciones de las promos',m:'T',l:['El precio de la promo es con piezas clásicas, con hueso','Wingsday y Friendsday: si el cliente las quiere <b>boneless o mixtas</b>, <b>+$4.500</b>','Meal: <b>solo alitas clásicas</b>. No se cambia a boneless ni a mixtas, ni pagando adicional','Meal: solo lunes a viernes de 12 a 3 p. m.'],w:1},
+ {h:'Condiciones de las promos',m:'A',l:['En Aeropuerto la única promo es <b>Wingsday</b> (miércoles)','El precio de la promo es con piezas clásicas, con hueso','Si el cliente las quiere <b>boneless o mixtas</b>: <b>+$4.500</b>','Meal y Friendsday <b>no aplican</b> en Aeropuerto'],w:1}
 ],
 5:[
- {h:'Preguntas que no pueden faltar',l:['Voodoo Fries y Flautas: ¿Chicken o Texas?','Flautas y Chicken Burger: ¿qué salsa WS?','Entradas con dip: ¿qué dip?'],k:1},
+ {h:'Preguntas que no pueden faltar',m:'T',l:['Voodoo Fries y Flautas: ¿Chicken o Texas?','Flautas y Chicken Burger: ¿qué salsa WS?','Entradas con dip: ¿qué dip?','Cocteles y tragos: solo para mayores de edad'],k:1},
+ {h:'Preguntas que no pueden faltar',m:'A',l:['Voodoo Fries y Flautas: ¿Chicken o Texas?','Flautas, Full Filled Sandwich y Chicken Burrito: ¿qué salsa WS?','Sandwiches y burrito: ¿qué bebida?','Entradas y ensalada con dip: ¿qué dip?','Cocteles y tragos: solo para mayores de edad'],k:1},
  {h:'Chicken o Texas',b:'Chicken lleva boneless en trocitos. Texas lleva BBQ Rib Balls (costilla de cerdo ahumada) en trocitos.'}
 ],
 6:[
@@ -356,19 +373,20 @@ const FINAL=7;
 // ================= TARJETAS =================
 function cardsFor(st){
  const c=[],sv=x=>(x||'').replace('{nombre}',S.actual||'tu nombre');
- (LESSONS[st]||[]).forEach((b,i)=>{const t=b.h.replace(/^\d\.\s*/,'');c.push({id:`L${st}-${i}`,k:'Repaso · Etapa '+POSI(st),q:`¿Qué debes saber sobre «${t}»?`,hint:'Dilo en voz alta y luego voltea para comprobar.',b:(b.b?'<p>'+esc(b.b)+'</p>':'')+(b.l?ul(b.l):'')+(b.say?'<p><b>Cómo decirlo:</b> <i>“'+esc(sv(b.say))+'”</i></p>':'')})});
- if(st===2)ITEMS.filter(i=>i.c==='Piezas').forEach(i=>c.push({id:'A'+i.id,k:'Piezas',q:`Piden ${i.n}. ¿Qué le preguntas al cliente?`,hint:'Piensa en todas las preguntas antes de voltear.',b:ul(i.cl.map(esc))}));
+ (LESSONS[st]||[]).forEach((b,i)=>{if(b.m&&b.m!==MENU())return;const t=b.h.replace(/^\d\.\s*/,'');c.push({id:`L${st}-${i}`,k:'Repaso · Etapa '+POSI(st),q:`¿Qué debes saber sobre «${t}»?`,hint:'Dilo en voz alta y luego voltea para comprobar.',b:(b.b?'<p>'+esc(b.b)+'</p>':'')+(b.l?ul(b.l):'')+(b.say?'<p><b>Cómo decirlo:</b> <i>“'+esc(sv(b.say))+'”</i></p>':'')})});
+ if(st===2)IT().filter(i=>i.c==='Piezas').forEach(i=>c.push({id:'A'+i.id,k:'Piezas',q:`Piden ${i.n}. ¿Qué le preguntas al cliente?`,hint:'Piensa en todas las preguntas antes de voltear.',b:ul(i.cl.map(esc))}));
  if(st===3)SAUCES.forEach((x,i)=>{
   c.push({id:'S'+i,k:'Salsas',q:`¿Cómo es la salsa ${x.n}?`,hint:'Qué tan picante es, si es seca o húmeda y de qué está hecha.',b:`<p><b>Picante:</b> ${HEAT[x.h]}<br><b>Tipo:</b> ${x.t}</p><p>${esc(x.d)}${x.l?'<br><b>Lleva:</b> '+esc(x.l):''}</p>`});
   c.push({id:'P'+i,k:'Abreviaciones POS',q:`¿Cuál es el código en el POS de ${x.n}?`,hint:'Escríbelo mentalmente como en la caja.',b:`<p class="big">${esc(POS[x.n]||'')}</p>`})});
- if(st===4||st===5)ITEMS.filter(i=>i.s===st).forEach(i=>c.push({id:'I'+i.id,k:i.c,q:`¿Qué lleva ${i.n}?`,hint:i.cl.length?'Y qué tienes que preguntarle o decirle al cliente.':'Nombra todo lo que trae.',b:'<p><b>Lleva:</b></p>'+ul(i.ll.map(esc))+(i.cl.length?'<p><b>Con el cliente:</b></p>'+ul(i.cl.map(esc)):'')}));
- if(st===6)TIMES.forEach(([n,t],i)=>c.push({id:'T'+i,k:'Tiempos de salida',q:`¿Cuánto tarda en salir ${n}?`,hint:'Es lo que le dices al cliente al confirmar la orden.',b:`<p class="big">${t}</p>`}));
+ if(st===4||st===5)IT().filter(i=>i.s===st).forEach(i=>c.push({id:'I'+i.id,k:i.c,q:`¿Qué lleva ${i.n}?`,hint:i.cl.length?'Y qué tienes que preguntarle o decirle al cliente.':'Nombra todo lo que trae.',b:'<p><b>Lleva:</b></p>'+ul(i.ll.map(esc))+(i.cl.length?'<p><b>Con el cliente:</b></p>'+ul(i.cl.map(esc)):'')}));
+ if(st===6)TM().forEach(([n,t],i)=>c.push({id:'T'+i,k:'Tiempos de salida',q:`¿Cuánto tarda en salir ${n}?`,hint:'Es lo que le dices al cliente al confirmar la orden.',b:`<p class="big">${t}</p>`}));
  return c;
 }
 
 // ================= PREGUNTAS =================
 const pick=(pool,n,not)=>shuf([...new Set(pool)].filter(x=>!not.includes(x))).slice(0,n);
 let QST=0;
+const only=(m,q)=>(q.m=m,q);
 const mc=(q,ok,wrong,ex)=>({q,ok,opts:shuf([ok,...wrong]),ex,st:QST});
 function qsFor(st){
  const Q=[],all=st===FINAL,has=n=>{const r=all||st===n;if(r)QST=n;return r};
@@ -381,10 +399,17 @@ function qsFor(st){
   Q.push(mc('Un cliente es alérgico al huevo y quiere un dip. ¿Qué haces?','Le explico que los dips llevan mayonesa y lo confirmo con cocina',['Le recomiendo Ranch','Le digo que Honey Mustard no tiene huevo','Le sirvo Blue Cheese'],'Los tres dips llevan mayonesa. Ante cualquier alergia, confirma con cocina.'));
   Q.push(mc('¿Qué son los sticks de vegetales?','Bastones de apio y/o zanahoria',['Papas en bastón','Aros de cebolla','Pepinos encurtidos'],'Sticks de vegetales: bastones de apio y/o zanahoria.'));
   Q.push(mc('¿Cómo puede pedir el cliente los sticks de vegetales?','Solo zanahoria, solo apio o mixtos',['Siempre mixtos','Solo zanahoria','Solo apio'],'Pregunta siempre: ¿solo zanahoria, solo apio o mixtos?'));
-  Q.push(mc('¿Qué lechuga llevan el Texas BBQ Sandwich y la Chicken Burger?','Lechuga crespa fresca',['Lechuga romana','No llevan lechuga','Lechuga morada'],'Texas y Chicken Burger llevan lechuga crespa fresca.'));
-  Q.push(mc('¿En qué grupo del menú están el Texas BBQ Sandwich y la Chicken Burger?','Otros fuertes',['Entradas','Combos','Promos'],'Como dice el menú: Otros fuertes.'));
-  Q.push(mc('¿En qué pan va la Full Filled Chicken Burger?','Pan artesanal de papa',['Pan brioche','Pan de hamburguesa normal','Pan integral'],'Chicken Burger y Texas van en pan artesanal de papa.'));
-  Q.push(mc('¿Con qué va rellena la pechuga de la Full Filled Chicken Burger?','Queso mozzarella',['Queso cheddar','Queso azul','Tocineta'],'Doble pechuga apanada rellena de queso mozzarella.'));
+  Q.push(only('A',mc('¿Qué queso lleva el Texas Sandwich en Aeropuerto?','Queso cheddar',['Queso mozzarella','Queso azul','No lleva queso'],'En Aeropuerto el Texas Sandwich lleva queso cheddar y cebolla caramelizada.')));
+  Q.push(only('A',mc('¿Cómo es el pollo del Grilled Sandwich?','Pechuga a la parrilla',['Pechuga apanada','Contramuslo apanado','Boneless'],'Grilled Sandwich: 200 g de pechuga a la parrilla, mozzarella, vegetales y mayonesa de cilantro.')));
+  Q.push(only('A',mc('¿Qué lleva el Chicken Burrito?','Contramuslo apanado en salsa WS, pico de gallo, cheddar y fríjoles refritos',['Pechuga a la plancha, lechuga y ranch','Costilla BBQ, cebolla y mozzarella','Boneless, guacamole y sour cream'],'Chicken Burrito: 180 g de contramuslo apanado salseado, pico de gallo, cheddar y fríjoles refritos.')));
+  Q.push(only('A',mc('¿Qué le preguntas al cliente que pide Limonada?','¿Natural o de coco?',['¿Con o sin hielo?','¿Grande o pequeña?','¿Con o sin azúcar?'],'La limonada es natural o de coco.')));
+  Q.push(only('A',mc('¿Qué incluyen los sandwiches y el burrito en Aeropuerto?','Papas y bebida',['Solo papas','Solo bebida','Un dip'],'En Aeropuerto los sandwiches y el burrito vienen con papas y bebida.')));
+  Q.push(mc('¿Cómo puede ir escarchada la Blue Margarita?','Con sal, Lemon Pepper o Cajún',['Solo con sal','Con azúcar o sal','Con Garlic Parmesan'],'Pregunta siempre: ¿escarchado con sal, Lemon Pepper o Cajún?'));
+  Q.push(mc('¿Cuál de estos es un trago doble del menú?','Tanqueray',['Jack Daniel\'s','Smirnoff','Havana Club'],'Tragos dobles: Bacardí, José Cuervo, Absolut Vodka, Tanqueray y Buchanan\'s.'));
+  Q.push(only('T',mc('¿Qué lechuga llevan el Texas BBQ Sandwich y la Chicken Burger?','Lechuga crespa fresca',['Lechuga romana','No llevan lechuga','Lechuga morada'],'Texas y Chicken Burger llevan lechuga crespa fresca.')));
+  Q.push(only('T',mc('¿En qué grupo del menú están el Texas BBQ Sandwich y la Chicken Burger?','Otros fuertes',['Entradas','Combos','Promos'],'Como dice el menú: Otros fuertes.')));
+  Q.push(only('T',mc('¿En qué pan va la Full Filled Chicken Burger?','Pan artesanal de papa',['Pan brioche','Pan de hamburguesa normal','Pan integral'],'Chicken Burger y Texas van en pan artesanal de papa.')));
+  Q.push(only('T',mc('¿Con qué va rellena la pechuga de la Full Filled Chicken Burger?','Queso mozzarella',['Queso cheddar','Queso azul','Tocineta'],'Doble pechuga apanada rellena de queso mozzarella.')));
   Q.push(mc('¿Cómo son las papas de Wing Station?','Rústicas, con cáscara, corte tipo francesa, hechas en casa',['Congeladas, corte delgado','Peladas, en cascos','Papa criolla entera'],'Papas rústicas con cáscara, corte tipo francesa, hechas en casa.'));
   Q.push(mc('¿Para cuántas personas alcanzan unas papas grandes?','2 o 3 personas',['1 persona','4 o 5 personas','6 personas'],'Papas personales para una persona; grandes para 2 o 3.'));
   Q.push(mc('Un grupo no sabe qué pedir de entrada. ¿Qué le recomiendas?','El Sampler para compartir',['Papas personales','Un Para Ti','La torta'],'El Sampler trae Rib Balls, Boneless, Aros y Mozzarella Sticks.'));
@@ -421,43 +446,45 @@ function qsFor(st){
  }
  if(has(4)){
   Q.push(mc('El cliente quiere cambiar la gaseosa del combo por cerveza. ¿Cuánto cuesta?','$2.500 adicionales',['Sin costo','$4.500 adicionales','No se puede'],'Cambio de gaseosa por cerveza en combos: +$2.500.'));
-  Q.push(mc('En Friendsday el cliente pregunta si puede cambiar las Miller por gaseosa. ¿Qué respondes?','Sí, sin costo adicional',['Sí, con $2.500 adicionales','No se puede','Solo una de las dos'],'Las cervezas se cambian por gaseosa sin costo.'));
+  Q.push(only('T',mc('En Friendsday el cliente pregunta si puede cambiar las Miller por gaseosa. ¿Qué respondes?','Sí, sin costo adicional',['Sí, con $2.500 adicionales','No se puede','Solo una de las dos'],'Las cervezas se cambian por gaseosa sin costo.')));
   Q.push(mc('¿Debes ofrecer cambiar las cervezas de un combo por gaseosa?','No, solo si el cliente lo pregunta',['Sí, siempre','Solo los viernes','Solo a grupos'],'El cambio existe pero no se sugiere.'));
   Q.push(mc('En Wingsday el cliente pide boneless. ¿Qué le dices?','Tiene un valor adicional de $4.500',['No se puede','Es el mismo precio','Tiene $2.500 adicionales'],'Wingsday y Friendsday: boneless o mixtas con valor adicional de $4.500.'));
-  Q.push(mc('En Friendsday el cliente quiere las piezas mixtas. ¿Qué le dices?','Tiene un valor adicional de $4.500',['No se puede','Es el mismo precio','Tiene $2.500 adicionales'],'Wingsday y Friendsday: boneless o mixtas con valor adicional de $4.500.'));
-  Q.push(mc('En la promo Meal el cliente quiere boneless y ofrece pagar el adicional. ¿Qué le dices?','No se puede: Meal es solo con alitas clásicas',['Sí, con $4.500 adicionales','Sí, con $2.500 adicionales','Sí, sin costo'],'Meal aplica solo con alitas clásicas, ni siquiera con adicional.'));
-  Q.push(mc('¿Qué días y en qué horario aplica la promo Meal?','Lunes a viernes, 12 a 3 p. m.',['Todos los días, 12 a 3 p. m.','Lunes a viernes, todo el día','Fines de semana'],'Meal: lunes a viernes de 12 a 3 p. m.'));
+  Q.push(only('T',mc('En Friendsday el cliente quiere las piezas mixtas. ¿Qué le dices?','Tiene un valor adicional de $4.500',['No se puede','Es el mismo precio','Tiene $2.500 adicionales'],'Wingsday y Friendsday: boneless o mixtas con valor adicional de $4.500.')));
+  Q.push(only('T',mc('En la promo Meal el cliente quiere boneless y ofrece pagar el adicional. ¿Qué le dices?','No se puede: Meal es solo con alitas clásicas',['Sí, con $4.500 adicionales','Sí, con $2.500 adicionales','Sí, sin costo'],'Meal aplica solo con alitas clásicas, ni siquiera con adicional.')));
+  Q.push(only('T',mc('¿Qué días y en qué horario aplica la promo Meal?','Lunes a viernes, 12 a 3 p. m.',['Todos los días, 12 a 3 p. m.','Lunes a viernes, todo el día','Fines de semana'],'Meal: lunes a viernes de 12 a 3 p. m.')));
   Q.push(mc('¿Qué día es Wingsday?','Miércoles',['Lunes','Jueves','Viernes'],'Wingsday: miércoles.'));
-  Q.push(mc('¿Qué día es Friendsday?','Viernes',['Miércoles','Sábado','Jueves'],'Friendsday: viernes.'));
-  Q.push(mc('¿Qué incluye Friendsday?','15 piezas, 2 sabores + 2 Miller',['25 piezas, 3 sabores','15 piezas + 2 gaseosas','20 piezas + 2 Miller'],'Friendsday: 15 piezas, 2 sabores + 2 Miller.'));
+  Q.push(only('A',mc('¿Qué promo aplica en Aeropuerto?','Solo Wingsday (miércoles)',['Meal, Wingsday y Friendsday','Solo Meal','Solo Friendsday'],'En Aeropuerto solo está Wingsday. Meal y Friendsday no aplican.')));
+  Q.push(mc('¿Qué combo trae 25 piezas clásicas, 3 sabores, papas grandes, vegetales y dip en la tienda?','Wings, Fries & Beers',['Para Dos','Familiar','Para Ti'],'Wings, Fries & Beers: 25 clásicas, 3 sabores, papas grandes, vegetales y dip.'));
+  Q.push(only('T',mc('¿Qué día es Friendsday?','Viernes',['Miércoles','Sábado','Jueves'],'Friendsday: viernes.')));
+  Q.push(only('T',mc('¿Qué incluye Friendsday?','15 piezas, 2 sabores + 2 Miller',['25 piezas, 3 sabores','15 piezas + 2 gaseosas','20 piezas + 2 Miller'],'Friendsday: 15 piezas, 2 sabores + 2 Miller.')));
   Q.push(mc('¿Qué incluye Wingsday?','25 piezas clásicas, 3 sabores',['25 piezas + papas','20 piezas, 4 sabores','15 piezas + 2 Miller'],'Wingsday: 25 piezas clásicas, 3 sabores.'));
-  Q.push(mc('¿Qué combo NO trae bebidas?','Wing Station en Casa',['Para Ti','Para Dos','Familiar'],'Wing Station en Casa: piezas, papas, vegetales y dip.'));
+  Q.push(only('T',mc('¿Qué combo NO trae bebidas?','Wing Station en Casa',['Para Ti','Para Dos','Familiar'],'Wing Station en Casa: piezas, papas, vegetales y dip.')));
   Q.push(mc('¿El combo Para Ti puede ir con piezas mixtas?','No, todas clásicas o todas boneless',['Sí, sin costo','Sí, con $2.500 adicionales','Solo los viernes'],'El combo personal no puede ir mixto.'));
   Q.push(mc('¿Cuántas piezas y sabores trae Para Dos?','16 piezas, 3 sabores',['10 piezas, 2 sabores','20 piezas, 4 sabores','16 piezas, 2 sabores'],'Para Dos: 16 piezas, 3 sabores.'));
   Q.push(mc('¿Cuántos sabores trae el Familiar?','4 sabores',['3 sabores','6 sabores','2 sabores'],'Familiar: 40 piezas, 4 sabores.'));
   Q.push(mc('¿Con qué piezas es el precio normal de las promos?','Clásicas, con hueso',['Solo boneless','Cualquier pieza sin costo','Solo mixtas'],'El precio de la promo es con clásicas. En Wingsday y Friendsday boneless o mixtas tienen +$4.500; en Meal no se permite.'));
  }
  if(has(5)){
-  const its=ITEMS.filter(i=>i.s===5&&i.c!=='Bebidas');
+  const its=IT().filter(i=>i.s===5&&i.c!=='Bebidas');
   its.forEach(i=>Q.push(mc(`¿Qué producto es? “${i.d}”`,i.n,pick(its.map(x=>x.n),3,[i.n]),`Es ${i.n}.`)));
   Q.push(mc('¿Qué lleva la Voodoo Fries Texas?','BBQ Rib Balls en trocitos',['Boneless en trocitos','Costilla entera','Pechuga a la plancha'],'Texas = Rib Balls; Chicken = boneless.'));
   Q.push(mc('¿Con qué van las Voodoo Fries?','Ranch, cajún y cheddar',['Guacamole y crema agria','Honey BBQ y queso mozzarella','Blue cheese y cebolla'],'Papas grandes con ranch, cajún y cheddar.'));
-  Q.push(mc('¿Qué lleva el Texas Sandwich que el menú no menciona?','Lechuga crespa fresca',['Tocineta','Pepinillos','Tomate'],'Texas y Chicken Burger llevan lechuga crespa fresca.'));
+  Q.push(only('T',mc('¿Qué lleva el Texas Sandwich que el menú no menciona?','Lechuga crespa fresca',['Tocineta','Pepinillos','Tomate'],'Texas y Chicken Burger llevan lechuga crespa fresca.')));
   Q.push(mc('¿Con qué viene el dressing de los Aros de Cebolla?','Miel y salsa inglesa, aparte',['Ranch encima','Mostaza y mayonesa','No trae dressing'],'Dressing de miel y salsa inglesa, servido aparte.'));
   Q.push(mc('¿Qué lleva la Blue Cheese?','Mayonesa, crema agria y queso azul',['Solo queso azul','Yogur y queso azul','Ranch y queso azul'],'Lleva lácteos y huevo.'));
-  Q.push(mc('¿Qué sabores tiene la Gaseosa 1.5 L?','Coca-Cola Zero y Sprite',['Coca-Cola Original y Quatro','Sprite y Quatro','Coca-Cola Original y Zero'],'Gaseosa 1.5 L: Coca-Cola Zero y Sprite.'));
-  Q.push(mc('Una mesa de 4 pide una gaseosa 1.5 L. ¿Qué haces?','Le explico que la 1.5 L es solo para domicilios y take out, y le ofrezco gaseosas personales',['La sirvo en la mesa','La cobro con recargo','Le doy dos de 1.5 L'],'La gaseosa 1.5 L es solo para domicilios y take out, no aplica para mesas.'));
+  Q.push(only('T',mc('¿Qué sabores tiene la Gaseosa 1.5 L?','Coca-Cola Zero y Sprite',['Coca-Cola Original y Quatro','Sprite y Quatro','Coca-Cola Original y Zero'],'Gaseosa 1.5 L: Coca-Cola Zero y Sprite.')));
+  Q.push(only('T',mc('Una mesa de 4 pide una gaseosa 1.5 L. ¿Qué haces?','Le explico que la 1.5 L es solo para domicilios y take out, y le ofrezco gaseosas personales',['La sirvo en la mesa','La cobro con recargo','Le doy dos de 1.5 L'],'La gaseosa 1.5 L es solo para domicilios y take out, no aplica para mesas.')));
   Q.push(mc('¿Cuál cerveza es artesanal?','Tres Cordilleras',['Heineken','Sol','Miller Lite'],'Tres Cordilleras es la artesanal.'));
   Q.push(mc('Pidieron On Fire y preguntan qué tomar. ¿Qué sugieres?','Una cerveza ligera como Sol',['Una gaseosa 1.5 L para uno','Nada','La torta'],'Algo ligero y refrescante con lo muy picante.'));
  }
  if(has(6)){
-  const ts=TIMES.map(t=>t[1]);
-  TIMES.forEach(([n,t])=>Q.push(mc(`¿Cuál es el tiempo de salida de ${n}?`,t,pick(ts,3,[t]),`${n}: ${t}.`)));
-  Q.push(mc('¿Qué plato tarda más en salir?','Chicken Burger (18 a 20 min)',['Texas Sandwich','Sampler','Flautas'],'La Chicken Burger es la que más tarda.'));
+  const ts=TM().map(t=>t[1]);
+  TM().forEach(([n,t])=>Q.push(mc(`¿Cuál es el tiempo de salida de ${n}?`,t,pick(ts,3,[t]),`${n}: ${t}.`)));
+  Q.push(only('T',mc('¿Qué plato tarda más en salir?','Chicken Burger (18 a 20 min)',['Texas Sandwich','Sampler','Flautas'],'La Chicken Burger es la que más tarda.')));
   Q.push(mc('¿Cuál es el más rápido?','Mozzarella Sticks (3 min)',['Papas (5 min)','Boneless (8 min)','Aros (6 min)'],'Mozzarella Sticks salen en 3 min.'));
   Q.push(mc('¿Cuándo le dices el tiempo de salida al cliente?','Al confirmar la orden',['Cuando pregunte','Al llevar los platos','Nunca'],'Confirmar la orden con el tiempo es parte fundamental del servicio.'));
  }
- return Q;
+ return Q.filter(q=>!q.m||q.m===MENU());
 }
 
 // ================= VISTAS =================
@@ -487,7 +514,7 @@ function renderStage(){
  ({aprender:renderLesson,tarjetas:showCard,quiz:renderQ})[tab]();
 }
 function block(b){const nm=esc(S.actual||'tu nombre');return `<div class="blk ${b.k?'key':''} ${b.w?'warn':''}"><h3>${b.h}</h3>${b.b?'<p>'+b.b+'</p>':''}${b.l?ul(b.l):''}${b.say?'<div class="say">“'+esc(b.say).replace('{nombre}',nm)+'”</div>':''}</div>`}
-function itemHTML(i,open){return `<details class="item"${open?' open':''}><summary><h3>${esc(i.n)}</h3><small>${esc(i.c)}${i.p?' · ref. '+money(i.p):''}</small></summary><div class="body">
+function itemHTML(i,open){return `<details class="item"${open?' open':''}><summary><h3>${esc(i.n)}</h3><small>${esc(i.c)}${i.m==='K'?' · solo domicilios y take out':''}${i.m==='A'?' · solo Aeropuerto':''}</small></summary><div class="body">
  <div class="lbl">Qué lleva</div>${ul(i.ll.map(esc))}
  ${i.cl.length?'<div class="lbl">Con el cliente</div>'+ul(i.cl.map(esc)):''}
  ${i.t?'<div class="lbl">Tiempo de salida</div><span class="tag time">'+esc(i.t)+'</span>':''}
@@ -495,11 +522,11 @@ function itemHTML(i,open){return `<details class="item"${open?' open':''}><summa
  <div class="lbl">Para vender</div><p>${esc(i.v)}</p></div></details>`}
 function sauceHTML(s){return `<div class="sauce"><div class="nm" style="background:${HEATC[s.h]}">${s.n}<small>${HEAT[s.h]} · ${s.t}${POS[s.n]?' · POS: '+POS[s.n]:''}</small><div class="hl">${[0,1,2,3,4].map(k=>`<i class="${k<=s.h?'f':''}"></i>`).join('')}</div></div><div class="ds">${esc(s.d)}${s.l?'<div class="note" style="margin-top:4px">Lleva: '+esc(s.l)+'</div>':''}${BUTTER.includes(s.n)?'<div class="note" style="margin-top:4px"><b>A base de mantequilla: siempre va bañada.</b></div>':''}</div></div>`}
 function flavorTable(){return '<div class="card scroll"><table><thead><tr><th>Sabor</th><th>POS</th><th>Picante</th><th>Tipo</th></tr></thead><tbody>'+SAUCES.map(s=>`<tr><td><b>${esc(s.n)}</b></td><td>${POS[s.n]||'—'}</td><td>${HEAT[s.h]}</td><td>${s.t}</td></tr>`).join('')+'</tbody></table></div>'}
-function timesHTML(){return '<div class="blk">'+TIMES.map(([n,t,m])=>`<div class="trow"><span>${n}</span><span class="tb"><i style="width:${m/20*100}%"></i></span><b>${t}</b></div>`).join('')+'</div>'}
+function timesHTML(){return '<div class="blk">'+TM().map(([n,t,m])=>`<div class="trow"><span>${n}</span><span class="tb"><i style="width:${m/20*100}%"></i></span><b>${t}</b></div>`).join('')+'</div>'}
 // ---- Aprender: un tema por pantalla
 let lp=0,lpSt=0;
 const L=(st,k)=>block((LESSONS[st]||[])[k]);
-function itemPage(i){return `<div class="ip"><div class="ip-h"><span class="pill">${esc(i.c)}</span><h3>${esc(i.n)}</h3>${i.d?'<p>'+esc(i.d)+'</p>':''}</div>
+function itemPage(i){return `<div class="ip"><div class="ip-h"><span class="pill">${esc(i.c)}</span>${i.m==='K'?' <span class="pill">Solo domicilios y take out</span>':''}${i.m==='A'?' <span class="pill">Solo Aeropuerto</span>':''}<h3>${esc(i.n)}</h3>${i.d?'<p>'+esc(i.d)+'</p>':''}</div>
  <div class="ip-s"><div class="ip-l">🍗 Qué lleva</div>${ul(i.ll.map(esc))}</div>
  ${i.cl.length?`<div class="ip-s ask"><div class="ip-l">🗣️ Con el cliente</div>${ul(i.cl.map(esc))}</div>`:''}
  ${i.t?`<div class="ip-s"><div class="ip-l">⏱️ Tiempo de salida</div><span class="tag time">${esc(i.t)}</span></div>`:''}
@@ -507,7 +534,7 @@ function itemPage(i){return `<div class="ip"><div class="ip-h"><span class="pill
  ${i.v?`<div class="ip-s sell"><div class="ip-l">💡 Para vender</div><p>${esc(i.v)}</p></div>`:''}</div>`}
 function piecesTable(){const rows=[[5,1],[10,2],[20,4],[30,6],[50,10],[100,13]];
  return '<div class="card scroll"><table><thead><tr><th>Piezas</th><th>Pueden ir</th><th>Sabores</th></tr></thead><tbody>'+rows.map(([n,f])=>`<tr><td><b>${n}</b></td><td>${n===5?'Clásicas <b>o</b> boneless<br><small>(no mixtas)</small>':'Clásicas, boneless o mixtas'}</td><td><b>${f}</b></td></tr>`).join('')+'</tbody></table></div>'}
-function pagesFor(st){const P=[],add=(sec,t,h)=>P.push({sec,t,h,it:h.startsWith('<div class="ip">')}),items=c=>ITEMS.filter(i=>i.s===st&&i.c===c);
+function pagesFor(st){const P=[],add=(sec,t,h)=>P.push({sec,t,h,it:h.startsWith('<div class="ip">')}),items=c=>IT().filter(i=>i.s===st&&i.c===c);
  if(st===2){
   add('Conceptos','Tipos de pieza',L(2,0)+L(2,1));
   add('Conceptos','¿Qué es un sabor?',L(2,2));
@@ -523,12 +550,12 @@ function pagesFor(st){const P=[],add=(sec,t,h)=>P.push({sec,t,h,it:h.startsWith(
  if(st===4){
   add('Reglas','Cambio de bebida en combos',L(4,0));
   items('Combos').forEach(i=>add('Combos',i.n,itemPage(i)));
-  add('Reglas','Condiciones de las promos',L(4,1));
+  add('Reglas','Condiciones de las promos',L(4,MENU()==='A'?2:1));
   items('Promos').forEach(i=>add('Promos',i.n,itemPage(i)));
  }
  if(st===5){
-  add('Antes de empezar','Preguntas que no pueden faltar',L(5,0)+L(5,1));
-  ['Entradas','Otros fuertes','Postre','Bebidas'].forEach(c=>items(c).forEach(i=>add(c,i.n,itemPage(i))));
+  add('Antes de empezar','Preguntas que no pueden faltar',L(5,MENU()==='A'?1:0)+L(5,2));
+  ['Entradas','Otros fuertes','Sandwiches, burrito y ensalada','Postre','Bebidas','Cocteles'].forEach(c=>items(c).forEach(i=>add(c,i.n,itemPage(i))));
  }
  if(st===6){add('Tiempos','Por qué importa',L(6,0));add('Tiempos','Tiempo de cada producto',timesHTML())}
  if(st===1)(LESSONS[1]||[]).forEach((b,k)=>add(k<5?'Paso '+(k+1)+' de 5':'Importante',b.h.replace(/^\d\.\s*/,''),block(b)));
@@ -584,17 +611,18 @@ function renderQ(){
 
 // ---- Consulta rápida
 let cF='Piezas';
-const CF=['Piezas','Salsas','Entradas','Otros fuertes','Postre','Bebidas','Combos','Promos','Tiempos'];
+const CFS=()=>['Piezas','Salsas','Entradas',MENU()==='A'?'Sandwiches, burrito y ensalada':'Otros fuertes','Postre','Bebidas','Cocteles','Combos','Promos','Tiempos'];
 function renderConsulta(){
+ const CF=CFS();if(!CF.includes(cF))cF='Piezas';
  $('#cChips').innerHTML=CF.map(k=>`<button type="button" data-cf="${k}" class="${cF===k?'on':''}">${k}</button>`).join('');
  const q=$('#q').value.trim().toLowerCase();let h='';
  if(q){
-  const its=ITEMS.filter(i=>(i.n+' '+i.d+' '+i.ll.join(' ')+' '+i.cl.join(' ')).toLowerCase().includes(q));
+  const its=IT().filter(i=>(i.n+' '+i.d+' '+i.ll.join(' ')+' '+i.cl.join(' ')).toLowerCase().includes(q));
   const ss=SAUCES.filter(s=>(s.n+' '+s.d+' '+s.l+' '+HEAT[s.h]).toLowerCase().includes(q));
   h=its.map(i=>itemHTML(i)).join('')+ss.map(sauceHTML).join('')||'<p class="note">Sin resultados.</p>';
  }else if(cF==='Salsas')h=flavorTable()+SAUCES.map(sauceHTML).join('');
  else if(cF==='Tiempos')h=timesHTML();
- else{const c=[cF];h=ITEMS.filter(i=>c.includes(i.c)).map(i=>itemHTML(i)).join('');if(cF==='Piezas')h=LESSONS[2].map(block).join('')+h}
+ else{const c=[cF];h=IT().filter(i=>c.includes(i.c)).map(i=>itemHTML(i)).join('');if(cF==='Piezas')h=LESSONS[2].map(block).join('')+h}
  $('#cList').innerHTML=h;
 }
 
@@ -643,7 +671,7 @@ function show(){
  if(v!=='etapa')shown=0;
  ['plan','etapa','consulta','equipo'].forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='etapa'&&a.dataset.v==='plan')));
- $('#whoName').textContent=S.actual||'—';
+ $('#whoName').textContent=(S.actual||'—')+(P()&&P().tienda?' · '+P().tienda:'');
  if(!P()){askName();return}
  ({plan:renderPlan,etapa:renderStage,consulta:renderConsulta,equipo:renderEquipo})[v]();window.scrollTo(0,0);
 }
