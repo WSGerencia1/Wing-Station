@@ -491,6 +491,15 @@ async function traerDrive(){
   if(R.some(q=>key(q)===key(r)&&q.d===r.d))return;
   R.push(r);nuevos++});
  if(nuevos){saveLocal();lists();render();toast('☁️ '+pl(nuevos,'registro traído','registros traídos')+' desde Drive')}
+ /* Si Drive ya tiene a esa persona ese día con otro id (lo registró otro computador),
+    este equipo adopta la versión de Drive en vez de reenviar la suya: así no se duplica. */
+ const enDriveDia={};j.registros.forEach(x=>{const r=desdeDrive(x);if(r)enDriveDia[key(r)+'|'+r.d]=r});
+ let adoptados=0;
+ R=R.map(r=>{
+  if(r.ti!==ti||r.d.slice(0,7)!==mes||enDrive.has(String(r.id))||porEnviar.has(String(r.id)))return r;
+  const dr=enDriveDia[key(r)+'|'+r.d];if(!dr)return r;
+  adoptados++;return Object.assign({},dr,{ti:r.ti||dr.ti})});
+ if(adoptados){saveLocal();lists();render()}
  const faltan=R.filter(r=>r.ti===ti&&r.d.slice(0,7)===mes&&!enDrive.has(String(r.id))&&!porEnviar.has(String(r.id)));
  if(faltan.length){faltan.forEach(r=>COLA.push({k:'r',v:paraEnviar(r)}));saveCola();estadoSync();sincronizar()}}
 function prev(){
