@@ -260,7 +260,7 @@ section.card h2:not(:first-child){margin-top:22px}
   <section class="card">
     <h2>Recepciones</h2>
     <div class="recs" id="hBody"></div>
-    <button class="sec" id="btnResend" type="button" style="margin-top:12px">Reenviar pendientes a Drive</button>
+    <button class="sec hide" id="btnResend" type="button" style="margin-top:12px">Reenviar pendientes a Drive</button>
   </section>
 </div>
 </main>
@@ -424,7 +424,14 @@ function tot(list){
 }
 
 // ---------- Resumen ----------
+// Cambios de este dispositivo que no han llegado a Drive (de cualquier mes).
+function pendientes(){ const regs = load(LS_REG, []); return {regs, pend: regs.filter(r=>!r.borrado && !r.enviado), dels: regs.filter(r=>r.borrado && !r.borradoEnviado)}; }
+function actualizarResend(){
+  const {pend, dels} = pendientes(), n = pend.length + dels.length, b = $("btnResend");
+  b.classList.toggle("hide", !n); b.textContent = n===1 ? "Reenviar 1 pendiente a Drive" : `Reenviar ${n} pendientes a Drive`;
+}
 function renderHist(){
+  actualizarResend();
   const mes = $("hMes").value, t = $("hTienda").value;
   const regs = regsDelMes(mes).filter(r=>r.tienda===t).sort((a,b)=>b.fecha.localeCompare(a.fecha)||String(b.creado).localeCompare(String(a.creado)));
   const s = tot(regs), b = regs.length && bajo(s.merma);
@@ -457,11 +464,14 @@ $("hBody").addEventListener("click", async e=>{
 });
 $("btnResend").addEventListener("click", async ()=>{
   if (!SYNC_URL){ toast("La conexión con Drive aún no está configurada."); return; }
-  const regs = load(LS_REG, []); const pend = regs.filter(r=>!r.borrado && !r.enviado), dels = regs.filter(r=>r.borrado && !r.borradoEnviado);
-  if (!pend.length && !dels.length){ toast("No hay registros pendientes."); return; }
+  const b = $("btnResend"); if (b.disabled) return;
+  const {regs, pend, dels} = pendientes();
+  if (!pend.length && !dels.length){ actualizarResend(); toast("No hay registros pendientes."); return; }
+  b.disabled = true; b.textContent = "Enviando…";
   let n=0; for (const r of pend){ if (await send(r)){ r.enviado=true; n++; } }
   for (const r of dels){ if (await post({accion:"borrar", id:r.id})){ r.borradoEnviado=true; n++; } }
-  save(LS_REG, regs); cargarHist(); toast(`${n} de ${pend.length+dels.length} cambios reenviados.`);
+  save(LS_REG, regs); b.disabled = false; cargarHist();
+  toast(n === pend.length+dels.length ? "Pendientes enviados a Drive." : `${n} de ${pend.length+dels.length} cambios enviados. Intenta de nuevo con señal.`);
 });
 
 // ---------- Pestañas ----------
