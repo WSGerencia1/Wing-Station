@@ -4,80 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portal Wing Station</title>
-<meta name="claude:search" content="Portal de inicio de Wing Station que reúne sus cinco aplicaciones internas: registro de horas, merma de alitas, proceso de pechuga, recetario y capacitación de meseros. Desde aquí se entra a cada una, se ve qué tener a mano y se abren las carpetas de Drive. Diseño turquesa con ilustraciones de comida, como un lanzador de aplicaciones o intranet de restaurante.">
-<meta name="theme-color" content="#08737e">
+<meta name="claude:search" content="Portal de inicio de Wing Station que reúne sus cinco aplicaciones internas: registro de horas, merma de alitas, proceso de pechuga, recetario y capacitación de meseros. Desde aquí se entra a cada una, se ve qué tener a mano y se abren las carpetas de Drive. Mismo diseño turquesa de las apps, como un lanzador de aplicaciones o intranet de restaurante.">
+<meta name="theme-color" content="#0b8995">
 <link rel="icon" href="../icon-180.png">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--pet:#08737e;--deep:light-dark(#054a52,#04343a);--sun:#ffc845;--bg:light-dark(#ecf9f9,#0b1719);--card:light-dark(#fff,#13262a);--ink:light-dark(#10282d,#e8f3f3);--soft:light-dark(#46636a,#a5bcbf);--link:light-dark(#08737e,#4fd8e4)}
+/* Mismos colores y piezas que Horas, Alitas y Pechuga */
+:root{color-scheme:light dark;--bg:light-dark(#ecf9f9,#0d1b1e);--card:light-dark(#fff,#15292d);--tx:light-dark(#12303a,#e8f6f7);--mu:light-dark(#4d6c75,#9bbcc2);--ac:light-dark(#0d9aa8,#2cc4d2);--bd:light-dark(#c6e4e7,#27444a);--ok:light-dark(#0a7f8c,#4fd8e4);--ch:light-dark(#e0f5f6,#1b3a40);--wa:light-dark(#b45309,#fbbf24);--wa-l:light-dark(#fff4e0,#3a2f12)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,p{margin:0}
-a{color:inherit}
-a:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
-.in{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
-
-.hero{background:var(--pet);color:#fff}
-.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);padding-right:0;max-width:none;padding-left:max(4vw,16px,calc((100vw - 1240px)/2 + 4vw))}
-.say{padding:28px clamp(20px,4vw,64px) 36px 0;display:flex;flex-direction:column;gap:18px}
-.say>img{height:auto;width:min(230px,62%);display:block;margin-bottom:auto}
-h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;font-weight:800;text-wrap:balance;margin-top:28px}
-.say p{font-size:18px;max-width:34em}
-.pic{width:100%;height:100%;min-height:300px;max-height:460px;object-fit:cover;display:block}
-#equipo{background:var(--deep);border-radius:14px;padding:14px 18px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}
+a:focus-visible,.app:focus-within{outline:3px solid var(--ac);outline-offset:3px}
+.app h3 a:focus-visible{outline:0}
+.in{max-width:1080px;margin-inline:auto;padding-inline:16px}
+header{padding-top:16px}
+.hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:linear-gradient(135deg,#0b8995,#2cc4d2);color:#fff;padding:14px 20px;border-radius:22px;box-shadow:0 8px 22px rgba(13,154,168,.28)}
+.hd img{height:46px;width:auto;display:block}
+h1{font-size:26px;line-height:1.15;font-weight:700;text-align:center}
+#equipo{background:var(--ch);border-left:4px solid var(--ac);border-radius:12px;padding:10px 14px;margin-top:14px}
 #equipo[hidden]{display:none}
-#equipo b{display:block;font-size:20px;line-height:1.25}
-#equipo.pend{background:var(--sun);color:#2f2300}
-
-section{padding-top:clamp(30px,4vw,52px)}
-h2{font-size:26px;line-height:1.1;font-weight:800;margin-bottom:16px}
-.g{display:grid;gap:16px}
+#equipo b{display:block;font-size:18px;color:var(--ok)}
+#equipo.pend{background:var(--wa-l);border-color:var(--wa)}#equipo.pend b{color:var(--wa)}
+section{padding-top:26px}
+h2{display:flex;align-items:center;gap:8px;font-size:20px;line-height:1.2;margin-bottom:12px}
+h2::before{content:"";width:5px;height:22px;border-radius:4px;background:linear-gradient(var(--ac),#2cc4d2)}
+.g{display:grid;gap:14px}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.app{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 4px 16px #0b89951f;transition:transform .15s}
-.app:hover{transform:translateY(-3px)}
-.app .t{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}
-h3{font-size:24px;line-height:1.1;font-weight:800}
-h3 a{text-decoration:none}h3 a::after{content:"";position:absolute;inset:0}
-.app:focus-within{outline:4px solid var(--sun);outline-offset:3px}.app h3 a:focus-visible{outline:0}
-.app p{color:var(--soft)}
-.app .mano{font-size:15px}.app .mano b{color:var(--ink)}
-.app svg{display:block;width:100%;height:150px;background:var(--pet)}
+.app{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:0 2px 10px rgba(13,154,168,.08);transition:border-color .15s}
+.app:hover{border-color:var(--ac)}
+.app .t{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+h3{font-size:20px;line-height:1.2}
+h3 a{color:inherit;text-decoration:none}h3 a::after{content:"";position:absolute;inset:0}
+.app p{color:var(--mu);font-size:16px}
+.app .mano{font-size:15px}.app .mano b{color:var(--tx)}
+.app svg{display:block;width:100%;height:132px;background:linear-gradient(135deg,#0b8995,#2cc4d2)}
 .app>img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}
-.falta{align-self:flex-start;background:var(--sun);color:#2f2300;font-weight:800;font-size:15px;border-radius:8px;padding:4px 10px}
-.sub{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px}
-.sub a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;border:2px solid var(--link);color:var(--link);font-weight:800;font-size:16px;text-decoration:none}
-.sub a:hover{background:var(--link);color:var(--card)}
-
-.drive{background:var(--deep);color:#fff;margin-top:clamp(34px,5vw,60px);padding-block:clamp(30px,4vw,52px)}
-.drive h2{margin-bottom:6px;font-size:32px}
-.drive ul{list-style:none;margin:8px 0 0;padding:0;width:100%;flex:1}
-.drive li a{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;font-weight:600;text-decoration:none}
-.drive .carpetas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
-.drive .carpetas a{justify-content:flex-start;gap:14px;height:100%;min-height:68px;padding:10px 16px;border-radius:14px;background:var(--pet);font-weight:800;font-size:18px;line-height:1.2}
-.carpetas svg{width:32px;flex:none}
-.drive li a:hover{text-decoration:underline}
-footer{background:var(--deep);color:#fff;padding-bottom:28px;font-size:15px}
-footer p{border-top:1px solid #ffffff3a;padding-top:18px}
-@media(max-width:980px){.drive .carpetas{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:860px){.g3{grid-template-columns:minmax(0,1fr)}.g3 .app{flex-direction:row}.g3 .app svg{width:128px;height:auto;flex:none}}
-@media(max-width:640px){.drive .carpetas{grid-template-columns:minmax(0,1fr)}.hero .in{grid-template-columns:minmax(0,1fr);padding:0}.say{padding:20px 16px 24px}.pic{min-height:0;height:210px;order:-1}h1{margin-top:6px}.g2{grid-template-columns:minmax(0,1fr)}.g3 .app svg{width:92px}.app .t{padding:16px}}
-@media(prefers-reduced-motion:reduce){.app{transition:none}.app:hover{transform:none}}
+.falta{align-self:flex-start;background:var(--wa-l);color:var(--wa);font-weight:700;font-size:14px;border-radius:999px;padding:3px 10px}
+.sub{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.sub a{flex:1 1 auto;white-space:nowrap;min-height:46px;display:flex;align-items:center;justify-content:center;padding:0 12px;border-radius:12px;border:1.5px solid var(--ac);background:var(--ch);color:var(--ok);font-weight:700;font-size:16px;text-decoration:none}
+.sub a:first-child{border-color:transparent;background:linear-gradient(135deg,#0b8995,#16b0be);color:#fff;box-shadow:0 6px 14px rgba(13,154,168,.3)}
+.sub a:hover{filter:brightness(1.07)}
+.nota{color:var(--mu);font-size:15px;margin-bottom:12px}
+.carpetas{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.carpetas a{display:flex;align-items:center;gap:12px;height:100%;min-height:64px;padding:10px 14px;border:1.5px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font-weight:700;line-height:1.2;text-decoration:none;box-shadow:0 2px 10px rgba(13,154,168,.08)}
+.carpetas a:hover{border-color:var(--ac);background:var(--ch)}
+.carpetas svg{width:30px;flex:none}
+footer{color:var(--mu);font-size:15px;padding-block:28px}
+@media(max-width:980px){.carpetas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.g3{grid-template-columns:minmax(0,1fr)}.g3 .app{flex-direction:row}.g3 .app svg{width:112px;height:auto;flex:none}}
+@media(max-width:560px){.g2,.carpetas{grid-template-columns:minmax(0,1fr)}.g3 .app svg{width:84px}.hd{grid-template-columns:auto 1fr;padding:12px 14px;border-radius:18px}.hd img{height:36px}h1{font-size:20px;text-align:right}}
+@media(prefers-reduced-motion:reduce){.app{transition:none}}
 </style>
 </head>
 <body>
-<header class="hero"><div class="in">
- <div class="say">
-  <img src="logo.png" alt="Wing Station" width="488" height="59">
-  <h1>Las apps de tu tienda, en un solo lugar</h1>
-  <p>Registra la jornada y lo que llega, consulta recetas, capacita al equipo y abre las carpetas de Drive.</p>
-  <div id="equipo" role="status" hidden><b></b><span></span></div>
- </div>
- <img class="pic" src="alitas.jpg" alt="Ilustración de una caja de boneless con salsa y un dip de ranch">
-</div></header>
+<header class="in">
+ <div class="hd"><img src="logo.png" alt="Wing Station" width="198" height="76"><h1>Portal de tiendas</h1></div>
+ <div id="equipo" role="status" hidden><b></b><span></span></div>
+</header>
 
 <main>
 <section class="in"><h2>Registrar en la tienda</h2>
@@ -116,10 +101,8 @@ footer p{border-top:1px solid #ffffff3a;padding-top:18px}
  </article>
 </div></section>
 
-<div class="drive"><div class="in">
- <h2>Carpetas de Drive</h2><p>Se abren con la cuenta de Google que tenga permiso.</p>
- <ul class="carpetas"><li><a href="https://drive.google.com/drive/folders/1yCktEOVpZDaLVb5s2XhDBb0T0VNDjD_9"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#d99a14"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#ffc845"/></svg>Manual de operaciones</a></li><li><a href="https://drive.google.com/drive/folders/17m8fotLcs8gRFKtt3GZXNLv2N7I0kxCy"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#d99a14"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#ffc845"/></svg>Auditorías</a></li><li><a href="https://drive.google.com/drive/folders/1pkN2M0Py4sUK6OZa7PO1YESCuL9Z4vCL"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#d99a14"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#ffc845"/></svg>Control de alitas</a></li><li><a href="https://drive.google.com/drive/folders/1R2WxHpd7zxK4AvrVqKuS5TQsHGzldeNK"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#d99a14"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#ffc845"/></svg>Control de pechuga</a></li><li><a href="https://drive.google.com/drive/folders/1AUBYZwP8IDV3fuvFcb1ndAtBkGaoVMjY"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#d99a14"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#ffc845"/></svg>Facturas GLAD</a></li><li><a href="https://drive.google.com/drive/folders/1acQvLiXYuyhu9vBi0V2J7ZD5ipTgnbjN"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#d99a14"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#ffc845"/></svg>Reportes de recargos</a></li><li><a href="https://drive.google.com/drive/folders/1acWuCdpqIO8WigExwePekEUvmRdf3fTL"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#d99a14"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#ffc845"/></svg>Instructivos</a></li><li><a href="https://drive.google.com/drive/folders/1jiTOttE_-XSHwPE7fJQCmVbOJno4INwV"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#d99a14"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#ffc845"/></svg>Menús</a></li></ul>
-</div></div>
+<section class="in"><h2>Carpetas de Drive</h2><p class="nota">Se abren con la cuenta de Google que tenga permiso.</p>
+ <ul class="carpetas"><li><a href="https://drive.google.com/drive/folders/1yCktEOVpZDaLVb5s2XhDBb0T0VNDjD_9"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Manual de operaciones</a></li><li><a href="https://drive.google.com/drive/folders/17m8fotLcs8gRFKtt3GZXNLv2N7I0kxCy"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Auditorías</a></li><li><a href="https://drive.google.com/drive/folders/1pkN2M0Py4sUK6OZa7PO1YESCuL9Z4vCL"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Control de alitas</a></li><li><a href="https://drive.google.com/drive/folders/1R2WxHpd7zxK4AvrVqKuS5TQsHGzldeNK"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Control de pechuga</a></li><li><a href="https://drive.google.com/drive/folders/1AUBYZwP8IDV3fuvFcb1ndAtBkGaoVMjY"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Facturas GLAD</a></li><li><a href="https://drive.google.com/drive/folders/1acQvLiXYuyhu9vBi0V2J7ZD5ipTgnbjN"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Reportes de recargos</a></li><li><a href="https://drive.google.com/drive/folders/1acWuCdpqIO8WigExwePekEUvmRdf3fTL"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Instructivos</a></li><li><a href="https://drive.google.com/drive/folders/1jiTOttE_-XSHwPE7fJQCmVbOJno4INwV"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Menús</a></li></ul></section>
 </main>
 <footer><div class="in"><p>Uso interno de Wing Station. En el celular o la tablet, agrega esta página a la pantalla de inicio para tener todas las apps juntas.</p></div></footer>
 
