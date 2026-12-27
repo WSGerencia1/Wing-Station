@@ -315,6 +315,9 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
 const SYNC_URL = "https://script.google.com/macros/s/AKfycbxUxiIOdMeEh-ts_KqEAUfHQXrqQ59zPz3M4ICF7881hkhymh97OXl0Isei44Rqo205sA/exec";
 // Sedes de la lista. Deben ser las mismas del Apps Script.
 const TIENDAS = ["Aeropuerto","Cedritos","Calle 95","Colina","Pasadena","Chapinero","Normandía","Usaquén","Calle 85","Cajicá"];
+// Nombres sugeridos en todas las sedes (de las facturas GLAD). Se puede escribir otro que no esté aquí.
+const SUG = {proveedor:["AJOVER", "ARA", "BUFALAGRANDE II ETAPA SAS", "CASA DÁVILA", "CENTURION FOODS SAS", "COMERCIALIZADORA REMA LTDA", "CVA", "D1 (KOBA)", "DEL LLANO ALTO OLEICO SAS", "DISTRIBUIDORA DEFRESCURA SG SAS", "EL TOQUE PROFESIONAL SAS", "FEMSA COCA-COLA", "GASEOSAS LUX SAS", "JUAN DE HOYOS DISTRIBUCIONES SAS", "LA ARTESA", "LA COSECHA", "OPERADORA AVÍCOLA", "OVANTE SAS", "QSM CHEMICAL & SERVICES SAS", "SMART CLEAN SAS", "SOLARI FOODS SAS"],
+  producto:["Aceite Frytol 20 L", "Aderezo queso cheddar", "Agua Manantial 600 ml", "Agua Manantial con gas 600 ml", "Aguacate", "Alitas", "Apanador nugget", "Apio", "Azúcar blanca", "Azúcar morena", "Batido para apanar", "Bicarbonato", "Blanqueador", "Cebolla cabezona blanca", "Cepillo plancha", "Cerveza Heineken", "Cerveza Miller Lite", "Cerveza Sol", "Cerveza Tres Cordilleras Blanca", "Cerveza Tres Cordilleras Mestiza", "Cerveza Tres Cordilleras Mona", "Cerveza Tres Cordilleras Mulata", "Cerveza Tres Cordilleras Negra", "Cerveza Tres Cordilleras Rosada", "Cilantro", "Coca-Cola 300 ml", "Coca-Cola 400 ml", "Coca-Cola Zero 1,5 L", "Coca-Cola Zero 300 ml", "Coca-Cola Zero 400 ml", "Contenedor desechable 2 oz", "Crema agria", "Degratec 50", "Desengrasante industrial 20 L", "Escoba", "Escurridor de piso", "Esponjilla Sabra", "Filete de pechuga", "Guantes", "Hierbabuena", "Jabón de manos", "Jabón Rey", "Lechuga", "Limón Tahití", "Limpión industrial", "Maíz en lata", "Mermelada de durazno", "Mostaza", "Pan sándwich", "Papa R12", "Papel higiénico", "Pechuga de pollo", "Penta Quat", "Pitillos", "Quatro 400 ml", "Quatro 500 ml", "Queso azul", "Queso mozzarella en bloque", "Queso mozzarella tajado", "Queso parmesano", "Rollo térmico impresora", "Sal Refisal", "Salsa de durazno", "Salsa de tomate", "Salsa inglesa", "Salsa sabor miel", "Shampoo desinfectante", "Soda 1,5 L", "Soda 1,75 L", "Sprite 1,75 L", "Sprite 400 ml", "Sprite 500 ml", "Tapa desechable 2 oz", "Té Fuze durazno 400 ml", "Té Fuze limón 400 ml", "Tequila José Cuervo", "Toalla de manos interfoliada", "Tomate chonto", "Torta de chocolate", "Tortilla burrito", "Tortilla flauta", "Trapeador", "Vinagre balsámico", "Vinagre blanco", "Vinipel", "Zanahoria"]};
 // Revisión de cada producto: [campo, título, opción buena, opción mala]. Las mismas del Apps Script.
 const REVISION = [["estado","Estado","Bueno","Malo"],["color","Color","Normal","Anormal"],["olor","Olor","Normal","Anormal"]];
 /* ========================================================= */
@@ -348,7 +351,7 @@ const noAplica = k => document.querySelector(`[data-na=${k}]`).getAttribute("ari
 function ponerNA(k, v){ const b=document.querySelector(`[data-na=${k}]`); b.setAttribute("aria-pressed", v); b.textContent = v ? "Sí aplica" : "No aplica";
   const i=$(k); i.disabled=v; if(v) i.value=""; i.classList.remove("err"); if(k==="temp") $("signo").disabled=v; }
 
-function leerProducto(){ const p={producto:$("producto").value.trim(), vence:$("vence").value, lote:$("lote").value.trim(), temp:$("temp").value.trim(), nota:$("nota").value.trim(), na:["vence","lote","temp"].filter(noAplica)};
+function leerProducto(){ const p={producto:comun("producto",$("producto").value.trim()), vence:$("vence").value, lote:$("lote").value.trim(), temp:$("temp").value.trim(), nota:$("nota").value.trim(), na:["vence","lote","temp"].filter(noAplica)};
   REVISION.forEach(([k])=>p[k]=elegido(k)); return p; }
 function ponerProducto(p){ ["producto","vence","lote","temp","nota"].forEach(k=>$(k).value=p[k]||"");
   ["vence","lote","temp"].forEach(k=>ponerNA(k, (p.na||[]).includes(k)));
@@ -368,8 +371,13 @@ function asignarTienda(){
   if ($("tienda").value) $("hTienda").value = $("tienda").value;
   $("tiendaNota").textContent = fija ? "Este equipo está asignado a " + fija + "." : "Elige tu sede: este equipo quedará asignado a ella al guardar.";
 }
+// Primero lo más usado en este equipo y luego la lista común. «limon» y «Limón» cuentan como el mismo nombre.
+const clave = v => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const comun = (k, v) => SUG[k].find(x=>clave(x)===clave(v)) || v;
 function sugerencias(){ const regs=load(LS_REG,[]);
-  const op = k => { const c={}; regs.forEach(r=>{ if(r[k]) c[r[k]]=(c[r[k]]||0)+1; }); return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)).slice(0,200).map(v=>`<option value="${esc(v)}">`).join(""); };
+  const op = k => { const c={}; regs.forEach(r=>{ if(r[k] && !r.borrado){ const v=comun(k,r[k]), q=clave(v); (c[q]=c[q]||{v,n:0}).n++; } });
+    const uso=Object.values(c).sort((a,b)=>b.n-a.n||a.v.localeCompare(b.v)).slice(0,200).map(x=>x.v);
+    return uso.concat(SUG[k].filter(v=>!c[clave(v)])).map(v=>`<option value="${esc(v)}">`).join(""); };
   $("provList").innerHTML=op("proveedor"); $("prodList").innerHTML=op("producto"); }
 
 // ---------- Validación ----------
@@ -420,7 +428,7 @@ $("vReg").addEventListener("keydown", e=>{ if(e.key!=="Enter" || e.target.tagNam
 $("btnSave").addEventListener("click", ()=>{
   if (!validarEntrega()) return;
   if ((!lista.length || editando!==null || !vacio()) && !agregar()) return;
-  const base={tienda:$("tienda").value, fecha:$("fecha").value, proveedor:$("proveedor").value.trim().toUpperCase(), creado:new Date().toISOString()};
+  const base={tienda:$("tienda").value, fecha:$("fecha").value, proveedor:comun("proveedor",$("proveedor").value.trim().toUpperCase()), creado:new Date().toISOString()};
   const nuevos = lista.map(p=>{ const r=Object.assign({id:nuevoId()}, base, p, {enviado:false}); delete r.na; return r; });
   const lim=new Date(); lim.setDate(lim.getDate()-120); const corte=iso(lim); // lo confirmado en Drive hace más de 4 meses ya no se guarda en el equipo
   const regs = load(LS_REG, []).filter(r=>r.fecha>=corte || (r.borrado?!r.borradoEnviado:!r.enviado)).concat(nuevos);
