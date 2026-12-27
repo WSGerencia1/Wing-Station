@@ -66,6 +66,7 @@ h3 a{color:inherit;text-decoration:none}h3 a::after{content:"";position:absolute
 .ops label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:8px 12px;border-radius:16px;background:var(--ch);font-weight:600;line-height:1.2;cursor:pointer}
 .ops input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .ops label:has(:checked){background:var(--ac);color:#fff}.ops label:has(:focus-visible){outline:3px solid var(--ok);outline-offset:2px}
+.ops .pin{grid-column:1/-1;flex-direction:column;align-items:stretch;text-align:left;background:none;padding:0;gap:6px}.ops .pin[hidden]{display:none}.ops .pin:has(:focus-visible){outline:0}.ops .pin input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}.ops .pin input{position:static;height:52px;opacity:1;padding:0 16px;border:1px solid var(--mu);border-radius:16px;background:var(--card);color:var(--tx);font:600 20px Figtree,system-ui,sans-serif;cursor:text}
 .ops .adm{grid-column:1/-1;background:none;border:1px solid var(--bd);font-size:15px}
 #eerr{margin-top:14px;color:var(--wa);font-weight:600}
 #elegir button{width:100%;min-height:54px;margin-top:20px;border:0;border-radius:999px;background:var(--ac);color:#fff;font:700 18px Figtree,system-ui,sans-serif;cursor:pointer}
@@ -214,7 +215,12 @@ const pedir=()=>{if(Date.now()-pedida<60000)return;pedida=Date.now();
 /* Tienda del equipo: se pregunta una vez y queda fija en todas las apps, cada una con su propia clave.
    Para cambiarla, abrir el portal con ?cambiar-tienda al final. Los registros guardados no se tocan: cada uno ya lleva su tienda. */
 const TIENDAS=['Aeropuerto','Cajicá','Calle 85','Calle 95','Cedritos','Chapinero','Colina','Normandía','Pasadena','Usaquén'];
-const ADMIN='portal.admin.v1',PREFS=['alitas','pechuga','recepcion','limpieza','bodega','cajamenor'];
+/* PIN de administración: aquí solo está su huella. Evita entradas por curiosidad; lo que protege los documentos son los permisos de Drive. */
+const PIN={sal:'46f2f064e34c32865bb2871e9f710873',n:2000000,h:'66a0896ae7cbec6ae512df45329f3c612a19bbdbb577b5f1150216ce3384ea12'},hex=t=>new Uint8Array(t.match(/../g).map(x=>parseInt(x,16)));
+const pinBien=async v=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);
+ const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex(PIN.sal),iterations:PIN.n},k,256);
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===PIN.h};
+const ADMIN='portal.admin.v2',PREFS=['alitas','pechuga','recepcion','limpieza','bodega','cajamenor'];
 const dato=(k,d)=>{const v=leer(k,d);return v&&typeof v==='object'?v:d};
 const asignadas=()=>[...new Set([texto('tiendaFija'),...PREFS.map(a=>{const p=dato(a+'.prefs.v1',{});return a==='limpieza'&&!p.fija?'':p.tienda})].filter(t=>t&&t!=='Bra'))];
 const fijar=(t,todas)=>{
@@ -232,11 +238,17 @@ let cambiar=/[?&]cambiar-tienda/i.test(location.search);
 const preguntar=varias=>{
  if(caja.open)return;
  document.getElementById('ep').textContent=varias.length>1?'Las apps de este equipo tienen tiendas distintas: '+varias.join(' y ')+'. Elige la correcta y quedará igual en todas.':'Se elige una sola vez y queda fija en el portal y en todas las apps.';
- caja.querySelector('.ops').innerHTML=TIENDAS.map(t=>`<label><input type="radio" name="tienda" value="${t}">${t}</label>`).join('')+'<label class="adm"><input type="radio" name="tienda" value="*">Administración: ver todas las tiendas</label>';
+ caja.querySelector('.ops').innerHTML=TIENDAS.map(t=>`<label><input type="radio" name="tienda" value="${t}">${t}</label>`).join('')+'<label class="adm"><input type="radio" name="tienda" value="*">Administración: ver todas las tiendas</label><label class="pin" hidden>PIN de administración<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label>';
+ document.getElementById('eerr').hidden=true;boton.textContent='Elige una tienda';
  boton.disabled=true;caja.showModal()};
-caja.addEventListener('change',()=>{const v=caja.querySelector('input:checked').value;boton.disabled=false;boton.textContent=v==='*'?'Entrar como administración':'Fijar '+v});
+caja.addEventListener('change',e=>{if(e.target.id==='pin')return;const v=caja.querySelector('input:checked').value,l=caja.querySelector('.pin');boton.disabled=false;document.getElementById('eerr').hidden=true;
+ l.hidden=v!=='*';if(v==='*')document.getElementById('pin').focus();boton.textContent=v==='*'?'Entrar como administración':'Fijar '+v});
 caja.addEventListener('cancel',e=>e.preventDefault());
-caja.addEventListener('submit',e=>{e.preventDefault();const v=caja.querySelector('input:checked');if(!v)return;
+caja.addEventListener('submit',async e=>{e.preventDefault();const v=caja.querySelector('input:checked');if(!v||boton.disabled)return;
+ if(v.value==='*'){const p=document.getElementById('pin'),m=document.getElementById('eerr'),t=boton.textContent;m.hidden=true;boton.disabled=true;boton.textContent='Revisando el PIN…';
+  let ok=false;try{ok=await pinBien(p.value.trim())}catch(x){}
+  boton.disabled=false;boton.textContent=t;if(!v.checked)return;
+  if(!ok){m.textContent='El PIN no es correcto.';m.hidden=false;p.value='';p.focus();return}}
  try{if(v.value==='*'){if(cambiar)soltar();localStorage.setItem(ADMIN,'1')}else{soltar();fijar(v.value,true);localStorage.removeItem(ADMIN)}}
  catch(x){const m=document.getElementById('eerr');m.textContent='Este navegador no deja guardar la tienda. Ábrelo en una ventana normal, no en incógnito.';m.hidden=false;return}
  if(cambiar){cambiar=false;history.replaceState(null,'',location.pathname)}
