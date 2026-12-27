@@ -138,10 +138,13 @@ const estado=()=>{
  for(const a in n){total+=n[a];if(!n[a])continue;
   const e=document.createElement('span');e.className='falta';e.textContent=n[a]+' sin enviar a Drive';
   document.querySelector(`[data-app=${a}] .t`).append(e)}
+ /* Título con la tienda del equipo; si no hay o las apps no coinciden, queda el general. */
+ const titulo=tiendas.length===1?'Portal '+tiendas[0]:'Portal de tiendas';
+ document.querySelector('h1').textContent=titulo;document.title=tiendas.length===1?titulo:'Portal Wing Station';
  const c=document.getElementById('equipo');
  c.hidden=!tiendas.length&&!total;
  c.classList.toggle('pend',total>0||tiendas.length>1);
- c.querySelector('b').textContent=tiendas.length>1?'Revisa la tienda: '+tiendas.join(' y '):tiendas[0]?'Tienda '+tiendas[0]:'Equipo sin tienda asignada';
+ c.querySelector('b').textContent=tiendas.length>1?'Revisa la tienda: '+tiendas.join(' y '):total?'Falta enviar a Drive':'Todo al día';
  c.querySelector('span').textContent=(tiendas.length>1?'Las apps de este equipo tienen tiendas distintas. ':'')+(total?(total===1?'Hay 1 registro':`Hay ${total} registros`)+' sin enviar a Drive. Abre la app marcada para enviarlos.':'Todo lo registrado en este equipo ya se envió a Drive.');
 };
 estado();
