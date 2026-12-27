@@ -59,6 +59,17 @@ h3 a{color:inherit;text-decoration:none}h3 a::after{content:"";position:absolute
 .carpetas a.sinmes{color:var(--mu);pointer-events:none}
 .carpetas a:hover{color:var(--ok);border-color:var(--ac)}
 .carpetas svg{width:26px;flex:none}
+#elegir{border:0;padding:0;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);border-radius:28px;background:var(--card);color:var(--tx);box-shadow:0 24px 70px rgba(4,40,45,.4)}
+#elegir::backdrop{background:rgba(6,60,67,.82)}
+#elegir form{padding:28px}#elegir h2{margin-bottom:8px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin-top:20px}
+.ops label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:8px 12px;border-radius:16px;background:var(--ch);font-weight:600;line-height:1.2;cursor:pointer}
+.ops input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ops label:has(:checked){background:var(--ac);color:#fff}.ops label:has(:focus-visible){outline:3px solid var(--ok);outline-offset:2px}
+.ops .adm{grid-column:1/-1;background:none;border:1px solid var(--bd);font-size:15px}
+#eerr{margin-top:14px;color:var(--wa);font-weight:600}
+#elegir button{width:100%;min-height:54px;margin-top:20px;border:0;border-radius:999px;background:var(--ac);color:#fff;font:700 18px Figtree,system-ui,sans-serif;cursor:pointer}
+#elegir button:disabled{background:var(--bd);color:var(--mu);cursor:default}
 footer{color:var(--mu);font-size:15px;padding-block:40px}
 @media(max-width:560px){header{padding-top:22px}h1{font-size:38px}.hd img{width:150px}}
 @media(prefers-reduced-motion:reduce){*{transition:none}}
@@ -134,19 +145,28 @@ footer{color:var(--mu);font-size:15px;padding-block:40px}
 </div></section>
 
 <section class="in"><h2>Carpetas de Drive</h2><p class="nota">Se abren con la cuenta de Google que tenga permiso.</p>
- <ul class="carpetas"><li data-c="general"><a href="https://drive.google.com/drive/folders/1yCktEOVpZDaLVb5s2XhDBb0T0VNDjD_9"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Manual de operaciones</a></li><li data-c="auditorias"><a href="https://drive.google.com/drive/folders/17m8fotLcs8gRFKtt3GZXNLv2N7I0kxCy"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Auditorías</a></li><li data-c="compartida"><a href="https://drive.google.com/drive/folders/1pkN2M0Py4sUK6OZa7PO1YESCuL9Z4vCL"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Control de alitas</a></li><li data-c="compartida"><a href="https://drive.google.com/drive/folders/1R2WxHpd7zxK4AvrVqKuS5TQsHGzldeNK"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Control de pechuga</a></li><li data-c="recepcion"><a href="https://drive.google.com/drive/folders/1dn1mS1Bfkm2-wl4EtLRds8hWDSF6NxGD"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Recepción de mercancías</a></li><li data-c="limpieza"><a href="https://drive.google.com/drive/folders/1keCRHLMaJ3MNYDy1m62suILHeuQ7dvK_"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Limpieza y desinfección</a></li><li data-c="cajamenor"><a href="https://drive.google.com/drive/folders/1ur1w8kxQ5PoWPO4QP7tNNv00B68PjCX9"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Cajas Menores</a></li><li data-c="glad"><a href="https://drive.google.com/drive/folders/1AUBYZwP8IDV3fuvFcb1ndAtBkGaoVMjY"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Facturas GLAD</a></li><li data-c="compartida"><a href="https://drive.google.com/drive/folders/1acQvLiXYuyhu9vBi0V2J7ZD5ipTgnbjN"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Reportes de recargos</a></li><li data-c="general"><a href="https://drive.google.com/drive/folders/1acWuCdpqIO8WigExwePekEUvmRdf3fTL"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Instructivos</a></li><li data-c="general"><a href="https://drive.google.com/drive/folders/1jiTOttE_-XSHwPE7fJQCmVbOJno4INwV"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Menús</a></li><li data-c="transferencias"><a href="https://drive.google.com/file/d/1PdK8cy3QdNed869HOk7MFI08TyKq2Vt8/view"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Transferencias: total diciembre</a></li></ul></section>
+ <ul class="carpetas"><li data-c="general"><a href="https://drive.google.com/drive/folders/1yCktEOVpZDaLVb5s2XhDBb0T0VNDjD_9"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Manual de operaciones</a></li><li data-c="auditorias"><a href="https://drive.google.com/drive/folders/17m8fotLcs8gRFKtt3GZXNLv2N7I0kxCy"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Auditorías</a></li><li data-c="compartida"><a href="https://drive.google.com/drive/folders/1pkN2M0Py4sUK6OZa7PO1YESCuL9Z4vCL"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Control de alitas</a></li><li data-c="compartida"><a href="https://drive.google.com/drive/folders/1R2WxHpd7zxK4AvrVqKuS5TQsHGzldeNK"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Control de pechuga</a></li><li data-c="recepcion"><a href="https://drive.google.com/drive/folders/1dn1mS1Bfkm2-wl4EtLRds8hWDSF6NxGD"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Recepción de mercancías</a></li><li data-c="limpieza"><a href="https://drive.google.com/drive/folders/1keCRHLMaJ3MNYDy1m62suILHeuQ7dvK_"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Limpieza y desinfección</a></li><li data-c="cajamenor"><a href="https://drive.google.com/drive/folders/1ur1w8kxQ5PoWPO4QP7tNNv00B68PjCX9"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Cajas Menores</a></li><li data-c="glad"><a href="https://drive.google.com/drive/folders/1AUBYZwP8IDV3fuvFcb1ndAtBkGaoVMjY"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Facturas GLAD</a></li><li data-c="horas"><a href="https://drive.google.com/drive/folders/1acQvLiXYuyhu9vBi0V2J7ZD5ipTgnbjN"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Reportes de recargos</a></li><li data-c="general"><a href="https://drive.google.com/drive/folders/1acWuCdpqIO8WigExwePekEUvmRdf3fTL"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Instructivos</a></li><li data-c="general"><a href="https://drive.google.com/drive/folders/1jiTOttE_-XSHwPE7fJQCmVbOJno4INwV"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Menús</a></li><li data-c="transferencias"><a href="https://drive.google.com/file/d/1PdK8cy3QdNed869HOk7MFI08TyKq2Vt8/view"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4a3 3 0 0 1 3-3h7l4 4h11a3 3 0 0 1 3 3v3H2z" fill="#0b8995"/><path d="M2 9h28v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#2cc4d2"/></svg>Transferencias: total diciembre</a></li></ul></section>
 </main>
 <footer><div class="in"><p>Uso interno de Wing Station. En el celular o la tablet, agrega esta página a la pantalla de inicio para tener todas las apps juntas.</p></div></footer>
 
+<dialog id="elegir" aria-labelledby="et"><form method="dialog">
+ <h2 id="et">¿En qué tienda está este equipo?</h2>
+ <p id="ep"></p>
+ <div class="ops" role="radiogroup" aria-labelledby="et"></div>
+ <p id="eerr" role="alert" hidden></p>
+ <button type="submit" disabled>Fijar tienda</button>
+</form></dialog>
+
 <script>
 {
-/* Las apps guardan sus datos en este mismo dominio: aquí solo se leen, nunca se modifican. */
+/* Las apps guardan sus datos en este mismo dominio. Aquí los registros solo se leen; lo único que se escribe es la tienda del equipo. */
 const leer=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const texto=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const lista=v=>Array.isArray(v)?v:[];
 /* Subcarpetas de Drive por tienda. Quién puede abrirlas lo deciden los permisos de Drive, no esta página. */
 const SUB={
  auditorias:{'Aeropuerto':'1bxHtnucr98Phefunc4qnjyXTcM3OVEGn','Pasadena':'1rDYFrpI4effC0QXKkCwsk0L3JimNm8Em','Chapinero':'1d0WK24O1LTewzP_4DX8GbAoBZiUM7ytM','Normandía':'1tQnZAd2EaCXQNxIkfmUmCne-_EeIVaP3','Usaquén':'1QUWgw4QyOuPrApg_BBvDykGT3C3B64BO','Calle 85':'1TymGO0G9q8pbQevluEX4VT1k40P0oDZd'},
+ horas:{'Aeropuerto':'1LtRzszSfzC0ck_HCPMIRHotqaKb78w3M','Cedritos':'1bkZc3dP-Ih1y6BdllDBH3Lz8iOtlF6Hr','Calle 95':'1wAP2KD-sR-8AuruJ0atLLgjGpVf1i_ei','Colina':'1_ehUDJVbmZtETLzoWSJsRpdr7efLES9N','Pasadena':'1wZx79BjUckgTs85ZZsLjm8Yy-L6PbI4J','Chapinero':'1nTuMcP2pDqUDLcWrqKnwnVD4_WSjPoO4','Normandía':'1l_ucwXsRaFHvR6FTSprgagHMTvHw1mzk','Usaquén':'1_wEYlHKEjTpgMgNzDLUekFm_9Y_jETQd','Calle 85':'1tw5YVeZn4s_AUJIE2hUIIHaIMLjYsgzL','Cajicá':'1BBGgPkdHsrBdjwhF7Oj7QlTgc083QHnd'},
  recepcion:{'Aeropuerto':'1zZ6HwOIG5taCrsXhEx6bqzq9GxsvZowP','Cedritos':'1Bwk2UXvkDpAFpvCqETHOpfwvkexLuvD5','Calle 95':'1lzJkvFJs1K12yONXT5nLC3guX07iFmaw','Colina':'1GWG8JHijtx4cX_9mA-NoWDfoKrmG7Nc7','Pasadena':'1q46b5CfGLFMSXIhFnytLp5ik_xVZadw0','Chapinero':'1IGr0-47vwZyh2JulTqvk4Bzv3rtYAASB','Normandía':'12tJaQ7PNaHMJk15Mh0xwbjfSPNL7GEe5','Usaquén':'1QUPsJcj-iEDu_bnPGrXuqj32GyThczJ5','Calle 85':'1MaakAEbua5wA5ctbMX6jRmFV86YKK_EI','Cajicá':'1kHJCenNfADUoEcRsIL1xXGFVOn5BfqaC'},
  limpieza:{'Aeropuerto':'1bn0Cz63jYRwKNKOIv2GsqNQ5m-Xt2wx9','Cedritos':'1hPURslSrLd4FWPomjdJqMcdAplkQrHym','Calle 95':'1mVSvZlFd4xDEKtb3PB_YkeNeDGKOFBF-','Colina':'15VcsuO4aK6JFE87tbkec3feZ7a8nZMRg','Pasadena':'1sH_yOpxwNv6Dw3r5GXuld5qGXGdJcw-D','Chapinero':'1hE7PtLAtAYgoy-YFF2aEMg5J2awzT4oR','Normandía':'1eXjx5fkexDeEwpyKJBnVPgKOKYjqu5Ez','Usaquén':'1NzdVpsChYUDivRo09EoYF_oqT5yR33Qn','Calle 85':'1UcdHp5K9amxesZFFYj1BflDuNDHWoAEQ','Cajicá':'14HLcIigRMrmYtQ0yx9IvvxSTtzrsUaUh'},
  cajamenor:{'Aeropuerto':'1V8Qu4V_hsMOTtSMK72IDunM65eUgKvTV','Cedritos':'1VLRbu30UD4lRLh2izrrZshC3lWYN-vTi','Calle 95':'1IJ8NPloUEQfU47gNGR4tA29MV9kLPgZ_','Colina':'1pFM1sp3RLaWREOsUT-AuRbs04Koq9xyw','Pasadena':'1VEb9UKKUiTDcfGigKerSKGBfgzhseQqX','Chapinero':'1RvtECqnb24bkxy9VBIh5oFueZW4Rb2Ya','Normandía':'1wu65KbVv72ahVcgfb1vG5morJGPu7_8K','Usaquén':'1Na-zJPWLhlxyQ3yUDj-d1KSLSLNTacH1','Calle 85':'1SPP0lv5Gad0NSUen6PNtfQhmV5Nk4Iwg','Cajicá':'1IGudC4mfPAu0wO56PK4GnaJNVIMQS9yD','Bra':'14k-fnNJBxzlHiXxpuHmvKirSJmgMfSUD'}};
@@ -157,7 +177,7 @@ const MES={'2026-12':{
 const mes=()=>{const [a,m]=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit'}).format(new Date()).split('-');
  return {id:a+'-'+m,txt:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m-1]+' '+a}};
 const ulC=document.querySelector('.carpetas'),completa=ulC.innerHTML;
-/* Con tienda: solo sus subcarpetas, las generales y las compartidas entre tiendas (Alitas, Pechuga, Recargos). Con tiendas distintas en el equipo: solo las generales. Sin tienda (administración): la lista completa. */
+/* Con tienda: solo sus subcarpetas, las generales y las compartidas entre tiendas (Alitas, Pechuga). Con tiendas distintas en el equipo: solo las generales. Sin tienda (administración): la lista completa. */
 const carpetas=tienda=>{
  ulC.innerHTML=completa;if(!tienda)return;
  for(const li of [...ulC.children]){
@@ -169,7 +189,7 @@ const carpetas=tienda=>{
    if(d)a.href=c==='glad'?'https://drive.google.com/drive/folders/'+d:'https://docs.google.com/spreadsheets/d/'+d+'/view';
    else{a.removeAttribute('href');a.classList.add('sinmes')}
    continue}
-  if(id)li.querySelector('a').href='https://drive.google.com/drive/folders/'+id;
+  if(id){const a=li.querySelector('a');a.href='https://drive.google.com/drive/folders/'+id;if(c==='horas')a.lastChild.data='Registro de horas'}
   else if(c!=='general'&&(c!=='compartida'||tienda==='varias'))li.remove()}
 };
 /* Tablero de notas: se escribe en una hoja de Drive del administrador; aquí solo se lee. */
@@ -191,6 +211,36 @@ window.notasPortal=r=>{if(!r||!r.table)return;
 const pedir=()=>{if(Date.now()-pedida<60000)return;pedida=Date.now();
  const e=document.createElement('script');e.src='https://docs.google.com/spreadsheets/d/'+HOJA+'/gviz/tq?tqx=responseHandler:notasPortal&headers=1&range=A1:D200&_='+pedida;
  e.onload=e.onerror=()=>e.remove();document.head.append(e)};
+/* Tienda del equipo: se pregunta una vez y queda fija en todas las apps, cada una con su propia clave.
+   Para cambiarla, abrir el portal con ?cambiar-tienda al final. Los registros guardados no se tocan: cada uno ya lleva su tienda. */
+const TIENDAS=['Aeropuerto','Cajicá','Calle 85','Calle 95','Cedritos','Chapinero','Colina','Normandía','Pasadena','Usaquén','Bra'];
+const ADMIN='portal.admin.v1',PREFS=['alitas','pechuga','recepcion','limpieza','bodega','cajamenor'];
+const dato=(k,d)=>{const v=leer(k,d);return v&&typeof v==='object'?v:d};
+const asignadas=()=>[...new Set([texto('tiendaFija'),...PREFS.map(a=>{const p=dato(a+'.prefs.v1',{});return a==='limpieza'&&!p.fija?'':p.tienda})].filter(Boolean))];
+const fijar=(t,todas)=>{
+ /* Bra solo existe en Caja menor. */
+ for(const a of t==='Bra'?['cajamenor']:PREFS){const k=a+'.prefs.v1',p=dato(k,{});
+  if(!todas&&p.tienda&&(a!=='limpieza'||p.fija))continue;
+  localStorage.setItem(k,JSON.stringify(a==='limpieza'?{...p,tienda:t,fija:true}:{...p,tienda:t}))}
+ if(t!=='Bra'&&(todas||!texto('tiendaFija'))){localStorage.setItem('tiendaFija',t);localStorage.setItem('tienda',t)}
+};
+const soltar=()=>{localStorage.removeItem('tiendaFija');localStorage.removeItem('tienda');
+ for(const a of PREFS){const k=a+'.prefs.v1',p=dato(k,null);if(p){delete p.tienda;if(a==='limpieza')Object.assign(p,{tienda:'',fija:false});localStorage.setItem(k,JSON.stringify(p))}}};
+const caja=document.getElementById('elegir'),boton=caja.querySelector('button');
+let cambiar=/[?&]cambiar-tienda/i.test(location.search);
+const preguntar=varias=>{
+ if(caja.open)return;
+ document.getElementById('ep').textContent=varias.length>1?'Las apps de este equipo tienen tiendas distintas: '+varias.join(' y ')+'. Elige la correcta y quedará igual en todas.':'Se elige una sola vez y queda fija en el portal y en todas las apps.';
+ caja.querySelector('.ops').innerHTML=TIENDAS.map(t=>`<label><input type="radio" name="tienda" value="${t}">${t}</label>`).join('')+'<label class="adm"><input type="radio" name="tienda" value="*">Administración: ver todas las tiendas</label>';
+ boton.disabled=true;caja.showModal()};
+caja.addEventListener('change',()=>{const v=caja.querySelector('input:checked').value;boton.disabled=false;boton.textContent=v==='*'?'Entrar como administración':'Fijar '+v});
+caja.addEventListener('cancel',e=>e.preventDefault());
+caja.addEventListener('submit',e=>{e.preventDefault();const v=caja.querySelector('input:checked');if(!v)return;
+ try{if(v.value==='*'){if(cambiar)soltar();localStorage.setItem(ADMIN,'1')}else{soltar();fijar(v.value,true);localStorage.removeItem(ADMIN)}}
+ catch(x){const m=document.getElementById('eerr');m.textContent='Este navegador no deja guardar la tienda. Ábrelo en una ventana normal, no en incógnito.';m.hidden=false;return}
+ if(cambiar){cambiar=false;history.replaceState(null,'',location.pathname)}
+ caja.close();estado()});
+caja.addEventListener('close',()=>estado());
 const estado=()=>{
  pedir();
  if(location.pathname.toLowerCase().indexOf('/wing-station/')<0)return;
@@ -202,7 +252,9 @@ const estado=()=>{
   cajamenor:lista(leer('cajamenor.registros.v1',[])).filter(r=>r.borrado?!r.borradoEnviado:!r.enviado).length,
   limpieza:Object.values(leer('limpieza.pendientes.v1',{})||{}).reduce((t,o)=>t+Object.keys(o||{}).length,0),
   bodega:lista(leer('bodega.registros.v1',[])).filter(r=>r.borrado?!r.borradoEnviado:!r.enviado).length};
- const tiendas=[...new Set([texto('tiendaFija'),(leer('alitas.prefs.v1',{})||{}).tienda,(leer('pechuga.prefs.v1',{})||{}).tienda,(leer('recepcion.prefs.v1',{})||{}).tienda,(leer('limpieza.prefs.v1',{})||{}).tienda,(leer('bodega.prefs.v1',{})||{}).tienda,(leer('cajamenor.prefs.v1',{})||{}).tienda].filter(Boolean))];
+ const puestas=asignadas(),admin=!!texto(ADMIN),tiendas=admin?[]:puestas;
+ if(cambiar||!admin&&puestas.length!==1)preguntar(puestas);
+ else if(!admin)try{fijar(puestas[0])}catch(e){}
  document.querySelectorAll('.falta').forEach(e=>e.remove());
  let total=0;
  for(const a in n){total+=n[a];if(!n[a])continue;
