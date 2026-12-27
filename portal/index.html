@@ -216,7 +216,7 @@ const pedir=()=>{if(Date.now()-pedida<60000)return;pedida=Date.now();
    Para cambiarla, abrir el portal con ?cambiar-tienda al final. Los registros guardados no se tocan: cada uno ya lleva su tienda. */
 const TIENDAS=['Aeropuerto','Cajicá','Calle 85','Calle 95','Cedritos','Chapinero','Colina','Normandía','Pasadena','Usaquén'];
 /* PIN de administración: aquí solo está su huella. Evita entradas por curiosidad; lo que protege los documentos son los permisos de Drive. */
-const PIN={sal:'46f2f064e34c32865bb2871e9f710873',n:2000000,h:'66a0896ae7cbec6ae512df45329f3c612a19bbdbb577b5f1150216ce3384ea12'},hex=t=>new Uint8Array(t.match(/../g).map(x=>parseInt(x,16)));
+const PIN={sal:'141ac33a7959af65e89e19a5df580117',n:2000000,h:'4824b10e13acce50c5d3b691b201a6fd2bff37d7fe863376cddfed9ffe16540f'},hex=t=>new Uint8Array(t.match(/../g).map(x=>parseInt(x,16)));
 const pinBien=async v=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);
  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex(PIN.sal),iterations:PIN.n},k,256);
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===PIN.h};
@@ -238,7 +238,7 @@ let cambiar=/[?&]cambiar-tienda/i.test(location.search);
 const preguntar=varias=>{
  if(caja.open)return;
  document.getElementById('ep').textContent=varias.length>1?'Las apps de este equipo tienen tiendas distintas: '+varias.join(' y ')+'. Elige la correcta y quedará igual en todas.':'Se elige una sola vez y queda fija en el portal y en todas las apps.';
- caja.querySelector('.ops').innerHTML=TIENDAS.map(t=>`<label><input type="radio" name="tienda" value="${t}">${t}</label>`).join('')+'<label class="adm"><input type="radio" name="tienda" value="*">Administración: ver todas las tiendas</label><label class="pin" hidden>PIN de administración<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label>';
+ caja.querySelector('.ops').innerHTML=TIENDAS.map(t=>`<label><input type="radio" name="tienda" value="${t}">${t}</label>`).join('')+'<label class="adm"><input type="radio" name="tienda" value="*">Administración: ver todas las tiendas</label><label class="pin" hidden>PIN de administración<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4"></label>';
  document.getElementById('eerr').hidden=true;boton.textContent='Elige una tienda';
  boton.disabled=true;caja.showModal()};
 caja.addEventListener('change',e=>{if(e.target.id==='pin')return;const v=caja.querySelector('input:checked').value,l=caja.querySelector('.pin');boton.disabled=false;document.getElementById('eerr').hidden=true;
