@@ -21,7 +21,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}
 a:focus-visible,.app:focus-within{outline:3px solid var(--ac);outline-offset:3px}
 .app h3 a:focus-visible{outline:0}
 .in{max-width:1180px;margin-inline:auto;padding-inline:max(20px,4%)}
-header{background:var(--band);color:#fff;padding-block:30px 96px}
+header{background:var(--band);color:#fff;padding-block:30px}
 .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 40px}
 .hd img{width:198px;height:auto;display:block}
 h1{font-size:46px;line-height:1.05;font-weight:700}
@@ -30,25 +30,29 @@ h1{font-size:46px;line-height:1.05;font-weight:700}
 #equipo.pend{background:var(--wa-l);color:var(--tx);border-radius:14px;padding:12px 16px;margin-top:16px}#equipo.pend b{display:block;font-size:20px;color:var(--wa)}
 section{padding-top:44px}
 h2{font-size:26px;line-height:1.2;margin-bottom:16px}
-.lanza{padding-top:0;margin-top:-64px}
-.lanza h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .g{display:grid;gap:20px}
-.g3{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;background:var(--card);border-radius:28px;box-shadow:0 14px 40px rgba(8,75,84,.16);padding:28px 20px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
 .app{position:relative;border-radius:24px}
-.g3 .app{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 4px;text-align:center}
-.g3 .app svg{display:block;width:112px;height:112px;padding:10px;border-radius:26px;background:#0b8995;transition:background .15s}
-.g3 .app:hover svg{background:#08717b}
-.g3 .t{display:flex;flex-direction:column;align-items:center;gap:8px}
-h3{font-size:22px;line-height:1.2}.g3 h3{font-size:17px;font-weight:600}
+h3{font-size:22px;line-height:1.2}
 h3 a{color:inherit;text-decoration:none}h3 a::after{content:"";position:absolute;inset:0}
 .g2 .app{display:flex;flex-wrap:wrap;background:var(--ch);overflow:hidden}
+.g2 .app>svg{flex:1 1 150px;width:150px;min-height:150px;padding:14px;background:#0b8995;display:block}
+.g2.apps .t{flex:3 1 230px}
+.g2.apps .app:last-child:nth-child(odd){grid-column:1/-1}
+.g2.apps .app:last-child:nth-child(odd)>svg{flex:0 1 190px}
+@media(max-width:560px){.g2.apps .app{flex-wrap:nowrap}.g2.apps .app>svg,.g2.apps .app:last-child:nth-child(odd)>svg{flex:0 0 96px;width:96px;min-height:0;padding:6px}.g2.apps .t{flex:1;padding:16px}}
 .g2 .app>img{flex:1 1 170px;width:170px;min-height:180px;object-fit:cover;display:block}
 .g2 .t{flex:2 1 230px;padding:22px}.g2 .t p{margin-top:6px}
+.app .falta{display:inline-block;margin-top:10px}
 .falta{background:var(--wa-l);color:var(--wa);font-weight:700;font-size:14px;border-radius:999px;padding:3px 10px}
 .sub{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.sub a{min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:999px;background:var(--pill);color:var(--ok);font-weight:600;text-decoration:none}
-.sub a:hover{background:var(--ac);color:#fff}
+.sub a,.sub span{min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:999px;background:var(--pill);color:var(--ok);font-weight:600;text-decoration:none}
+.sub a:hover,.app:hover .sub span{background:var(--ac);color:#fff}
+#notas[hidden]{display:none}
+#notas ul{list-style:none;background:var(--wa-l);border-radius:24px;padding:6px 24px}
+#notas li{padding:16px 0;overflow-wrap:anywhere}#notas li+li{border-top:1px solid color-mix(in srgb,var(--wa) 30%,transparent)}
+#notas b{display:block;font-size:20px;line-height:1.25}#notas p{white-space:pre-line;max-width:75ch}#notas b+p{margin-top:4px}
+#notas small{display:block;font-size:14px;font-weight:700;color:var(--wa);margin-top:4px}
 .nota{color:var(--mu);font-size:15px;margin:-10px 0 6px}
 .carpetas{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));column-gap:32px}
 .carpetas a{display:flex;align-items:center;gap:14px;height:100%;min-height:60px;padding-block:8px;border-bottom:1px solid var(--bd);color:var(--tx);font-weight:600;line-height:1.2;text-decoration:none}
@@ -56,8 +60,8 @@ h3 a{color:inherit;text-decoration:none}h3 a::after{content:"";position:absolute
 .carpetas a:hover{color:var(--ok);border-color:var(--ac)}
 .carpetas svg{width:26px;flex:none}
 footer{color:var(--mu);font-size:15px;padding-block:40px}
-@media(max-width:560px){header{padding-top:22px}h1{font-size:38px}.hd img{width:150px}.g3{padding:18px 10px}}
-@media(prefers-reduced-motion:reduce){.app svg{transition:none}}
+@media(max-width:560px){header{padding-top:22px}h1{font-size:38px}.hd img{width:150px}}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
 </style>
 </head>
 <body>
@@ -67,35 +71,51 @@ footer{color:var(--mu);font-size:15px;padding-block:40px}
 </div></header>
 
 <main>
-<section class="in lanza"><h2>Registrar en la tienda</h2>
-<div class="g g3">
+<section class="in" id="notas" hidden><h2>Notas importantes</h2><ul></ul></section>
+
+<section class="in"><h2>Registrar en la tienda</h2>
+<div class="g g2 apps">
  <article class="app" data-app="horas">
   <svg viewBox="0 0 160 150" aria-hidden="true"><circle cx="84" cy="80" r="50" fill="#054a52"/><circle cx="80" cy="75" r="50" fill="#fff"/><circle cx="80" cy="75" r="40" fill="#d8f3f5"/><path d="M80 40v6M80 104v6M45 75h6M109 75h6" stroke="#08737e" stroke-width="5" stroke-linecap="round"/><path d="M80 75V51M80 75l18 11" stroke="#10282d" stroke-width="7" stroke-linecap="round"/><circle cx="80" cy="75" r="6" fill="#ffc845"/></svg>
-  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/">Registro de horas</a></h3></div>
+  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/">Registro de horas</a></h3>
+  <p>La jornada de cada empleado, sus descansos y el resumen del mes.</p>
+  <div class="sub" aria-hidden="true"><span>Abrir</span></div></div>
  </article>
  <article class="app" data-app="alitas">
   <svg viewBox="0 0 160 150" aria-hidden="true"><path d="M34 112h92l8 22H26z" fill="#054a52"/><path d="M40 72h80l8 56H32z" fill="#fff"/><circle cx="80" cy="102" r="19" fill="#d8f3f5"/><path d="M80 102l10-12" stroke="#10282d" stroke-width="5" stroke-linecap="round"/><path d="M24 62h112l-8 12H32z" fill="#ffc845"/><path d="M50 60c-8-18 8-34 24-28 6-14 28-12 30 4 12 2 14 16 8 24z" fill="#d9772f"/><path d="M58 58c-4-12 6-22 18-18M88 34c8-4 14 2 12 10" stroke="#f5ae6b" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/alitas/">Merma de alitas</a></h3></div>
+  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/alitas/">Merma de alitas</a></h3>
+  <p>Cada recepción de alitas: si llegó completa o bajo peso.</p>
+  <div class="sub" aria-hidden="true"><span>Abrir</span></div></div>
  </article>
  <article class="app" data-app="pechuga">
   <svg viewBox="0 0 160 150" aria-hidden="true"><rect x="22" y="38" width="120" height="86" rx="14" fill="#054a52"/><rect x="18" y="32" width="120" height="86" rx="14" fill="#fff"/><circle cx="124" cy="46" r="5" fill="#08737e"/><path d="M36 82c-4-22 18-38 40-34 20 3 32 16 28 34-4 20-28 26-44 22-12-3-22-10-24-22z" fill="#f2b5a0"/><path d="M48 80c0-14 12-22 26-20M60 94c12 4 26 0 32-10" stroke="#fbdccf" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M96 112l34-62c8 8 6 24-4 38l-18 28z" fill="#b9c6c9"/><path d="M108 116l-12-5-10 20c4 6 10 6 13 2z" fill="#10282d"/></svg>
-  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/pechuga/">Proceso pechuga</a></h3></div>
+  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/pechuga/">Proceso pechuga</a></h3>
+  <p>El porcionado de filete o pechuga entera y su merma.</p>
+  <div class="sub" aria-hidden="true"><span>Abrir</span></div></div>
  </article>
  <article class="app" data-app="recepcion">
   <svg viewBox="0 0 160 150" aria-hidden="true"><path d="M30 58l50-22 54 22v56l-54 24-50-24z" fill="#054a52"/><path d="M26 54l52-22 52 22-52 24z" fill="#ffc845"/><path d="M26 54l52 24v54l-52-24z" fill="#fff"/><path d="M130 54L78 78v54l52-24z" fill="#d8f3f5"/><path d="M52 43l52 24v18l-10 4V71L42 47z" fill="#d9772f"/><path d="M92 106l9 5 18-24" stroke="#08737e" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/recepcion/">Recepción de mercancías</a></h3></div>
+  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/recepcion/">Recepción de mercancías</a></h3>
+  <p>Lo que entrega cada proveedor y cómo llegó.</p>
+  <div class="sub" aria-hidden="true"><span>Abrir</span></div></div>
  </article>
  <article class="app" data-app="limpieza">
   <svg viewBox="0 0 160 150" aria-hidden="true"><path d="M58 60h40l12 18v50a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V78z" fill="#054a52"/><path d="M54 56h40l12 18v50a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8V74z" fill="#fff"/><path d="M44 88h62v28H44z" fill="#d8f3f5"/><path d="M64 102l8 8 15-17" stroke="#08737e" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 40h20v16H64z" fill="#d8f3f5"/><path d="M48 18h48v22H60c0 10-4 14-10 18l-6-6c5-4 6-8 6-14-2-6-2-14-2-20z" fill="#ffc845"/><path d="M96 23h10v12H96z" fill="#d9772f"/><path d="M116 22l10-6M118 29h12M116 36l10 6" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
-  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/limpieza/">Limpieza y desinfección</a></h3></div>
+  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/limpieza/">Limpieza y desinfección</a></h3>
+  <p>El control diario de áreas, empleados y equipos, semana por semana.</p>
+  <div class="sub" aria-hidden="true"><span>Abrir</span></div></div>
  </article>
  <article class="app" data-app="bodega">
   <svg viewBox="0 0 160 150" aria-hidden="true"><path d="M36 26h84v112H36z" fill="#054a52"/><rect x="32" y="22" width="84" height="112" rx="8" fill="#fff"/><path d="M56 14h36v18H56z" fill="#ffc845"/><path d="M46 52h10v10H46zM46 76h10v10H46zM46 100h10v10H46z" fill="#d8f3f5"/><path d="M47 56l4 5 9-11M47 80l4 5 9-11" stroke="#08737e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 57h34M68 81h26M68 105h14" stroke="#b9c6c9" stroke-width="6" stroke-linecap="round"/><path d="M88 96h48v40H88z" fill="#d9772f"/><path d="M106 96h12v16l-6-4-6 4z" fill="#ffc845"/></svg>
-  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/bodega/">Solicitud de bodega</a></h3></div>
+  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/bodega/">Solicitud de bodega</a></h3>
+  <p>El pedido de productos de tu tienda a la bodega.</p>
+  <div class="sub" aria-hidden="true"><span>Abrir</span></div></div>
  </article>
  <article class="app" data-app="cajamenor">
   <svg viewBox="0 0 160 150" aria-hidden="true"><path d="M44 20h64v64H44z" fill="#fff"/><path d="M44 20h64v10H44z" fill="#ffc845"/><path d="M56 42h40M56 54h28" stroke="#08737e" stroke-width="5" stroke-linecap="round"/><rect x="24" y="66" width="112" height="64" rx="12" fill="#054a52"/><rect x="20" y="62" width="112" height="64" rx="12" fill="#d8f3f5"/><path d="M20 80h112" stroke="#08737e" stroke-width="5"/><circle cx="76" cy="100" r="13" fill="#ffc845"/><path d="M76 93v14" stroke="#10282d" stroke-width="5" stroke-linecap="round"/></svg>
-  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/cajamenor/">Caja menor</a></h3></div>
+  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/cajamenor/">Caja menor</a></h3>
+  <p>Los costos y gastos que se pagan con la caja de la tienda.</p>
+  <div class="sub" aria-hidden="true"><span>Abrir</span></div></div>
  </article>
 </div></section>
 
@@ -152,7 +172,27 @@ const carpetas=tienda=>{
   if(id)li.querySelector('a').href='https://drive.google.com/drive/folders/'+id;
   else if(c!=='general')li.remove()}
 };
+/* Tablero de notas: se escribe en una hoja de Drive del administrador; aquí solo se lee. */
+const HOJA='1ExEZG3Lm3lUXs4ErQfcCaKcLzTW2fwH4Dpg7syfecbU';
+let equipo=[],notas=[],pedida=0;
+const plano=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const fecha=v=>{let m=/^Date\((\d+),(\d+),(\d+)/.exec(v);if(m)return m[1]+'-'+String(+m[2]+1).padStart(2,'0')+'-'+m[3].padStart(2,'0');
+ m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(v).trim());return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''};
+const pintar=()=>{
+ const hoy=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota'}).format(new Date());
+ const ver=notas.filter(n=>(n.titulo||n.nota)&&(!n.hasta||n.hasta>=hoy)&&(!n.tienda||!equipo.length||equipo.length===1&&plano(n.tienda)===plano(equipo[0])));
+ const ul=document.querySelector('#notas ul');ul.replaceChildren(...ver.map(n=>{
+  const li=document.createElement('li');
+  for(const [e,t] of [['b',n.titulo],['p',n.nota],['small',!equipo.length&&n.tienda?'Solo '+n.tienda:'']])if(t){const x=document.createElement(e);x.textContent=t;li.append(x)}
+  return li}));
+ document.getElementById('notas').hidden=!ver.length};
+window.notasPortal=r=>{if(!r||!r.table)return;
+ notas=r.table.rows.map(({c})=>{const v=i=>c&&c[i]&&c[i].v!=null?String(c[i].v).trim():'';return{titulo:v(0),nota:v(1),tienda:v(2),hasta:fecha(v(3))}});pintar()};
+const pedir=()=>{if(Date.now()-pedida<60000)return;pedida=Date.now();
+ const e=document.createElement('script');e.src='https://docs.google.com/spreadsheets/d/'+HOJA+'/gviz/tq?tqx=responseHandler:notasPortal&headers=1&range=A1:D200&_='+pedida;
+ e.onload=e.onerror=()=>e.remove();document.head.append(e)};
 const estado=()=>{
+ pedir();
  if(location.pathname.toLowerCase().indexOf('/wing-station/')<0)return;
  const n={
   horas:lista(leer('cola',[])).length,
@@ -172,6 +212,7 @@ const estado=()=>{
  const titulo=tiendas.length===1?'Portal '+tiendas[0]:'Portal de tiendas';
  document.querySelector('h1').textContent=titulo;document.title=tiendas.length===1?titulo:'Portal Wing Station';
  carpetas(tiendas.length>1?'varias':tiendas[0]);
+ equipo=tiendas;pintar();
  const c=document.getElementById('equipo');
  c.hidden=!tiendas.length&&!total;
  c.classList.toggle('pend',total>0||tiendas.length>1);
