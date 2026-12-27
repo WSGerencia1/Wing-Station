@@ -394,6 +394,7 @@ function avisos(){ const p=leer(), f=$("fecha").value, t=$("tienda").value, w=[]
   if (t && f && p.proveedor && p.factura){
     const ig=todos(t).find(r=>r.factura && clave(r.factura)===clave(p.factura) && clave(r.proveedor)===clave(p.proveedor));
     if (ig) w.push(`Esta factura ya está registrada: ${ig.tipo.toLowerCase()} por ${fP(ig.valor)} el ${fF(ig.fecha)}. Guárdala solo si es otra parte de la misma factura.`); }
+  if (p.tipo==="Gasto" && /\bturnos?\b/i.test(p.razon)) w.push("Si hay varios pagos de turnos, súmalos y regístralos como uno solo.");
   $("warns").innerHTML = w.map(x=>`<div class="msg warn">${esc(x)}</div>`).join(""); }
 
 function guardarBorrador(){ save(LS_BOR, {fecha:$("fecha").value, dia:hoy(), tienda:$("tienda").value, mov:leer()}); }
