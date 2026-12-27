@@ -363,8 +363,8 @@ const vacio = () => { const p=leerProducto(); return !(p.producto||p.vence||p.lo
 
 function asignarTienda(){
   const pref = load(LS_PREF, {});
-  // Cada equipo queda fijo en su sede después del primer registro (abrir con ?cambiar-tienda para liberarlo)
-  if (/[?&]cambiar-tienda/.test(location.search) && pref.tienda){ delete pref.tienda; save(LS_PREF, pref); history.replaceState(null,"",location.pathname); }
+  // Cada equipo queda fijo en su sede después del primer registro (para cambiarla, el portal pide el PIN de administración)
+  if (/[?&]cambiar-tienda/i.test(location.search)) location.replace("../portal/?cambiar-tienda");
   const fija = pref.tienda || "";
   let otra = ""; try { otra = localStorage.getItem("tiendaFija") || ""; } catch(e){}
   otra = otra || (load("alitas.prefs.v1",{})||{}).tienda || "";

@@ -121,9 +121,9 @@ const corta=iso=>+iso.slice(8)+" "+MES[iso.slice(5,7)-1];
 
 /* cola: {"tienda|semana": {clave:[valor,hora]}} con lo que falta enviar. copia: última semana leída de Drive. */
 let cola=leer("limpieza.pendientes.v1",{}),copia=leer("limpieza.copia.v1",{});
-/* Igual que en Horas: el equipo queda fijo en su tienda desde el primer registro. Para liberarlo, abrir el enlace con ?cambiar-tienda */
+/* Igual que en Horas: el equipo queda fijo en su tienda desde el primer registro. Para cambiarla, el portal pide el PIN de administración. */
 let prefs=leer("limpieza.prefs.v1",null);
-if(/[?&]cambiar-tienda/i.test(location.search)){prefs={tienda:"",fija:false};poner("limpieza.prefs.v1",prefs);history.replaceState(null,"",location.pathname)}
+if(/[?&]cambiar-tienda/i.test(location.search))location.replace("../portal/?cambiar-tienda");
 if(!prefs){let t="";try{t=localStorage.getItem("tiendaFija")}catch(e){}prefs=TIENDAS.includes(t)?{tienda:t,fija:true}:{tienda:"",fija:false}}
 let tienda=prefs.tienda,sem=lunesDe(hoy()),dia=diaSem(hoy()),hoja="A";
 let enviando=false,error="",cargando=false,espera;

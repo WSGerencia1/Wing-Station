@@ -585,10 +585,10 @@ $('mes').addEventListener('input',render);$('ft').addEventListener('input',rende
 $('t').addEventListener('change',()=>{try{localStorage.setItem('tienda',$('t').value)}catch(e){}if($('t').value){$('ft').value=$('t').value;render()}});
 try{const t0=localStorage.getItem('tienda');if(t0){$('t').value=t0;$('ft').value=t0}}catch(e){}
 /* Cada computador queda fijo en su tienda desde el primer registro: solo ve y registra esa tienda.
-   Para liberarlo, abrir el enlace con ?cambiar-tienda al final. */
+   Para cambiarla, el portal pide el PIN de administración. */
 const tiendaFija=()=>{try{return localStorage.getItem('tiendaFija')||''}catch(e){return ''}};
 function aplicarTienda(){
- try{if(/[?&]cambiar-tienda/i.test(location.search)){localStorage.removeItem('tiendaFija');localStorage.removeItem('tienda');history.replaceState(null,'',location.pathname);$('t').value=''}}catch(e){}
+ if(/[?&]cambiar-tienda/i.test(location.search))location.replace('portal/?cambiar-tienda');
  let f=tiendaFija();
  if(!f){const t0=(function(){try{return localStorage.getItem('tienda')||''}catch(e){return ''}})();if(t0&&R.some(r=>r.ti===t0)){f=t0;try{localStorage.setItem('tiendaFija',f)}catch(e){}}}
  $('t').disabled=!!f;$('ft').disabled=!!f;

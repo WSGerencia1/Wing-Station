@@ -359,8 +359,8 @@ function setDefaults(){
   $("fecha").value = hoy(); $("fecha").max = hoy();
   $("tienda").value = pref.tienda || ""; $("nombre").value = pref.nombre || ""; setTipo(pref.tipo || "");
   $("proveedor").value = pref.proveedor || "";
-  // Cada dispositivo queda fijo en su tienda después del primer registro (abrir con ?cambiar-tienda para liberarlo)
-  if (/[?&]cambiar-tienda/.test(location.search) && pref.tienda){ delete pref.tienda; save(LS_PREF, pref); history.replaceState(null,"",location.pathname); $("tienda").value=""; }
+  // Cada dispositivo queda fijo en su tienda después del primer registro (para cambiarla, el portal pide el PIN de administración)
+  if (/[?&]cambiar-tienda/i.test(location.search)) location.replace("../portal/?cambiar-tienda");
   const fija = !!pref.tienda;
   $("tienda").disabled = fija; $("hTienda").disabled = fija;
   $("hTienda").value = fija ? pref.tienda : "";

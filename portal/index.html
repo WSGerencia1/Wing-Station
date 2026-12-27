@@ -213,7 +213,7 @@ const pedir=()=>{if(Date.now()-pedida<60000)return;pedida=Date.now();
  const e=document.createElement('script');e.src='https://docs.google.com/spreadsheets/d/'+HOJA+'/gviz/tq?tqx=responseHandler:notasPortal&headers=1&range=A1:D200&_='+pedida;
  e.onload=e.onerror=()=>e.remove();document.head.append(e)};
 /* Tienda del equipo: se pregunta una vez y queda fija en todas las apps, cada una con su propia clave.
-   Para cambiarla, abrir el portal con ?cambiar-tienda al final. Los registros guardados no se tocan: cada uno ya lleva su tienda. */
+   Para cambiarla, abrir el portal con ?cambiar-tienda al final: pide el PIN si el equipo ya tenía otra. Con ?cambiar-tienda=cajamenor también ofrece la caja de Bra. Los registros guardados no se tocan: cada uno ya lleva su tienda. */
 const TIENDAS=['Aeropuerto','Cajicá','Calle 85','Calle 95','Cedritos','Chapinero','Colina','Normandía','Pasadena','Usaquén'];
 /* PIN de administración: aquí solo está su huella. Evita entradas por curiosidad; lo que protege los documentos son los permisos de Drive. */
 const PIN={sal:'141ac33a7959af65e89e19a5df580117',n:2000000,h:'4824b10e13acce50c5d3b691b201a6fd2bff37d7fe863376cddfed9ffe16540f'},hex=t=>new Uint8Array(t.match(/../g).map(x=>parseInt(x,16)));
@@ -234,24 +234,29 @@ const fijar=(t,todas)=>{
 const soltar=()=>{localStorage.removeItem('tiendaFija');localStorage.removeItem('tienda');
  for(const a of PREFS){const k=a+'.prefs.v1',p=dato(k,null);if(p&&p.tienda!=='Bra'){delete p.tienda;if(a==='limpieza')Object.assign(p,{tienda:'',fija:false});localStorage.setItem(k,JSON.stringify(p))}}};
 const caja=document.getElementById('elegir'),boton=caja.querySelector('button');
-let cambiar=/[?&]cambiar-tienda/i.test(location.search);
+let cambiar=/[?&]cambiar-tienda/i.test(location.search),deCaja=/[?&]cambiar-tienda=cajamenor/i.test(location.search);
+const cajaBra=()=>dato('cajamenor.prefs.v1',{}).tienda==='Bra';
+/* Sin PIN solo la primera vez, o para quedarse con una tienda que el equipo ya tiene. */
+const pidePin=v=>{const p=asignadas();return v==='*'||v==='Bra'||deCaja&&cajaBra()||p.length>0&&!p.includes(v)};
 const preguntar=varias=>{
  if(caja.open)return;
  document.getElementById('ep').textContent=varias.length>1?'Las apps de este equipo tienen tiendas distintas: '+varias.join(' y ')+'. Elige la correcta y quedará igual en todas.':'Se elige una sola vez y queda fija en el portal y en todas las apps.';
- caja.querySelector('.ops').innerHTML=TIENDAS.map(t=>`<label><input type="radio" name="tienda" value="${t}">${t}</label>`).join('')+'<label class="adm"><input type="radio" name="tienda" value="*">Administración: ver todas las tiendas</label><label class="pin" hidden>PIN de administración<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4"></label>';
+ caja.querySelector('.ops').innerHTML=TIENDAS.map(t=>`<label><input type="radio" name="tienda" value="${t}">${t}</label>`).join('')+(deCaja?'<label class="adm"><input type="radio" name="tienda" value="Bra">Bra: solo la caja menor</label>':'')+'<label class="adm"><input type="radio" name="tienda" value="*">Administración: ver todas las tiendas</label><label class="pin" hidden>PIN de administración<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4"></label>';
  document.getElementById('eerr').hidden=true;boton.textContent='Elige una tienda';
  boton.disabled=true;caja.showModal()};
 caja.addEventListener('change',e=>{if(e.target.id==='pin')return;const v=caja.querySelector('input:checked').value,l=caja.querySelector('.pin');boton.disabled=false;document.getElementById('eerr').hidden=true;
- l.hidden=v!=='*';if(v==='*')document.getElementById('pin').focus();boton.textContent=v==='*'?'Entrar como administración':'Fijar '+v});
+ l.hidden=!pidePin(v);if(!l.hidden)document.getElementById('pin').focus();boton.textContent=v==='*'?'Entrar como administración':v==='Bra'?'Fijar la caja de Bra':'Fijar '+v});
 caja.addEventListener('cancel',e=>e.preventDefault());
 caja.addEventListener('submit',async e=>{e.preventDefault();const v=caja.querySelector('input:checked');if(!v||boton.disabled)return;
- if(v.value==='*'){const p=document.getElementById('pin'),m=document.getElementById('eerr'),t=boton.textContent;m.hidden=true;boton.disabled=true;boton.textContent='Revisando el PIN…';
+ if(pidePin(v.value)){const p=document.getElementById('pin'),m=document.getElementById('eerr'),t=boton.textContent;m.hidden=true;boton.disabled=true;boton.textContent='Revisando el PIN…';
   let ok=false;try{ok=await pinBien(p.value.trim())}catch(x){}
   boton.disabled=false;boton.textContent=t;if(!v.checked)return;
   if(!ok){m.textContent='El PIN no es correcto.';m.hidden=false;p.value='';p.focus();return}}
- try{if(v.value==='*'){if(cambiar)soltar();localStorage.setItem(ADMIN,'1')}else{soltar();fijar(v.value,true);localStorage.removeItem(ADMIN)}}
+ try{if(v.value==='*'){if(cambiar)soltar();localStorage.setItem(ADMIN,'1')}
+  else if(v.value==='Bra')localStorage.setItem('cajamenor.prefs.v1',JSON.stringify({...dato('cajamenor.prefs.v1',{}),tienda:'Bra'}));
+  else{if(deCaja&&cajaBra())localStorage.setItem('cajamenor.prefs.v1',JSON.stringify({...dato('cajamenor.prefs.v1',{}),tienda:''}));soltar();fijar(v.value,true);localStorage.removeItem(ADMIN)}}
  catch(x){const m=document.getElementById('eerr');m.textContent='Este navegador no deja guardar la tienda. Ábrelo en una ventana normal, no en incógnito.';m.hidden=false;return}
- if(cambiar){cambiar=false;history.replaceState(null,'',location.pathname)}
+ if(cambiar){cambiar=deCaja=false;history.replaceState(null,'',location.pathname)}
  caja.close();estado()});
 caja.addEventListener('close',()=>estado());
 const estado=()=>{
