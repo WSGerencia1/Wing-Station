@@ -267,6 +267,27 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
     <p class="muted hint" id="tiendaNota"></p>
     <label id="l-tipo">¿Qué vas a registrar?</label>
     <div class="seg tipos" id="s-tipo" role="radiogroup" aria-labelledby="l-tipo"></div>
+    <div id="cajaEsTurno" class="hide">
+      <label id="l-turno">¿Es pago de turnos?</label>
+      <div class="seg" id="s-turno" role="radiogroup" aria-labelledby="l-turno"><input type="radio" name="turno" id="turno-no" value="" checked><label for="turno-no">No</label><input type="radio" name="turno" id="turno-si" value="1"><label for="turno-si">Sí</label></div>
+    </div>
+    <div id="cajaTurno" class="hide">
+      <p class="muted hint">Con estos datos se crea la cuenta de cobro en Drive.</p>
+      <label for="cedula">Cédula</label>
+      <input id="cedula" type="text" inputmode="numeric" maxlength="15" placeholder="Solo números">
+      <label for="nombre">Nombre completo</label>
+      <input id="nombre" maxlength="80" placeholder="Nombres y apellidos">
+      <label for="cargo">Cargo</label>
+      <input id="cargo" list="cargoList" maxlength="60" placeholder="Ej. Aux. de cocina">
+      <datalist id="cargoList"><option value="AUX. DE COCINA"><option value="MESERO"><option value="MESERA"><option value="CAJERO"><option value="CAJERA"><option value="DOMICILIARIO"><option value="SERVICIOS GENERALES"></datalist>
+      <label for="cantidad">Cantidad de turnos</label>
+      <input id="cantidad" type="text" inputmode="numeric" maxlength="2" placeholder="Ej. 4">
+      <label id="l-q">Quincena</label>
+      <div class="seg tipos" id="s-q" role="radiogroup" aria-labelledby="l-q"><input type="radio" name="q" id="q-1" value="Q1"><label for="q-1">Q1<small>Del 1 al 15</small></label><input type="radio" name="q" id="q-2" value="Q2"><label for="q-2">Q2<small>Del 16 al fin de mes</small></label></div>
+      <label for="qMes">Mes de la quincena</label>
+      <select id="qMes"></select>
+    </div>
+    <div id="cajaCompra">
     <label for="proveedor">Proveedor</label>
     <input id="proveedor" list="provList" maxlength="80" placeholder="A quién se le pagó">
     <datalist id="provList"></datalist>
@@ -275,7 +296,8 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
     <label for="razon">Producto o razón</label>
     <input id="razon" list="razonList" maxlength="150" placeholder="Ej. Pan 150 unidades">
     <datalist id="razonList"></datalist>
-    <label for="valor">Valor</label>
+    </div>
+    <label for="valor" id="l-valor">Valor</label>
     <div class="pesos"><input id="valor" type="text" inputmode="numeric" maxlength="15" placeholder="0"></div>
     <div id="warns"></div>
     <button class="pri wide" id="btnSave" type="button">Guardar</button>
@@ -348,17 +370,24 @@ $("tienda").innerHTML = '<option value="">Selecciona…</option>' + TIENDAS.map(
 $("hTienda").innerHTML = TIENDAS.map(t=>`<option>${esc(t)}</option>`).join("");
 { const n=new Date(), o=[];
   for(let i=0;i<12;i++){ const m=iso(new Date(n.getFullYear(),n.getMonth()-i,1)).slice(0,7); o.push(`<option value="${m}">${nMes(m)}</option>`); }
-  $("hMes").innerHTML=o.join(""); }
+  $("hMes").innerHTML=o.join(""); $("qMes").innerHTML=o.slice(0,6).join(""); }
 
 const tipo = () => document.querySelector("input[name=tipo]:checked")?.value || "";
 const sinFactura = () => $("naFactura").getAttribute("aria-pressed")==="true";
 function ponerNA(v){ $("naFactura").setAttribute("aria-pressed", v); $("naFactura").textContent = v ? "Sí tiene factura" : "Sin factura"; $("factura").disabled=v; if(v) $("factura").value=""; $("factura").classList.remove("err"); }
 const numero = v => Number(String(v).replace(/\D/g,"")) || 0;
+// Pago de turnos: pide los datos de la cuenta de cobro en vez de proveedor, factura y razón
+const esTurno = () => tipo()==="Gasto" && $("turno-si").checked;
+const RE_TURNO = /^\s*(pagos?\s+(de\s+)?(los\s+)?)?(\d+\s+)?turnos?(?![a-záéíóúñ])/i; // la misma del Apps Script
+const quincena = () => document.querySelector("input[name=q]:checked")?.value || "";
+function limpiarTurno(){ ["cedula","nombre","cargo","cantidad"].forEach(k=>$(k).value=""); document.querySelectorAll("input[name=q]").forEach(r=>r.checked=false); }
+function pasarATurno(){ if (tipo()!=="Gasto" || esTurno() || !RE_TURNO.test($("razon").value)) return false; $("turno-si").checked=true; $("razon").value=""; ajustar(); return true; }
 function leer(){ return {tipo:tipo(), proveedor:$("proveedor").value.trim(), factura:$("factura").value.trim(), sin:sinFactura(), razon:$("razon").value.trim(), valor:numero($("valor").value)}; }
 function poner(p){ document.querySelectorAll("input[name=tipo]").forEach(r=>r.checked = r.value===p.tipo);
   ["proveedor","factura","razon"].forEach(k=>$(k).value=p[k]||""); ponerNA(!!p.sin); $("valor").value = p.valor ? miles(p.valor) : "";
   document.querySelectorAll(".err").forEach(e=>e.classList.remove("err")); ajustar(); }
-function ajustar(){ const t=tipo(); $("btnSave").textContent = t ? "Guardar "+t.toLowerCase() : "Guardar"; }
+function ajustar(){ const t=tipo(), tu=esTurno(); $("cajaEsTurno").classList.toggle("hide", t!=="Gasto"); $("cajaTurno").classList.toggle("hide", !tu); $("cajaCompra").classList.toggle("hide", tu);
+  $("l-valor").textContent = tu ? "Total pagado" : "Valor"; $("btnSave").textContent = t ? "Guardar "+t.toLowerCase() : "Guardar"; }
 
 function asignarTienda(){
   const pref = load(LS_PREF, {});
@@ -382,14 +411,20 @@ function sugerencias(){ const regs=load(LS_REG,[]);
   $("provList").innerHTML=op("proveedor"); $("razonList").innerHTML=op("razon"); }
 
 // ---------- Validación ----------
-function validar(){ const f=$("fecha").value, p=leer(), mal=[];
+function validar(){ const f=$("fecha").value, tu=esTurno(), p=leer(), mal=[];
+  if (pasarATurno()){ toast("Los pagos de turnos necesitan los datos de la cuenta de cobro."); $("cedula").focus(); return null; }
   const rev=(k,e)=>{ $(k).classList.toggle("err",e); if(e) mal.push($(k)); };
   rev("tienda",!$("tienda").value); rev("fecha",!f||f>hoy()); rev("s-tipo",!p.tipo);
-  rev("proveedor",!p.proveedor); rev("factura",!p.sin&&!p.factura); rev("razon",!p.razon); rev("valor",!p.valor);
+  
+  const ced=$("cedula").value.replace(/\D/g,""), nom=$("nombre").value.trim().replace(/\s+/g," "), cargo=$("cargo").value.trim(), cant=numero($("cantidad").value), q=quincena(), qm=$("qMes").value;
+  if (tu){ rev("cedula",ced.length<5||ced.length>11); rev("nombre",!/\S+\s+\S+/.test(nom)); rev("cargo",!cargo); rev("cantidad",!cant); rev("s-q",!q); }
+  else { rev("proveedor",!p.proveedor); rev("factura",!p.sin&&!p.factura); rev("razon",!p.razon); }
+   rev("valor",!p.valor);
   if (mal.length){ const e=mal[0], el=e.classList.contains("seg")?e.querySelector("input"):e; el.focus({preventScroll:true}); el.scrollIntoView({block:"center"});
-    toast(f>hoy() ? "La fecha no puede ser futura." : "Completa los campos marcados. Si no hay factura, pulsa «Sin factura»."); return null; }
+    toast(f>hoy() ? "La fecha no puede ser futura." : tu ? "Completa los campos marcados. El nombre va con apellido." : "Completa los campos marcados. Si no hay factura, pulsa «Sin factura»."); return null; }
+  if (tu) return {tipo:p.tipo, proveedor:"RECIBO CAJA MENOR", factura:"", razon:`Turnos: ${cant}, ${q} de ${nMes(qm).toLowerCase()}`, valor:p.valor, turno:{cedula:ced, nombre:nom.toUpperCase(), cargo:cargo.toUpperCase(), cantidad:cant, q, mes:qm}};
   return {tipo:p.tipo, proveedor:comun("proveedor",p.proveedor.toUpperCase()), factura:p.sin?"":p.factura, razon:comun("razon",p.razon), valor:p.valor}; }
-function avisos(){ const p=leer(), f=$("fecha").value, t=$("tienda").value, w=[];
+function avisos(){ const p=leer(), f=$("fecha").value, t=$("tienda").value, w=[]; if (esTurno()) p.factura="";
   if (f && f<=hoy() && (new Date(hoy())-new Date(f))/864e5>62) w.push("La fecha es de hace más de dos meses. Revisa el mes y el año.");
   if (t && f && p.proveedor && p.factura){
     const ig=todos(t).find(r=>r.factura && clave(r.factura)===clave(p.factura) && clave(r.proveedor)===clave(p.proveedor));
@@ -406,6 +441,9 @@ $("valor").addEventListener("input", ()=>{ const i=$("valor"), v=i.value.replace
 $("vReg").addEventListener("input", e=>{ e.target.classList.remove("err"); e.target.closest(".seg")?.classList.remove("err");
   if (e.target.id==="tienda"||e.target.id==="fecha"){ if($("tienda").value) $("hTienda").value=$("tienda").value; pintarCaja(); traerCaja(); }
   ajustar(); avisos(); guardarBorrador(); });
+$("razon").addEventListener("change", ()=>{ if (pasarATurno()) $("cedula").focus(); });
+$("cedula").addEventListener("input", ()=>{ $("cedula").value=$("cedula").value.replace(/\D/g,""); });
+$("cantidad").addEventListener("input", ()=>{ $("cantidad").value=$("cantidad").value.replace(/\D/g,""); });
 $("vReg").addEventListener("submit", e=>e.preventDefault());
 $("vReg").addEventListener("keydown", e=>{ if(e.key!=="Enter" || e.target.tagName!=="INPUT" || e.target.type==="radio") return; e.preventDefault();
   const ins=[...document.querySelectorAll("#vReg input:not(:disabled)")].filter(i=>i.offsetParent); (ins[ins.indexOf(e.target)+1]||$("btnSave")).focus(); });
@@ -418,7 +456,7 @@ $("btnSave").addEventListener("click", ()=>{
   const regs = load(LS_REG, []).filter(x=>!SYNC_URL || x.fecha>=corte || falta(x)).concat(r);
   if (!save(LS_REG, regs)){ toast("No se pudo guardar: este navegador no tiene espacio o bloquea el almacenamiento. No cierres la página."); return; }
   save(LS_PREF, {tienda:r.tienda});
-  poner({tipo:m.tipo}); // la fecha y el tipo se quedan para pasar varias facturas seguidas
+  limpiarTurno(); poner({tipo:m.tipo}); // la fecha y el tipo se quedan para pasar varias facturas seguidas
   asignarTienda(); sugerencias(); avisos(); guardarBorrador(); pintarEstado(); pintarCaja();
   toast(`${m.tipo} de ${fP(m.valor)} guardado con fecha ${fF(r.fecha)}.`);
   sincronizar();
@@ -453,8 +491,8 @@ async function sincronizar(){
       if (altas.length && !await post({accion:"registrar", registros:altas.map(({enviado,...r})=>r)})) continue;
       if (bajas.length && !await post({accion:"borrar", tienda, mes, ids:bajas})) continue;
       const en=await leerDrive(tienda, mes); if (!en) continue;
-      const ids=new Set(en.map(r=>r.id)), regs=load(LS_REG,[]), alta=new Set(altas.map(r=>r.id)), baja=new Set(bajas);
-      regs.forEach(r=>{ if(alta.has(r.id)&&ids.has(r.id)) r.enviado=true; if(baja.has(r.id)&&!ids.has(r.id)) r.borradoEnviado=true; });
+      const ids=new Set(en.map(r=>r.id)), conCuenta=new Set(en.filter(r=>r.cuenta).map(r=>r.id)), regs=load(LS_REG,[]), alta=new Set(altas.map(r=>r.id)), baja=new Set(bajas);
+      regs.forEach(r=>{ if(alta.has(r.id)&&ids.has(r.id)&&(!r.turno||conCuenta.has(r.id))){ r.enviado=true; if(r.turno){ delete r.turno; r.cuenta=true; } } if(baja.has(r.id)&&!ids.has(r.id)) r.borradoEnviado=true; });
       save(LS_REG,regs); remoto[k]={ok:true, regs:en};
     }
   } while (otraVez);
@@ -475,7 +513,7 @@ function regsDelMes(t, mes){
   const loc=load(LS_REG,[]).filter(r=>r.tienda===t && r.fecha.slice(0,7)===mes), st=remoto[t+"|"+mes], fuera=new Set(loc.filter(r=>r.borrado).map(r=>r.id)), map={};
   (st?.regs||[]).forEach(r=>{ if(!fuera.has(r.id)) map[r.id]=Object.assign({enviado:true}, r, {tienda:t}); });
   // Lo confirmado que ya no está en el archivo lo borró alguien en Drive: no se muestra.
-  loc.filter(r=>!r.borrado && !(st?.ok && r.enviado && !map[r.id])).forEach(r=>{ map[r.id]=Object.assign({}, r, map[r.id]||{}, {local:true}); });
+  loc.filter(r=>!r.borrado && !(st?.ok && r.enviado && !map[r.id])).forEach(r=>{ map[r.id]=Object.assign({}, r, map[r.id]||{}, {local:true, enviado:r.enviado}); });
   return Object.values(map).sort((a,b)=>b.fecha.localeCompare(a.fecha)||Date.parse(b.creado)-Date.parse(a.creado));
 }
 const todos = t => [...new Set(load(LS_REG,[]).filter(r=>r.tienda===t).map(r=>r.fecha.slice(0,7)).concat(Object.keys(remoto).filter(k=>k.startsWith(t+"|")).map(k=>k.split("|")[1])))].flatMap(m=>regsDelMes(t,m));
@@ -499,7 +537,7 @@ function pintarHist(){
   $("hSrc").lastElementChild.textContent = !SYNC_URL ? "Muestra solo lo registrado en este equipo: falta conectar Drive." : !st ? "Cargando datos de Drive…" : st.ok ? "Incluye todo lo guardado en Drive para esta sede." : "Sin conexión con Drive: muestra solo lo registrado en este equipo.";
   $("hBody").innerHTML = ver.length ? ver.slice(0,tope).map(r=>`<div class="rc">
     <div class="t">${esc(r.proveedor)}<small>${esc(fF(r.fecha))} · ${esc(r.razon)}</small></div><div class="m">${fP(r.valor)}</div>
-    <div class="s"><span>${esc(r.tipo)} · ${r.factura?"Factura "+esc(r.factura):"Sin factura"}</span><span>${r.enviado?'<span class="tag ok">En Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}${r.local?` <button class="x" type="button" data-del="${esc(r.id)}">Eliminar</button>`:""}</span></div></div>`).join("")
+    <div class="s"><span>${esc(r.tipo)} · ${r.factura?"Factura "+esc(r.factura):"Sin factura"}</span><span>${r.cuenta?'<span class="tag ok">Cuenta de cobro</span> ':""}${r.enviado?'<span class="tag ok">En Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}${r.local?` <button class="x" type="button" data-del="${esc(r.id)}">Eliminar</button>`:""}</span></div></div>`).join("")
     : `<p class="muted">Sin registros para mostrar en este mes.</p>`;
   $("btnMas").classList.toggle("hide", ver.length<=tope);
 }
@@ -508,7 +546,7 @@ $("hMes").addEventListener("change", cargarHist); $("hTienda").addEventListener(
 $("btnMas").addEventListener("click", ()=>{ tope+=100; pintarHist(); });
 $("hBody").addEventListener("click", e=>{ const b=e.target.closest("[data-del]"); if(!b) return;
   if (!b.classList.contains("on")){ b.classList.add("on"); b.textContent="¿Eliminar?"; setTimeout(()=>{ b.classList.remove("on"); b.textContent="Eliminar"; },3000); return; }
-  const all=load(LS_REG,[]), r=all.find(x=>x.id===b.dataset.del); if(!r) return; r.borrado=true; r.borradoEnviado=false;
+  const all=load(LS_REG,[]), r=all.find(x=>x.id===b.dataset.del); if(!r) return; r.borrado=true; r.borradoEnviado=false; delete r.turno;
   if (!save(LS_REG,all)){ toast("No se pudo eliminar."); return; }
   pintarHist(); pintarCaja(); toast("Registro eliminado."); sincronizar(); });
 
