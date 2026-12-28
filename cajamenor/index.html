@@ -274,7 +274,9 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
     </div>
     <div id="cajaTurno" class="hide">
       <p class="muted hint">Con estos datos se crea la cuenta de cobro en Drive.</p>
-      <label for="cedula">Cédula</label>
+      <label id="l-doc">Tipo de documento</label>
+      <div class="seg" id="s-doc" role="radiogroup" aria-labelledby="l-doc"><input type="radio" name="doc" id="doc-cc" value="CC" checked><label for="doc-cc">C.C.</label><input type="radio" name="doc" id="doc-ppt" value="PPT"><label for="doc-ppt">PPT</label></div>
+      <label for="cedula">Número de documento</label>
       <input id="cedula" type="text" inputmode="numeric" maxlength="15" placeholder="Solo números">
       <label for="nombre">Nombre completo</label>
       <input id="nombre" maxlength="80" placeholder="Nombres y apellidos">
@@ -389,7 +391,7 @@ const cantidad = () => { const v=$("cantidad").value; return /^\d{0,2}(\.\d{0,2}
 const totalTurnos = () => Math.round(cantidad()*numero($("valorTurno").value));
 function calcular(){ if (!esTurno()) return; const n=totalTurnos(); $("valor").value = n ? miles(n) : ""; if (n) $("valor").classList.remove("err"); }
 const quincena = () => document.querySelector("input[name=q]:checked")?.value || "";
-function limpiarTurno(){ ["cedula","nombre","cargo","cantidad"].forEach(k=>$(k).value=""); $("valorTurno").value=miles(VALOR_TURNO); document.querySelectorAll("input[name=q]").forEach(r=>r.checked=false); }
+function limpiarTurno(){ ["cedula","nombre","cargo","cantidad"].forEach(k=>$(k).value=""); $("doc-cc").checked=true; $("valorTurno").value=miles(VALOR_TURNO); document.querySelectorAll("input[name=q]").forEach(r=>r.checked=false); }
 function pasarATurno(){ if (tipo()!=="Gasto" || esTurno() || !RE_TURNO.test($("razon").value)) return false; $("turno-si").checked=true; $("razon").value=""; ajustar(); return true; }
 function leer(){ return {tipo:tipo(), proveedor:$("proveedor").value.trim(), factura:$("factura").value.trim(), sin:sinFactura(), razon:$("razon").value.trim(), valor:numero($("valor").value)}; }
 function poner(p){ document.querySelectorAll("input[name=tipo]").forEach(r=>r.checked = r.value===p.tipo);
@@ -433,7 +435,7 @@ function validar(){ const f=$("fecha").value, tu=esTurno(), p=leer(), mal=[];
    rev("valor",!p.valor);
   if (mal.length){ const e=mal[0], el=e.classList.contains("seg")?e.querySelector("input"):e; el.focus({preventScroll:true}); el.scrollIntoView({block:"center"});
     toast(f>hoy() ? "La fecha no puede ser futura." : tu ? "Completa los campos marcados. El nombre va con apellido." : "Completa los campos marcados. Si no hay factura, pulsa «Sin factura»."); return null; }
-  if (tu) return {tipo:p.tipo, proveedor:"RECIBO CAJA MENOR", factura:"", razon:`Turnos: ${cant} a ${fP(vt).replace(" ","")}, ${q} de ${nMes(qm).toLowerCase()}`, valor:p.valor, turno:{cedula:ced, nombre:nom.toUpperCase(), cargo:cargo.toUpperCase(), cantidad:cant, q, mes:qm}};
+  if (tu) return {tipo:p.tipo, proveedor:"RECIBO CAJA MENOR", factura:"", razon:`Turnos: ${cant} a ${fP(vt).replace(" ","")}, ${q} de ${nMes(qm).toLowerCase()}`, valor:p.valor, turno:{doc:$("doc-ppt").checked?"PPT":"CC", cedula:ced, nombre:nom.toUpperCase(), cargo:cargo.toUpperCase(), cantidad:cant, q, mes:qm}};
   return {tipo:p.tipo, proveedor:comun("proveedor",p.proveedor.toUpperCase()), factura:p.sin?"":p.factura, razon:comun("razon",p.razon), valor:p.valor}; }
 function avisos(){ const p=leer(), f=$("fecha").value, t=$("tienda").value, w=[]; if (esTurno()) p.factura="";
   if (f && f<=hoy() && (new Date(hoy())-new Date(f))/864e5>62) w.push("La fecha es de hace más de dos meses. Revisa el mes y el año.");
