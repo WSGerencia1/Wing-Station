@@ -239,6 +239,7 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
 .tipos small{font-size:13px;font-weight:500;margin-top:2px;color:var(--mu)}
 .pesos{position:relative}.pesos::before{content:"$";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--mu)}
 .pesos input{padding-left:32px;font-size:22px;font-weight:800}
+.pesos input[readonly]{border-style:dashed;cursor:default}
 .hero b{font-size:clamp(30px,8vw,42px);white-space:nowrap}
 .kpis{grid-template-columns:1fr 1fr}
 .kpi b{font-size:21px;white-space:nowrap}
@@ -281,7 +282,11 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
       <input id="cargo" list="cargoList" maxlength="60" placeholder="Ej. Aux. de cocina">
       <datalist id="cargoList"><option value="AUX. DE COCINA"><option value="MESERO"><option value="MESERA"><option value="CAJERO"><option value="CAJERA"><option value="DOMICILIARIO"><option value="SERVICIOS GENERALES"></datalist>
       <label for="cantidad">Cantidad de turnos</label>
-      <input id="cantidad" type="text" inputmode="numeric" maxlength="2" placeholder="Ej. 4">
+      <input id="cantidad" type="text" inputmode="decimal" maxlength="5" placeholder="Ej. 9 o 9.5">
+      <p class="muted hint">Medio turno se escribe .5: nueve turnos y medio son 9.5.</p>
+      <label for="valorTurno">Valor de cada turno</label>
+      <div class="pesos"><input id="valorTurno" type="text" inputmode="numeric" maxlength="9" value="60.000"></div>
+      <p class="muted hint">Sugerido $ 60.000. Cámbialo si pagaste otro valor.</p>
       <label id="l-q">Quincena</label>
       <div class="seg tipos" id="s-q" role="radiogroup" aria-labelledby="l-q"><input type="radio" name="q" id="q-1" value="Q1"><label for="q-1">Q1<small>Del 1 al 15</small></label><input type="radio" name="q" id="q-2" value="Q2"><label for="q-2">Q2<small>Del 16 al fin de mes</small></label></div>
       <label for="qMes">Mes de la quincena</label>
@@ -379,15 +384,21 @@ const numero = v => Number(String(v).replace(/\D/g,"")) || 0;
 // Pago de turnos: pide los datos de la cuenta de cobro en vez de proveedor, factura y razón
 const esTurno = () => tipo()==="Gasto" && $("turno-si").checked;
 const RE_TURNO = /^\s*(pagos?\s+(de\s+)?(los\s+)?)?(\d+\s+)?turnos?(?![a-záéíóúñ])/i; // la misma del Apps Script
+const VALOR_TURNO = 60000; // sugerido; la tienda lo puede cambiar en cada pago
+const cantidad = () => { const v=$("cantidad").value; return /^\d{0,2}(\.\d{0,2})?$/.test(v) ? Number(v)||0 : 0; }; // con decimales: 9.5 son nueve turnos y medio
+const totalTurnos = () => Math.round(cantidad()*numero($("valorTurno").value));
+function calcular(){ if (!esTurno()) return; const n=totalTurnos(); $("valor").value = n ? miles(n) : ""; if (n) $("valor").classList.remove("err"); }
 const quincena = () => document.querySelector("input[name=q]:checked")?.value || "";
-function limpiarTurno(){ ["cedula","nombre","cargo","cantidad"].forEach(k=>$(k).value=""); document.querySelectorAll("input[name=q]").forEach(r=>r.checked=false); }
+function limpiarTurno(){ ["cedula","nombre","cargo","cantidad"].forEach(k=>$(k).value=""); $("valorTurno").value=miles(VALOR_TURNO); document.querySelectorAll("input[name=q]").forEach(r=>r.checked=false); }
 function pasarATurno(){ if (tipo()!=="Gasto" || esTurno() || !RE_TURNO.test($("razon").value)) return false; $("turno-si").checked=true; $("razon").value=""; ajustar(); return true; }
 function leer(){ return {tipo:tipo(), proveedor:$("proveedor").value.trim(), factura:$("factura").value.trim(), sin:sinFactura(), razon:$("razon").value.trim(), valor:numero($("valor").value)}; }
 function poner(p){ document.querySelectorAll("input[name=tipo]").forEach(r=>r.checked = r.value===p.tipo);
   ["proveedor","factura","razon"].forEach(k=>$(k).value=p[k]||""); ponerNA(!!p.sin); $("valor").value = p.valor ? miles(p.valor) : "";
   document.querySelectorAll(".err").forEach(e=>e.classList.remove("err")); ajustar(); }
 function ajustar(){ const t=tipo(), tu=esTurno(); $("cajaEsTurno").classList.toggle("hide", t!=="Gasto"); $("cajaTurno").classList.toggle("hide", !tu); $("cajaCompra").classList.toggle("hide", tu);
-  $("l-valor").textContent = tu ? "Total pagado" : "Valor"; $("btnSave").textContent = t ? "Guardar "+t.toLowerCase() : "Guardar"; }
+  // En los turnos el total se calcula solo; al volver a una compra el campo queda vacío
+  const v=$("valor"); if (v.readOnly && !tu) v.value=""; v.readOnly=tu; calcular();
+  $("l-valor").textContent = tu ? "Total pagado (se calcula solo)" : "Valor"; $("btnSave").textContent = t ? "Guardar "+t.toLowerCase() : "Guardar"; }
 
 function asignarTienda(){
   const pref = load(LS_PREF, {});
@@ -416,13 +427,13 @@ function validar(){ const f=$("fecha").value, tu=esTurno(), p=leer(), mal=[];
   const rev=(k,e)=>{ $(k).classList.toggle("err",e); if(e) mal.push($(k)); };
   rev("tienda",!$("tienda").value); rev("fecha",!f||f>hoy()); rev("s-tipo",!p.tipo);
   
-  const ced=$("cedula").value.replace(/\D/g,""), nom=$("nombre").value.trim().replace(/\s+/g," "), cargo=$("cargo").value.trim(), cant=numero($("cantidad").value), q=quincena(), qm=$("qMes").value;
-  if (tu){ rev("cedula",ced.length<5||ced.length>11); rev("nombre",!/\S+\s+\S+/.test(nom)); rev("cargo",!cargo); rev("cantidad",!cant); rev("s-q",!q); }
+  const ced=$("cedula").value.replace(/\D/g,""), nom=$("nombre").value.trim().replace(/\s+/g," "), cargo=$("cargo").value.trim(), cant=cantidad(), vt=numero($("valorTurno").value), q=quincena(), qm=$("qMes").value;
+  if (tu){ rev("cedula",ced.length<5||ced.length>11); rev("nombre",!/\S+\s+\S+/.test(nom)); rev("cargo",!cargo); rev("cantidad",!cant); rev("valorTurno",!vt); rev("s-q",!q); }
   else { rev("proveedor",!p.proveedor); rev("factura",!p.sin&&!p.factura); rev("razon",!p.razon); }
    rev("valor",!p.valor);
   if (mal.length){ const e=mal[0], el=e.classList.contains("seg")?e.querySelector("input"):e; el.focus({preventScroll:true}); el.scrollIntoView({block:"center"});
     toast(f>hoy() ? "La fecha no puede ser futura." : tu ? "Completa los campos marcados. El nombre va con apellido." : "Completa los campos marcados. Si no hay factura, pulsa «Sin factura»."); return null; }
-  if (tu) return {tipo:p.tipo, proveedor:"RECIBO CAJA MENOR", factura:"", razon:`Turnos: ${cant}, ${q} de ${nMes(qm).toLowerCase()}`, valor:p.valor, turno:{cedula:ced, nombre:nom.toUpperCase(), cargo:cargo.toUpperCase(), cantidad:cant, q, mes:qm}};
+  if (tu) return {tipo:p.tipo, proveedor:"RECIBO CAJA MENOR", factura:"", razon:`Turnos: ${cant} a ${fP(vt).replace(" ","")}, ${q} de ${nMes(qm).toLowerCase()}`, valor:p.valor, turno:{cedula:ced, nombre:nom.toUpperCase(), cargo:cargo.toUpperCase(), cantidad:cant, q, mes:qm}};
   return {tipo:p.tipo, proveedor:comun("proveedor",p.proveedor.toUpperCase()), factura:p.sin?"":p.factura, razon:comun("razon",p.razon), valor:p.valor}; }
 function avisos(){ const p=leer(), f=$("fecha").value, t=$("tienda").value, w=[]; if (esTurno()) p.factura="";
   if (f && f<=hoy() && (new Date(hoy())-new Date(f))/864e5>62) w.push("La fecha es de hace más de dos meses. Revisa el mes y el año.");
@@ -431,7 +442,7 @@ function avisos(){ const p=leer(), f=$("fecha").value, t=$("tienda").value, w=[]
     if (ig) w.push(`Esta factura ya está registrada: ${ig.tipo.toLowerCase()} por ${fP(ig.valor)} el ${fF(ig.fecha)}. Guárdala solo si es otra parte de la misma factura.`); }
   $("warns").innerHTML = w.map(x=>`<div class="msg warn">${esc(x)}</div>`).join(""); }
 
-function guardarBorrador(){ save(LS_BOR, {fecha:$("fecha").value, dia:hoy(), tienda:$("tienda").value, mov:leer()}); }
+function guardarBorrador(){ save(LS_BOR, {fecha:$("fecha").value, dia:hoy(), tienda:$("tienda").value, mov:{...leer(), ...(esTurno()?{valor:0}:{})}}); }
 $("naFactura").addEventListener("click", ()=>{ ponerNA(!sinFactura()); avisos(); guardarBorrador(); });
 // Puntos de miles mientras se escribe, sin mover el cursor. Los decimales pegados («15.000,50») se descartan.
 $("valor").addEventListener("input", ()=>{ const i=$("valor"), v=i.value.replace(/[.,]\d{1,2}$/, m=>i.value.length-m.length>3 && /[.,]/.test(i.value.slice(0,-m.length)) && m[0]!==i.value.slice(0,-m.length).match(/[.,]/)[0] ? "" : m);
@@ -443,7 +454,8 @@ $("vReg").addEventListener("input", e=>{ e.target.classList.remove("err"); e.tar
   ajustar(); avisos(); guardarBorrador(); });
 $("razon").addEventListener("change", ()=>{ if (pasarATurno()) $("cedula").focus(); });
 $("cedula").addEventListener("input", ()=>{ $("cedula").value=$("cedula").value.replace(/\D/g,""); });
-$("cantidad").addEventListener("input", ()=>{ $("cantidad").value=$("cantidad").value.replace(/\D/g,""); });
+$("cantidad").addEventListener("input", ()=>{ const v=$("cantidad").value.replace(/,/g,".").replace(/[^\d.]/g,""), i=v.indexOf("."); $("cantidad").value = i<0 ? v.slice(0,2) : v.slice(0,i).slice(0,2)+"."+v.slice(i+1).replace(/\./g,"").slice(0,2); calcular(); });
+$("valorTurno").addEventListener("input", ()=>{ const n=numero($("valorTurno").value); $("valorTurno").value = n ? miles(n) : ""; calcular(); });
 $("vReg").addEventListener("submit", e=>e.preventDefault());
 $("vReg").addEventListener("keydown", e=>{ if(e.key!=="Enter" || e.target.tagName!=="INPUT" || e.target.type==="radio") return; e.preventDefault();
   const ins=[...document.querySelectorAll("#vReg input:not(:disabled)")].filter(i=>i.offsetParent); (ins[ins.indexOf(e.target)+1]||$("btnSave")).focus(); });
