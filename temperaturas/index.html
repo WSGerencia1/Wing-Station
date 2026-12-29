@@ -134,11 +134,12 @@ const SYNC_URL="";
 const TIENDAS=["Aeropuerto","Cedritos","Calle 95","Colina","Pasadena","Chapinero","Normandía","Usaquén","Calle 85","Cajicá"];
 const TOMAS=["12:00 p.m.","4:00 p.m.","8:00 p.m."],HORAS=[12,16,20];
 /* [fila en el formato de Excel, nombre, mínimo, máximo]. Las freidoras llevan un solo número: solo se muestra la diferencia, sin alerta.
+   Mínimo null = sin límite inferior (congelación): se compara redondeado al grado, para que 0 °F (−17,8 °C) cumpla. Rangos: Resolución 2674 de 2013, arts. 18 y 28.
    Si cambia un rango, cambiarlo también en el Apps Script. */
 const FORMATO=[
  ["Producto cocinado",[[10,"Ala de pollo con hueso",80,90],[11,"Boneless Wings",80,85],[12,"Pechuga hamburguesa",80,85],[13,"Pechuga ensalada",80,85]]],
  ["Producto en frío",[[16,"Dip Blue Cheese",0,4],[17,"Dip Ranch",0,4],[18,"Dip Honey Mustard",0,4],[19,"Vegetales",0,4],[20,"Costilla en crudo",0,4],[21,"Ala en crudo",0,4],[22,"Pechuga en crudo",0,4]]],
- ["Equipos",[[26,"Freidora Alas #1",176],[27,"Freidora Alas #2",176],[28,"Freidora Apanados #3",176],[29,"Freidora Papa #4",176],[30,"Freidora #5",176],[31,"Refrigerador alas #1",0,4],[32,"Refrigerador papa #2",0,4],[33,"Congelador apanados #3",-18,-10],[34,"Refrigerador pechuga #4",0,4],[35,"Refrigerador piloto #5",0,4],[36,"Cuarto congelación",-18,-10],[37,"Cuarto refrigeración",0,4]]]
+ ["Equipos",[[26,"Freidora Alas #1",176],[27,"Freidora Alas #2",176],[28,"Freidora Apanados #3",176],[29,"Freidora Papa #4",176],[30,"Freidora #5",176],[31,"Refrigerador alas #1",0,4],[32,"Refrigerador papa #2",0,4],[33,"Congelador apanados #3",null,-18],[34,"Refrigerador pechuga #4",0,4],[35,"Refrigerador piloto #5",0,4],[36,"Cuarto congelación",null,-18],[37,"Cuarto refrigeración",0,4]]]
 ];
 /* Cómo se toma cada categoría. Fuentes: ICN (ave: parte más gruesa sin tocar hueso; empacados: entre dos paquetes; esperar unos 15 s; desinfectar),
    Penn State Extension (piezas delgadas: de lado), PNNL (no abrir la puerta seguido) y manual Frymaster FR2 (punta unos 7 cm bajo el aceite). */
@@ -180,7 +181,7 @@ const id=(f=dia)=>tienda+"|"+f;
 const marcas=(f=dia)=>({...(copia[id(f)]||{}),...(cola[id(f)]||{})});
 const val=(m,k)=>(m[k]||[""])[0];
 const nPend=()=>Object.values(cola).reduce((n,o)=>n+Object.keys(o).length,0);
-const rango=([,,a,b])=>b===undefined?`Debe estar en ${num(a)}°`:`Entre ${num(a)}° y ${num(b)}°`;
+const rango=([,,a,b])=>b===undefined?`Debe estar en ${num(a)}°`:a===null?`${num(b)}° o menos`:`Entre ${num(a)}° y ${num(b)}°`;
 /* Devuelve [estado, aviso]: ok, bad (fuera de rango), ref (freidora con diferencia) o "" */
 function revisar(f,v){
  if(v===""||v==="NA")return["",""];
@@ -189,6 +190,7 @@ function revisar(f,v){
   if(v===a)return["ok",""];
   return["ref",`${num(Math.round(Math.abs(v-a)*10)/10)}° por ${v<a?"debajo":"encima"} de ${num(a)}°`];
  }
+ if(a===null)return Math.round(v)>b?["bad",`Fuera de rango: ${num(Math.round((v-b)*10)/10)}° por encima del máximo`]:["ok",""];
  if(v<a)return["bad",`Fuera de rango: ${num(Math.round((a-v)*10)/10)}° por debajo del mínimo`];
  if(v>b)return["bad",`Fuera de rango: ${num(Math.round((v-b)*10)/10)}° por encima del máximo`];
  return["ok",""];
