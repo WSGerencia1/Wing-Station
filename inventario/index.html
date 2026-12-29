@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="cerrado">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -262,6 +262,19 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
 #faltan button.wide{margin-top:8px}
 #hXls a{display:inline-block;padding:8px 0;color:var(--ok);font-weight:700}
 @media(max-width:480px){.fila{grid-template-columns:minmax(0,1fr) 110px;padding:8px 4px}}
+/* Entrada con PIN de administración */
+.cerrado body>:not(header):not(#entrar),.cerrado header nav,.cerrado header .msg{display:none!important}
+html:not(.cerrado) #entrar{display:none}
+#entrar{max-width:420px;margin:28px auto;padding:22px;border:1px solid #c6e4e7;border-radius:20px;background:#fff;color:#12303a;box-shadow:0 2px 10px rgba(13,154,168,.08)}
+#entrar h2{margin:0 0 6px;font-size:21px}#entrar p{margin:0 0 16px;font-size:16px;line-height:1.4}
+#entrar label{display:block;margin:0 0 6px;font-size:16px;font-weight:700}
+#entrar input{width:100%;height:54px;box-sizing:border-box;padding:0 14px;border:2px solid #7fb9bf;border-radius:14px;background:#fff;color:#12303a;font:700 24px system-ui,sans-serif;letter-spacing:.3em}
+#entrar button{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:#08737e;color:#fff;font:700 18px system-ui,sans-serif;cursor:pointer}
+#entrar button:disabled{opacity:.6;cursor:default}
+#entrar #enterr{margin:10px 0 0;color:#c81e1e;font-weight:700}
+#entrar :focus-visible{outline:3px solid #0d9aa8;outline-offset:2px}
+@media(max-width:480px){#entrar{margin:18px 14px}}
+@media(prefers-color-scheme:dark){#entrar{background:#15292d;border-color:#27444a;color:#e8f6f7}#entrar input{background:#0d1b1e;border-color:#4d7d85;color:#e8f6f7}#entrar #enterr{color:#f87171}}
 </style>
 </head>
 <body>
@@ -273,6 +286,28 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
   </nav>
   <div id="prueba" class="msg warn hide" role="status">Versión de prueba: todavía no está conectada a Drive. Lo que guardes queda solo en este equipo.</div>
 </header>
+<form id="entrar"><h2>Solo administración</h2><p>El inventario de bodega se abre con el PIN de administración.</p>
+ <label for="epin">PIN</label><input id="epin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" autofocus>
+ <button type="submit">Entrar</button><p id="enterr" role="alert" hidden></p></form>
+<script>
+/* Pide el PIN cada vez que se abre. Aquí solo está su huella, la misma del portal: si cambia, cambiarla en los dos.
+   Evita que entren por curiosidad; no cifra los datos. */
+{
+const PIN={sal:'141ac33a7959af65e89e19a5df580117',n:2000000,h:'4824b10e13acce50c5d3b691b201a6fd2bff37d7fe863376cddfed9ffe16540f'};
+const hex=t=>new Uint8Array(t.match(/../g).map(x=>parseInt(x,16)));
+const f=document.getElementById('entrar'),c=document.getElementById('epin'),b=f.querySelector('button'),m=document.getElementById('enterr');
+f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;
+ m.hidden=true;b.disabled=true;b.textContent='Revisando el PIN…';let ok=false;
+ try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(c.value.trim()),'PBKDF2',false,['deriveBits']);
+  const d=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex(PIN.sal),iterations:PIN.n},k,256);
+  ok=[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')===PIN.h}catch(x){}
+ b.disabled=false;b.textContent='Entrar';c.value='';
+ if(ok){document.documentElement.classList.remove('cerrado');c.blur();scrollTo(0,0)}
+ else{m.textContent='El PIN no es correcto.';m.hidden=false;c.focus()}});
+/* Al volver atrás el navegador puede mostrar la página ya abierta: se cierra de nuevo. */
+addEventListener('pageshow',e=>{if(e.persisted)document.documentElement.classList.add('cerrado')});
+}
+</script>
 
 <main>
 <!-- ================= CONTEO ================= -->
