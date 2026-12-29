@@ -209,13 +209,13 @@ function libro_(mes, registros) {
   hojas.forEach((h, i) => {
     const n = i + 1;
     partes.push(['xl/worksheets/sheet' + n + '.xml', cab + h[1].xml], ['xl/worksheets/_rels/sheet' + n + '.xml.rels', rels([['drawing', '../drawings/drawing' + n + '.xml']])],
-      ['xl/drawings/drawing' + n + '.xml', cab + dibujo_(h[1].px)], ['xl/drawings/_rels/drawing' + n + '.xml.rels', rels([['image', '../media/logo.png']])]);
+      ['xl/drawings/drawing' + n + '.xml', cab + dibujo_(h[1].columnas)], ['xl/drawings/_rels/drawing' + n + '.xml.rels', rels([['image', '../media/logo.png']])]);
   });
   return partes;
 }
 
 // Cada combinación de letra, borde y alineación que se pide queda registrada una sola vez.
-// o: {n: negrita, c: centrado, w: ajustar texto, d: con decimales, m: entero con miles, f: franja, b: bordes [izq, der, arr, aba] con '', 'thin' o 'medium'}
+// o: {n: negrita, c: centrado, w: ajustar texto, d: con decimales, m: entero con miles, f: franja, t: texto blanco de la franja, b: bordes [izq, der, arr, aba] con '', 'thin' o 'medium'}
 function estilos_() {
   const lista = [], bordes = ['<border><left/><right/><top/><bottom/><diagonal/></border>'], idx = {};
   const indice = (l, x) => { const i = l.indexOf(x); return i >= 0 ? i : l.push(x) - 1; };
@@ -224,13 +224,13 @@ function estilos_() {
     if (k in idx) return idx[k];
     const lado = (n, t) => t ? '<' + n + ' style="' + t + '"><color auto="1"/></' + n + '>' : '<' + n + '/>', b = o.b || ['', '', '', ''];
     const bi = indice(bordes, '<border>' + lado('left', b[0]) + lado('right', b[1]) + lado('top', b[2]) + lado('bottom', b[3]) + '<diagonal/></border>');
-    lista.push('<xf numFmtId="' + (o.d ? 4 : o.m ? 3 : 0) + '" fontId="' + (o.n ? 1 : 0) + '" fillId="' + (o.f ? 2 : 0) + '" borderId="' + bi + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="' + (o.w ? 'top' : 'center') + '"' + (o.c ? ' horizontal="center"' : '') + (o.w ? ' wrapText="1"' : '') + '/></xf>');
+    lista.push('<xf numFmtId="' + (o.d ? 4 : o.m ? 3 : 0) + '" fontId="' + (o.t ? 3 : o.n ? 1 : 0) + '" fillId="' + (o.f ? 2 : 0) + '" borderId="' + bi + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="' + (o.w ? 'top' : 'center') + '"' + (o.c ? ' horizontal="center"' : '') + (o.w ? ' wrapText="1"' : '') + '/></xf>');
     return idx[k] = lista.length - 1;
   };
   // El estilo 0 es Calibri 11: Excel mide con él el ancho de las columnas.
   lista.push('<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"/>');
   const letra = n => '<font>' + (n ? '<b/>' : '') + '<sz val="9"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/></font>';
-  return { pedir: pedir, xml: () => '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3">' + letra(0) + letra(1) + letra(0).replace('"9"', '"11"') + '</fonts>' +
+  return { pedir: pedir, xml: () => '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4">' + letra(0) + letra(1) + letra(0).replace('"9"', '"11"') + letra(1).replace('"9"', '"16"').replace('FF000000', 'FFFFFFFF') + '</fonts>' +
     '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF' + FRANJA + '"/></patternFill></fill></fills>' +
     '<borders count="' + bordes.length + '">' + bordes.join('') + '</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="2" fillId="0" borderId="0"/></cellStyleXfs>' +
     '<cellXfs count="' + lista.length + '">' + lista.join('') + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' };
@@ -243,25 +243,29 @@ function col_(n) { let s = ''; for (; n > 0; n = Math.floor((n - 1) / 26)) s = S
 
 // La franja mide lo mismo que la tabla, hasta PX_FRANJA; si la tabla es más ancha sigue el color de fondo.
 function altoFranja_(px) { return Math.round(px * 520668 / 5038725); } // proporción que tiene en el formato de temperaturas
-function dibujo_(px) {
-  const a = 'http://schemas.openxmlformats.org/drawingml/2006/', ext = 'cx="' + px * 9525 + '" cy="' + altoFranja_(px) * 9525 + '"';
-  return '<xdr:wsDr xmlns:xdr="' + a + 'spreadsheetDrawing" xmlns:a="' + a + 'main"><xdr:oneCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext ' + ext + '/>' +
+// Se ancla a las celdas, como en ese formato, para que cierre justo con la tabla.
+function dibujo_(columnas) {
+  const a = 'http://schemas.openxmlformats.org/drawingml/2006/', punto = (n, c, f) => '<xdr:' + n + '><xdr:col>' + c + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + f + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:' + n + '>';
+  return '<xdr:wsDr xmlns:xdr="' + a + 'spreadsheetDrawing" xmlns:a="' + a + 'main"><xdr:twoCellAnchor>' + punto('from', 1, 0) + punto('to', columnas, 3) +
     '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Logo" descr="Wing Station"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
-    '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ' + ext + '/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>';
+    '<xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>';
 }
 
 // Hoja con el formato de temperaturas. Columnas: A margen, B producto, C unidad, D separación y desde E los datos.
-// h: {datos: [renglón 6, renglón 7], anchos: anchos en px desde E, lineas: [[línea, encabezados, filas: [producto, unidad, valores]]], nota, fijar}
+// h: {datos: renglones desde el 6, anchos: anchos en px desde E, lineas: [[línea, encabezados, filas: [producto, unidad, valores]]], nota, fijar}
 function hoja_(h, est) {
-  const anchos = [14, 230, 150, 32].concat(h.anchos), total = anchos.slice(1).reduce((a, b) => a + b, 0), px = Math.min(total, PX_FRANJA), ultima = anchos.length;
+  const anchos = [14, 230, 150, 32].concat(h.anchos), total = anchos.slice(1).reduce((a, b) => a + b, 0), ultima = anchos.length;
+  let px = 0, columnas = 1; // columnas que ocupa el logo
+  while (columnas < ultima && px + anchos[columnas] <= PX_FRANJA) px += anchos[columnas++];
   const filas = {}, altos = {}, unir = [], N = { n: 1 }, NC = { n: 1, c: 1 };
   const pon = (f, c, v, o) => { (filas[f] = filas[f] || {})[c] = [v, est.pedir(o)]; };
   // Recuadro: grueso por fuera y fino entre renglones; entre columnas solo si llevan datos.
   const caja = (f1, f2, c1, c2, f, c, interior) => [c === c1 ? 'medium' : interior, c === c2 ? 'medium' : interior, f === f1 ? 'medium' : 'thin', f === f2 ? 'medium' : 'thin'];
   for (let f = 1; f <= 3; f++) { altos[f] = altoFranja_(px) * 0.75 / 3; for (let c = 2; c <= ultima; c++) pon(f, c, '', { f: 1 }); }
+  pon(2, 2, '  WING STATION', { f: 1, t: 1 }); // queda detrás del logo: se lee donde el visor no muestra imágenes
   pon(4, 2, 'INVENTARIO DE BODEGA', NC); unir.push('B4:' + col_(ultima) + '4'); altos[4] = 18;
   h.datos.forEach((t, i) => pon(6 + i, 2, t, N));
-  let f = 9;
+  let f = 7 + h.datos.length;
   h.lineas.forEach(([linea, enc, items]) => {
     pon(f, 2, linea, N);
     enc.forEach((t, i) => pon(f, 5 + i, t, NC));
@@ -284,7 +288,7 @@ function hoja_(h, est) {
   const celda = (r, c, v) => { const a = ' r="' + col_(c) + r + '" s="' + v[1] + '"'; return v[0] === null || v[0] === '' || v[0] === undefined ? '<c' + a + '/>' : typeof v[0] === 'number' ? '<c' + a + '><v>' + v[0] + '</v></c>' : '<c' + a + ' t="inlineStr"><is><t xml:space="preserve">' + xml_(v[0]) + '</t></is></c>'; };
   let datos = '';
   for (let r = 1; r <= f; r++) datos += '<row r="' + r + '" ht="' + (altos[r] || ALTO) + '" customHeight="1">' + Object.keys(filas[r] || {}).map(Number).sort((a, b) => a - b).map(c => celda(r, c, filas[r][c])).join('') + '</row>';
-  return { px: px, xml: '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
+  return { columnas: columnas, xml: '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
     '<sheetViews><sheetView showGridLines="0" workbookViewId="0">' + (h.fijar ? '<pane xSplit="4" topLeftCell="E1" activePane="topRight" state="frozen"/>' : '') + '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="' + ALTO + '"/>' +
     '<cols>' + anchos.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (w / 7).toFixed(2) + '" customWidth="1"/>').join('') + '</cols><sheetData>' + datos + '</sheetData>' +
     '<mergeCells count="' + unir.length + '">' + unir.map(u => '<mergeCell ref="' + u + '"/>').join('') + '</mergeCells><pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
@@ -301,7 +305,7 @@ function porLinea_(items) {
 function hojaConteo_(r, est) {
   const conDetalle = r.items.some(x => textoDetalle_(x[4]));
   return hoja_({
-    datos: ['FECHA   ' + r.fecha.split('-').reverse().join('/'), 'RESPONSABLE   ' + r.resp],
+    datos: ['FECHA   ' + r.fecha.split('-').reverse().join('/'), 'BODEGA   Planta', 'RESPONSABLE   ' + r.resp],
     anchos: conDetalle ? [90, 340] : [130],
     lineas: porLinea_(r.items).map(([l, xs]) => { const d = xs.some(x => textoDetalle_(x[4])); return [l, d ? ['CANTIDAD', 'DETALLE DE PAQUETES'] : ['CANTIDAD'], xs.map(x => [x[1], x[2], d ? [x[3], textoDetalle_(x[4])] : [x[3]]])]; }),
     nota: r.nota || ''
