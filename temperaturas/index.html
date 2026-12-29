@@ -74,6 +74,16 @@ textarea{width:100%;min-height:92px;margin-top:8px;border:2px solid var(--bd);bo
 .nov{list-style:none;margin:8px 0 0;padding:0}.nov li{padding:9px 0;border-bottom:1px solid var(--bd);font-size:16px}.nov li:last-child{border:0}.nov b{color:var(--bad)}
 .pide{color:var(--bad);font-weight:700}
 .enl{display:inline-flex;align-items:center;margin-top:12px;text-decoration:none}
+.como{background:var(--ch);border-radius:12px;padding:10px 12px;margin:8px 0 2px;color:var(--tx)}.como+.como{margin-top:8px}
+#ayuda summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:-8px 0;font-size:17px;font-weight:700;cursor:pointer;list-style:none}
+#ayuda summary::-webkit-details-marker{display:none}
+#ayuda summary::after{content:"";width:9px;height:9px;flex:none;border:solid var(--ac);border-width:0 3px 3px 0;transform:rotate(45deg)}#ayuda[open] summary::after{transform:rotate(225deg)}
+.conv{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;margin:14px 0}
+.conv input{width:130px;height:50px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:700 21px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 12px}
+.conv output{font-size:22px;font-weight:700;line-height:50px;color:var(--ok)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:14px}
+.tabs table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tabs caption{text-align:left;font-weight:700;padding-bottom:4px}
+.tabs th,.tabs td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--bd);font-size:16px}.tabs th{font-size:14px;color:var(--mu)}.tabs td:last-child{font-weight:700}
 #hora{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--wa-l);border-color:var(--wa);font-weight:700}
 #hora span{flex:1 1 220px}#hora .sec{border-color:var(--wa);background:var(--card);color:var(--wa)}
 nav .falta small{color:var(--wa)}
@@ -107,6 +117,10 @@ p{margin:0;color:var(--mu);font-size:15px}
   <div class="card" id="hora" role="alert" hidden><span></span><button class="sec" type="button"></button></div>
   <nav aria-label="Toma" id="tomas"></nav>
   <p style="text-align:center;font-weight:700">Registra todas las temperaturas en grados centígrados (°C)</p>
+  <details class="card" id="ayuda"><summary>¿El equipo marca en Fahrenheit (°F)?</summary>
+   <div class="conv"><div><label for="gf">Lo que marca, en °F</label><input id="gf" type="text" inputmode="decimal" autocomplete="off" maxlength="6"></div><output id="gc" for="gf">= … °C</output></div>
+   <p>Registra solo el valor en °C. Ojo: 176 °F son 80 °C; una freidora a 176 °C marca unos 349 °F.</p>
+   <div class="tabs" id="tabs"></div></details>
   <div id="lista" style="display:grid;gap:14px"></div>
   <section class="card"><h2>Observaciones</h2><p id="pide"></p>
    <textarea id="obs" maxlength="1000" aria-label="Observaciones del día" placeholder="Qué pasó y qué se hizo para corregirlo"></textarea></section>
@@ -126,6 +140,15 @@ const FORMATO=[
  ["Producto en frío",[[16,"Dip Blue Cheese",0,4],[17,"Dip Ranch",0,4],[18,"Dip Honey Mustard",0,4],[19,"Vegetales",0,4],[20,"Costilla en crudo",0,4],[21,"Ala en crudo",0,4],[22,"Pechuga en crudo",0,4]]],
  ["Equipos",[[26,"Freidora Alas #1",176],[27,"Freidora Alas #2",176],[28,"Freidora Apanados #3",176],[29,"Freidora Papa #4",176],[30,"Freidora #5",176],[31,"Refrigerador alas #1",0,4],[32,"Refrigerador papa #2",0,4],[33,"Congelador apanados #3",-18,-10],[34,"Refrigerador pechuga #4",0,4],[35,"Refrigerador piloto #5",0,4],[36,"Cuarto congelación",-18,-10],[37,"Cuarto refrigeración",0,4]]]
 ];
+/* Cómo se toma cada categoría. Fuentes: ICN (ave: parte más gruesa sin tocar hueso; empacados: entre dos paquetes; esperar unos 15 s; desinfectar),
+   Penn State Extension (piezas delgadas: de lado), PNNL (no abrir la puerta seguido) y manual Frymaster FR2 (punta unos 7 cm bajo el aceite). */
+const COMO=[
+ ["Al terminar la cocción, mete la punta del termómetro en la parte más gruesa, sin tocar hueso. Si la pieza es delgada, éntralo de lado. Espera unos 15 segundos a que el número quede quieto."],
+ ["<b>Empacado:</b> pon el termómetro entre dos paquetes, sin perforarlos. <b>Dips y producto abierto:</b> mete la punta en el centro. Espera unos 15 segundos.","Limpia y desinfecta el termómetro antes de cada producto, sobre todo después de tocar crudos."],
+ ["<b>Refrigeradores, congeladores y cuartos:</b> lee el termómetro que está adentro apenas abras, sin dejar la puerta abierta.","<b>Freidoras:</b> espera a que el aceite llegue a su temperatura y lee la pantalla. Si no tiene, usa un termómetro para aceite con la punta unos 7 cm bajo la superficie, sin tocar el fondo."]
+];
+/* Tabla de ayuda: valores en °C; los °F se calculan */
+const TABLA=[["Congelación",[-28,-25,-22,-18,-15,-12,-10]],["Refrigeración",[0,1,2,3,4,5,7]],["Cocinados",[75,78,80,82,85,88,90]],["Freidoras",[165,170,173,176,177,180,185]]];
 const FILAS=Object.fromEntries(FORMATO.flatMap(([,f])=>f.map(x=>[x[0],x])));
 const DIAS=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const $=id=>document.getElementById(id);
@@ -232,7 +255,7 @@ function pintar(){
  $("nota").textContent=fija?`🔒 Este equipo está asignado a ${tienda}.`:"Este equipo quedará asignado a la sucursal al guardar el primer dato.";
  const sem=lunesDe(dia);$("sem").textContent=corta(sem)+" al "+corta(mas(sem,6));$("sig").disabled=mas(sem,7)>hoy();
  const m=marcas();
- $("lista").innerHTML=FORMATO.map(([sec,filas],i)=>`<section class="card"><h2>${sec}<span id="cs${i}"></span></h2>`+filas.map(f=>{
+ $("lista").innerHTML=FORMATO.map(([sec,filas],i)=>`<section class="card"><h2>${sec}<span id="cs${i}"></span></h2>`+COMO[i].map(t=>`<p class="como">${t}</p>`).join("")+filas.map(f=>{
   const k=f[0]+"."+toma,v=val(m,k),frio=f[3]!==undefined&&f[3]<=4;
   return `<div class="it" data-k="${k}"><div class="n">${f[1]}<small>${rango(f)}</small></div><div class="c">`+
    (frio?`<button type="button" data-s="${k}" aria-label="Cambiar signo de ${f[1]}">±</button>`:"")+
@@ -283,10 +306,11 @@ function leerNumero(k,txt){
  if(n>0&&(signo[k]===-1||signo[k]===undefined&&f[3]<0))n=-n;
  return Math.abs(n)>250||n<-60?null:n||0;
 }
+const aC=f=>Math.round((f-32)*50/9)/10||0;
 function alEscribir(e){
  const k=e.target.dataset.i;if(!k)return;
  const n=leerNumero(k,e.target.value);
- if(n===null&&!/^[-−]?$/.test(e.target.value.trim())){malos[k]="No se guardó: escribe solo el número, por ejemplo 3,5";if(val(marcas(),k)!=="")anotar(k,"");pintarFila(k);return}
+ if(n===null&&!/^[-−]?$/.test(e.target.value.trim())){const x=+e.target.value.trim().replace(",",".");malos[k]=x>250&&x<=500?`No se guardó: ${num(x)} parece estar en °F. Serían ${num(aC(x))} °C.`:"No se guardó: escribe solo el número, por ejemplo 3,5";if(val(marcas(),k)!=="")anotar(k,"");pintarFila(k);return}
  delete malos[k];if(n===null)return;
  anotar(k,n);pintarFila(k);
 }
@@ -319,6 +343,8 @@ $("reint").onclick=()=>nPend()?enviar():cargar();
 $("lista").addEventListener("input",alEscribir);
 $("lista").addEventListener("focusout",alSalir);
 $("lista").addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.dataset.i)return;e.preventDefault();const l=[...document.querySelectorAll("[data-i]:not(:disabled)")],s=l[l.indexOf(e.target)+1];s?s.focus():e.target.blur()});
+$("tabs").innerHTML=TABLA.map(([n,v])=>`<table><caption>${n}</caption><tr><th scope="col">°F</th><th scope="col">°C</th></tr>${v.map(c=>`<tr><td>${num(Math.round(c*9/5+32)||0)}</td><td>${num(c)}</td></tr>`).join("")}</table>`).join("");
+$("gf").addEventListener("input",e=>{const t=e.target.value.trim().replace(/[−–]/g,"-").replace(",",".");$("gc").textContent=/^-?\d+(\.\d*)?$/.test(t)?`= ${num(aC(+t))} °C`:"= … °C"});
 $("obs").addEventListener("input",e=>anotar("obs",e.target.value));
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
