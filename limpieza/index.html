@@ -92,8 +92,8 @@ p{margin:0;color:var(--mu);font-size:15px}
  <div id="cuerpo" style="display:grid;gap:14px">
   <nav aria-label="Formato"><button class="sec" type="button" data-h="A">Área y empleados</button><button class="sec" type="button" data-h="E">Equipos</button></nav>
   <div id="lista" style="display:grid;gap:14px"></div>
-  <section class="card"><h2>Excel de la semana</h2><p>Se guarda solo en la carpeta de la tienda en Drive. También puedes bajar una copia aquí.</p>
-   <div class="desc"><button class="sec" type="button" data-d="A">Descargar área y empleados</button><button class="sec" type="button" data-d="E">Descargar equipos</button></div></section>
+  <section class="card"><h2>Excel del día</h2><p>Un archivo por día, con una hoja para área y empleados y otra para equipos. Se guarda solo en la carpeta de la tienda en Drive. También puedes bajar una copia aquí.</p>
+   <div class="desc"><button class="sec" id="bajar" type="button" data-d="dia">Descargar el día</button></div></section>
   <div class="card" id="estado" role="status"><i></i><span></span><button class="sec" id="reint" type="button" hidden>Reintentar</button></div>
  </div>
 </main>
@@ -151,6 +151,7 @@ function pintar(){
     Array.from({length:n===3?3:1},(_,i)=>{const k=`${hoja}${r}.${n==="s"?0:dia}.${i}`;
      return `<div class="v" role="group" aria-label="${nom}${n===3?", "+(i+1)+".ª vez":""}">${n===3?`<span>${i+1}.ª</span>`:""}`+
       ["ok","no","na"].map(x=>`<button type="button" data-k="${k}" data-v="${x}" aria-pressed="${v(k)===x}">${tx[x]}</button>`).join("")+"</div>"}).join("")+"</div></div>"}).join("")+"</section>"}).join("");
+ if(!$("bajar").disabled)$("bajar").textContent="Descargar "+DIAS[dia].toLowerCase()+" "+corta(mas(sem,dia));
  pintarEstado();
 }
 function pintarEstado(){
@@ -204,11 +205,11 @@ async function descargar(b){
  const t=b.textContent;b.disabled=true;b.textContent="Preparando…";
  try{
   await enviar();
-  const j=await pedir(q({accion:"archivo",tienda,semana:sem,hoja:b.dataset.d}));
+  const j=await pedir(q({accion:"archivo",tienda,semana:sem,dia}));
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(j.base64),c=>c.charCodeAt(0))],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
   a.download=j.nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
  }catch(e){error=e.message;pintarEstado()}
- b.disabled=false;b.textContent=t;
+ b.disabled=false;b.textContent=t;pintar();
 }
 $("tienda").innerHTML='<option value="">Elige…</option>'+TIENDAS.map(t=>`<option>${t}</option>`).join("");
 $("tienda").onchange=e=>{tienda=e.target.value;prefs={tienda,fija:false};poner("limpieza.prefs.v1",prefs);pintar();cargar()};
