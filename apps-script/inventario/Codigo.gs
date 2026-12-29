@@ -5,7 +5,7 @@
  * Un archivo de Excel por mes: la hoja «Resumen» compara los conteos del mes y cada conteo tiene su propia hoja.
  * Los datos viven en la subcarpeta «Datos de la app (no borrar)» y el Excel se vuelve a escribir con cada cambio:
  * lo que se edite a mano dentro del Excel se pierde en el siguiente guardado. Para cambiar un conteo, usar Corregir en la app.
- * El Excel lleva el formato de «Formato Temperatura WS.xlsx».
+ * El Excel lleva el mismo formato que los de las otras apps (Limpieza y desinfección, Recepción, Caja menor).
  *
  * Primera vez: ejecutar «configurar» (da los permisos y crea las carpetas) y luego
  *   Implementar › Nueva implementación › Aplicación web
@@ -183,9 +183,12 @@ function carpetaDatos_() {
 }
 
 /* ---------- Libro de Excel ---------- */
-// Mismo formato que «Formato Temperatura WS.xlsx»: franja con el logo, Calibri 9 en negro, un recuadro por línea con
-// borde grueso por fuera y fino por dentro, los datos en otro recuadro a la derecha y las observaciones al final.
-const ALTO = 12, FRANJA = '154753', PX_FRANJA = 850;
+// Mismo formato que el Excel de Limpieza y desinfección: franja con el logo, título, encabezados en verde petróleo,
+// una fila clara por línea de productos, filas alternadas y, en naranja, lo que quedó sin contar.
+const PETROLEO = '154753', CLARO = 'E6EFF1', BLANCO = 'FFFFFF', ALTERNO = 'F4F6F7', NARANJA = 'FFF4E0', BORDE = 'CFDDE1';
+// Letras Arial: [negrita, color, tamaño]
+const LETRAS = { texto: [0, '1A2B2E', 10], titulo: [1, PETROLEO, 14], encabezado: [1, BLANCO, 10], linea: [1, PETROLEO, 10], nota: [0, '4D6C75', 9], franja: [0, BLANCO, 10] };
+const LOGO_PX = [354, 70], DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
 // Arma los archivos internos de un .xlsx: [ruta, contenido]. El logo va en base64.
 function libro_(mes, registros) {
@@ -209,30 +212,29 @@ function libro_(mes, registros) {
   hojas.forEach((h, i) => {
     const n = i + 1;
     partes.push(['xl/worksheets/sheet' + n + '.xml', cab + h[1].xml], ['xl/worksheets/_rels/sheet' + n + '.xml.rels', rels([['drawing', '../drawings/drawing' + n + '.xml']])],
-      ['xl/drawings/drawing' + n + '.xml', cab + dibujo_(h[1].columnas)], ['xl/drawings/_rels/drawing' + n + '.xml.rels', rels([['image', '../media/logo.png']])]);
+      ['xl/drawings/drawing' + n + '.xml', cab + dibujo_(h[1].anchos)], ['xl/drawings/_rels/drawing' + n + '.xml.rels', rels([['image', '../media/logo.png']])]);
   });
   return partes;
 }
 
-// Cada combinación de letra, borde y alineación que se pide queda registrada una sola vez.
-// o: {n: negrita, c: centrado, w: ajustar texto, d: con decimales, m: entero con miles, f: franja, t: texto blanco de la franja, b: bordes [izq, der, arr, aba] con '', 'thin' o 'medium'}
+// Cada combinación que se pide queda registrada una sola vez.
+// o: {l: letra de LETRAS, f: color de fondo, b: con borde, h: 'left' o 'center', w: ajustar texto, n: formato de número}
 function estilos_() {
-  const lista = [], bordes = ['<border><left/><right/><top/><bottom/><diagonal/></border>'], idx = {};
-  const indice = (l, x) => { const i = l.indexOf(x); return i >= 0 ? i : l.push(x) - 1; };
+  // El estilo 0 es Calibri 11: Excel mide con él el ancho de las columnas.
+  const lista = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'], letras = Object.keys(LETRAS), fondos = [], idx = {};
   const pedir = o => {
     const k = JSON.stringify(o);
     if (k in idx) return idx[k];
-    const lado = (n, t) => t ? '<' + n + ' style="' + t + '"><color auto="1"/></' + n + '>' : '<' + n + '/>', b = o.b || ['', '', '', ''];
-    const bi = indice(bordes, '<border>' + lado('left', b[0]) + lado('right', b[1]) + lado('top', b[2]) + lado('bottom', b[3]) + '<diagonal/></border>');
-    lista.push('<xf numFmtId="' + (o.d ? 4 : o.m ? 3 : 0) + '" fontId="' + (o.t ? 3 : o.n ? 1 : 0) + '" fillId="' + (o.f ? 2 : 0) + '" borderId="' + bi + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="' + (o.w ? 'top' : 'center') + '"' + (o.c ? ' horizontal="center"' : '') + (o.w ? ' wrapText="1"' : '') + '/></xf>');
+    if (o.f && fondos.indexOf(o.f) < 0) fondos.push(o.f);
+    lista.push('<xf numFmtId="' + (o.n || 0) + '" fontId="' + (letras.indexOf(o.l) + 1) + '" fillId="' + (o.f ? fondos.indexOf(o.f) + 2 : 0) + '" borderId="' + (o.b ? 1 : 0) + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">' +
+      '<alignment horizontal="' + (o.h || 'left') + '" vertical="center"' + (o.w ? ' wrapText="1"' : '') + '/></xf>');
     return idx[k] = lista.length - 1;
   };
-  // El estilo 0 es Calibri 11: Excel mide con él el ancho de las columnas.
-  lista.push('<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"/>');
-  const letra = n => '<font>' + (n ? '<b/>' : '') + '<sz val="9"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/></font>';
-  return { pedir: pedir, xml: () => '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4">' + letra(0) + letra(1) + letra(0).replace('"9"', '"11"') + letra(1).replace('"9"', '"16"').replace('FF000000', 'FFFFFFFF') + '</fonts>' +
-    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF' + FRANJA + '"/></patternFill></fill></fills>' +
-    '<borders count="' + bordes.length + '">' + bordes.join('') + '</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="2" fillId="0" borderId="0"/></cellStyleXfs>' +
+  const color = c => 'rgb="FF' + c + '"/>', lado = n => '<' + n + ' style="thin"><color ' + color(BORDE) + '</' + n + '>';
+  return { pedir: pedir, xml: () => '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="' + (letras.length + 1) + '"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font>' +
+    letras.map(k => '<font>' + (LETRAS[k][0] ? '<b/>' : '') + '<sz val="' + LETRAS[k][2] + '"/><color ' + color(LETRAS[k][1]) + '<name val="Arial"/><family val="2"/></font>').join('') + '</fonts>' +
+    '<fills count="' + (fondos.length + 2) + '"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fondos.map(c => '<fill><patternFill patternType="solid"><fgColor ' + color(c) + '</patternFill></fill>').join('') + '</fills>' +
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + ['left', 'right', 'top', 'bottom'].map(lado).join('') + '<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
     '<cellXfs count="' + lista.length + '">' + lista.join('') + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' };
 }
 
@@ -241,58 +243,47 @@ function xml_(v) {
 }
 function col_(n) { let s = ''; for (; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; }
 
-// La franja mide lo mismo que la tabla, hasta PX_FRANJA; si la tabla es más ancha sigue el color de fondo.
-function altoFranja_(px) { return Math.round(px * 520668 / 5038725); } // proporción que tiene en el formato de temperaturas
-// Se ancla a las celdas, como en ese formato, para que cierre justo con la tabla.
-function dibujo_(columnas) {
-  const a = 'http://schemas.openxmlformats.org/drawingml/2006/', punto = (n, c, f) => '<xdr:' + n + '><xdr:col>' + c + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + f + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:' + n + '>';
-  return '<xdr:wsDr xmlns:xdr="' + a + 'spreadsheetDrawing" xmlns:a="' + a + 'main"><xdr:twoCellAnchor>' + punto('from', 1, 0) + punto('to', columnas, 3) +
-    '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Logo" descr="Wing Station"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
-    '<xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>';
+// El logo va en el centro de la franja, sin deformarlo.
+function pxColumna_(w) { return Math.floor(w * 7 + 5); }
+function dibujo_(anchos) {
+  const a = 'http://schemas.openxmlformats.org/drawingml/2006/', px = anchos.map(pxColumna_);
+  let x = Math.max(0, Math.round((px.reduce((t, w) => t + w, 0) - LOGO_PX[0]) / 2)), c = 0;
+  while (c < px.length - 1 && x >= px[c]) x -= px[c++];
+  return '<xdr:wsDr xmlns:xdr="' + a + 'spreadsheetDrawing" xmlns:a="' + a + 'main"><xdr:oneCellAnchor><xdr:from><xdr:col>' + c + '</xdr:col><xdr:colOff>' + x * 9525 + '</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>47625</xdr:rowOff></xdr:from>' +
+    '<xdr:ext cx="' + LOGO_PX[0] * 9525 + '" cy="' + LOGO_PX[1] * 9525 + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Logo" descr="Wing Station"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
+    '<xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>';
 }
 
-// Hoja con el formato de temperaturas. Columnas: A margen, B producto, C unidad, D separación y desde E los datos.
-// h: {datos: renglones desde el 6, anchos: anchos en px desde E, lineas: [[línea, encabezados, filas: [producto, unidad, valores]]], nota, fijar}
+// h: {titulo, detalle, encabezados, anchos, lineas: [[línea, filas: [valores]]], total, nota, pie}
+// En las filas, null es un producto que quedó sin contar (naranja) y '' uno que no estaba en la lista de ese conteo.
 function hoja_(h, est) {
-  const anchos = [14, 230, 150, 32].concat(h.anchos), total = anchos.slice(1).reduce((a, b) => a + b, 0), ultima = anchos.length;
-  let px = 0, columnas = 1; // columnas que ocupa el logo
-  while (columnas < ultima && px + anchos[columnas] <= PX_FRANJA) px += anchos[columnas++];
-  const filas = {}, altos = {}, unir = [], N = { n: 1 }, NC = { n: 1, c: 1 };
-  const pon = (f, c, v, o) => { (filas[f] = filas[f] || {})[c] = [v, est.pedir(o)]; };
-  // Recuadro: grueso por fuera y fino entre renglones; entre columnas solo si llevan datos.
-  const caja = (f1, f2, c1, c2, f, c, interior) => [c === c1 ? 'medium' : interior, c === c2 ? 'medium' : interior, f === f1 ? 'medium' : 'thin', f === f2 ? 'medium' : 'thin'];
-  for (let f = 1; f <= 3; f++) { altos[f] = altoFranja_(px) * 0.75 / 3; for (let c = 2; c <= ultima; c++) pon(f, c, '', { f: 1 }); }
-  pon(2, 2, '  WING STATION', { f: 1, t: 1 }); // queda detrás del logo: se lee donde el visor no muestra imágenes
-  pon(4, 2, 'INVENTARIO DE BODEGA', NC); unir.push('B4:' + col_(ultima) + '4'); altos[4] = 18;
-  h.datos.forEach((t, i) => pon(6 + i, 2, t, N));
-  let f = 7 + h.datos.length;
-  h.lineas.forEach(([linea, enc, items]) => {
-    pon(f, 2, linea, N);
-    enc.forEach((t, i) => pon(f, 5 + i, t, NC));
-    const f1 = f + 1, f2 = f + items.length, c2 = 4 + enc.length;
-    items.forEach((x, k) => {
-      const r = f1 + k;
-      pon(r, 2, x[0], { n: 1, b: caja(f1, f2, 2, 3, r, 2, '') });
-      pon(r, 3, '(' + x[1] + ')', { n: 1, b: caja(f1, f2, 2, 3, r, 3, '') });
-      enc.forEach((t, i) => { const v = x[2][i], o = { b: caja(f1, f2, 5, c2, r, 5 + i, 'thin'), c: 1 }; if (typeof v === 'number') o[Number.isInteger(v) ? 'm' : 'd'] = 1; pon(r, 5 + i, v, o); });
-    });
-    f = f2 + 2;
+  const n = h.anchos.length, filas = [], unir = [];
+  const fila = (alto, celdas) => { filas.push([alto, celdas]); return filas.length; };
+  // Texto en la primera columna y el mismo fondo hasta el final de la tabla.
+  const ancha = (alto, v, o) => { const f = fila(alto, h.anchos.map((w, i) => [i ? '' : v, o])); unir.push('A' + f + ':' + col_(n) + f); };
+  const renglones = (t, w) => Math.ceil(String(t).length / w) || 1, total = h.anchos.reduce((a, b) => a + b, 0);
+  ancha(60, 'WING STATION', { l: 'franja', f: PETROLEO, h: 'center' }); // queda detrás del logo: se lee donde el visor no muestra imágenes
+  fila(27, [[h.titulo, { l: 'titulo' }]]);
+  ancha(20, h.detalle, { l: 'nota', f: CLARO });
+  fila(24, h.encabezados.map(t => [t, { l: 'encabezado', f: PETROLEO, b: 1, h: 'center' }]));
+  h.lineas.forEach(([linea, items]) => {
+    ancha(20, linea, { l: 'linea', f: CLARO, b: 1 });
+    items.forEach((x, k) => fila(Math.max(21, 8 + 13 * Math.max.apply(null, x.map((v, i) => typeof v === 'string' ? renglones(v, h.anchos[i]) : 1))), x.map((v, i) => {
+      const o = { l: 'texto', f: v === null ? NARANJA : k % 2 ? ALTERNO : BLANCO, b: 1, h: i ? 'center' : 'left', w: 1 };
+      if (typeof v === 'number') o.n = Number.isInteger(v) ? 3 : 4;
+      return [v, o];
+    })));
   });
-  pon(f, 2, 'LAS CANTIDADES ESTÁN EN LA UNIDAD DE CADA PRODUCTO. EN BLANCO: SIN CONTAR.', N);
-  if (h.nota !== undefined) {
-    f += 2;
-    for (let r = f; r <= f + 2; r++) for (let c = 2; c <= ultima; c++) pon(r, c, r === f && c === 2 ? 'OBSERVACIONES' + (h.nota ? ': ' + h.nota : '') : '', { w: 1, b: [c === 2 ? 'medium' : '', c === ultima ? 'medium' : '', r === f ? 'medium' : '', r === f + 2 ? 'medium' : ''] });
-    unir.push('B' + f + ':' + col_(ultima) + (f + 2)); altos[f] = altos[f + 1] = altos[f + 2] = 18;
-    f += 2;
-  }
-  const celda = (r, c, v) => { const a = ' r="' + col_(c) + r + '" s="' + v[1] + '"'; return v[0] === null || v[0] === '' || v[0] === undefined ? '<c' + a + '/>' : typeof v[0] === 'number' ? '<c' + a + '><v>' + v[0] + '</v></c>' : '<c' + a + ' t="inlineStr"><is><t xml:space="preserve">' + xml_(v[0]) + '</t></is></c>'; };
-  let datos = '';
-  for (let r = 1; r <= f; r++) datos += '<row r="' + r + '" ht="' + (altos[r] || ALTO) + '" customHeight="1">' + Object.keys(filas[r] || {}).map(Number).sort((a, b) => a - b).map(c => celda(r, c, filas[r][c])).join('') + '</row>';
-  return { columnas: columnas, xml: '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
-    '<sheetViews><sheetView showGridLines="0" workbookViewId="0">' + (h.fijar ? '<pane xSplit="4" topLeftCell="E1" activePane="topRight" state="frozen"/>' : '') + '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="' + ALTO + '"/>' +
-    '<cols>' + anchos.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (w / 7).toFixed(2) + '" customWidth="1"/>').join('') + '</cols><sheetData>' + datos + '</sheetData>' +
-    '<mergeCells count="' + unir.length + '">' + unir.map(u => '<mergeCell ref="' + u + '"/>').join('') + '</mergeCells><pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
-    '<pageSetup orientation="' + (total > 900 ? 'landscape' : 'portrait') + '" fitToWidth="1" fitToHeight="0"/><drawing r:id="rId1"/></worksheet>' };
+  ancha(21, h.total, { l: 'linea', f: CLARO, b: 1 });
+  if (h.nota) ancha(8 + 13 * renglones('Observaciones: ' + h.nota, total), 'Observaciones: ' + h.nota, { l: 'texto', b: 1, w: 1 });
+  fila(15, [[h.pie, { l: 'nota' }]]);
+  const celda = (f, c, v, o) => { const a = ' r="' + col_(c) + f + '" s="' + est.pedir(o) + '"'; return v === null || v === '' ? '<c' + a + '/>' : typeof v === 'number' ? '<c' + a + '><v>' + v + '</v></c>' : '<c' + a + ' t="inlineStr"><is><t xml:space="preserve">' + xml_(v) + '</t></is></c>'; };
+  return { anchos: h.anchos, xml: '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="FF' + PETROLEO + '"/><pageSetUpPr fitToPage="1"/></sheetPr>' +
+    '<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>' +
+    '<cols>' + h.anchos.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' +
+    filas.map((x, i) => '<row r="' + (i + 1) + '" ht="' + x[0] + '" customHeight="1">' + x[1].map((y, c) => celda(i + 1, c + 1, y[0], y[1])).join('') + '</row>').join('') + '</sheetData>' +
+    '<mergeCells count="' + unir.length + '">' + unir.map(u => '<mergeCell ref="' + u + '"/>').join('') + '</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+    '<pageSetup orientation="' + (total > 130 ? 'landscape' : 'portrait') + '" fitToWidth="1" fitToHeight="0"/><drawing r:id="rId1"/></worksheet>' };
 }
 
 // Agrupa los productos por línea, en el orden en que vienen.
@@ -302,13 +293,20 @@ function porLinea_(items) {
   return g;
 }
 
+function titulo_(t) { return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase().replace(/^b\b/, 'B'); }
+const PIE = 'Cantidades en la unidad de cada producto   ·   En naranja: quedó sin contar';
+
 function hojaConteo_(r, est) {
-  const conDetalle = r.items.some(x => textoDetalle_(x[4]));
+  const p = r.fecha.split('-').map(Number), dia = DIAS[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+  const conDetalle = r.items.some(x => textoDetalle_(x[4])), contados = r.items.filter(x => x[3] !== null).length;
   return hoja_({
-    datos: ['FECHA   ' + r.fecha.split('-').reverse().join('/'), 'BODEGA   Planta', 'RESPONSABLE   ' + r.resp],
-    anchos: conDetalle ? [90, 340] : [130],
-    lineas: porLinea_(r.items).map(([l, xs]) => { const d = xs.some(x => textoDetalle_(x[4])); return [l, d ? ['CANTIDAD', 'DETALLE DE PAQUETES'] : ['CANTIDAD'], xs.map(x => [x[1], x[2], d ? [x[3], textoDetalle_(x[4])] : [x[3]]])]; }),
-    nota: r.nota || ''
+    titulo: 'Inventario de bodega · Planta · ' + dia + ' ' + p[2] + ' de ' + MESES[p[1] - 1].toLowerCase() + ' de ' + p[0],
+    detalle: 'Responsable: ' + r.resp,
+    encabezados: ['Producto', 'Unidad', 'Cantidad'].concat(conDetalle ? ['Detalle de paquetes'] : []),
+    anchos: conDetalle ? [46, 24, 14, 44] : [54, 26, 20],
+    lineas: porLinea_(r.items).map(([l, xs]) => [titulo_(l), xs.map(x => [x[1], x[2], x[3]].concat(conDetalle ? [textoDetalle_(x[4])] : []))]),
+    total: 'Contados: ' + contados + ' de ' + r.items.length + '   ·   Sin contar: ' + (r.items.length - contados),
+    nota: r.nota, pie: PIE
   }, est);
 }
 
@@ -318,10 +316,12 @@ function hojaResumen_(mes, regs, nombres, est) {
   regs.slice().reverse().forEach(r => r.items.forEach(x => { if (!vistos[clave(x)]) { vistos[clave(x)] = true; orden.push(x); } }));
   const cant = regs.map(r => { const m = {}; r.items.forEach(x => { m[clave(x)] = x[3]; }); return m; });
   return hoja_({
-    datos: ['MES   ' + MESES[Number(p[1]) - 1] + ' ' + p[0], regs.length ? 'CANTIDAD EN CADA CONTEO DEL MES' : 'SIN INVENTARIOS'],
-    anchos: regs.length ? regs.map(() => 72) : [130],
-    lineas: porLinea_(orden).map(([l, xs]) => [l, nombres, xs.map(x => [x[1], x[2], cant.map(m => clave(x) in m ? m[clave(x)] : null)])]),
-    fijar: regs.length > 6
+    titulo: 'Inventario de bodega · Planta · ' + MESES[Number(p[1]) - 1] + ' ' + p[0],
+    detalle: regs.length ? 'Cantidad en cada conteo del mes. El detalle de cada uno está en su propia hoja.' : 'Todavía no hay inventarios este mes.',
+    encabezados: ['Producto', 'Unidad'].concat(regs.length ? nombres : ['Cantidad']),
+    anchos: [54, 26].concat(regs.length ? regs.map(() => regs.length > 2 ? 12 : 20) : [20]),
+    lineas: porLinea_(orden).map(([l, xs]) => [titulo_(l), xs.map(x => [x[1], x[2]].concat(cant.map(m => clave(x) in m ? m[clave(x)] : '')))]),
+    total: 'Conteos del mes: ' + regs.length + '   ·   Productos: ' + orden.length, pie: PIE
   }, est);
 }
 
@@ -329,5 +329,33 @@ function hojaResumen_(mes, regs, nombres, est) {
 function revisarMes_(mes) { if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes || '')) throw new Error('Mes no válido'); }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
-// Franja con el logo, tomada de «Formato Temperatura WS.xlsx».
-const LOGO = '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';
+// Logo, tomado del Excel de Limpieza y desinfección.
+const LOGO = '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' +
+  'AAAASUVORK5CYII=';
