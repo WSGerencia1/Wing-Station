@@ -46,6 +46,9 @@ h3 a{color:inherit;text-decoration:none}h3 a::after{content:"";position:absolute
 .gr{display:flex;align-items:center;gap:14px}.gr svg{width:48px;flex:none}.gr small{display:block;margin-top:3px;font-size:16px;font-weight:400;line-height:1.3;color:var(--mu)}
 .dos{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;background:#234a78;color:#fff;font-size:14px;font-weight:700;line-height:1.4}
 .ger .app>svg{background:#234a78!important}
+.app[hidden]{display:none!important}
+.app:has(+.app[hidden]:last-child){grid-column:1/-1}
+@media(min-width:561px){.app:has(+.app[hidden]:last-child)>svg{flex:0 1 190px!important}}
 .app .falta{display:inline-block;margin-top:10px}
 .falta{background:var(--wa-l);color:var(--wa);font-weight:700;font-size:14px;border-radius:999px;padding:3px 10px}
 .sub{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -182,7 +185,7 @@ footer{color:var(--mu);font-size:15px;padding-block:40px}
   <p>Los costos y gastos que se pagan con la caja de la tienda.</p>
   <div class="sub" aria-hidden="true"><span>Abrir</span></div></div>
  </article>
- <article class="app" data-app="inventario">
+ <article class="app" data-app="inventario" hidden>
   <svg viewBox="0 0 160 150" aria-hidden="true"><path d="M22 52l62-32 62 32v86H22z" fill="#0f2a4a"/><path d="M18 48l62-32 62 32v86H18z" fill="#fff"/><path d="M18 48l62-32 62 32v10H18z" fill="#ffc845"/><path d="M36 72h88v62H36z" fill="#d8f3f5"/><path d="M44 104h32v30H44zM84 104h32v30H84z" fill="#d9772f"/><path d="M64 78h32v26H64z" fill="#d9772f"/><path d="M56 104h8v10h-8zM96 104h8v10h-8zM76 78h8v10h-8z" fill="#ffc845"/></svg>
   <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/inventario/">Inventario de bodega</a></h3>
   <span class="dos">Pide PIN de administración</span>
@@ -342,9 +345,11 @@ const estado=()=>{
   cajamenor:lista(leer('cajamenor.registros.v1',[])).filter(r=>r.borrado?!r.borradoEnviado:!r.enviado).length,
   limpieza:Object.values(leer('limpieza.pendientes.v1',{})||{}).reduce((t,o)=>t+Object.keys(o||{}).length,0),
   temperaturas:Object.values(leer('temperaturas.pendientes.v1',{})||{}).reduce((t,o)=>t+Object.keys(o||{}).length,0),
-  inventario:lista(leer('inventario.registros.v1',[])).filter(r=>!r.enviado).length,
+  inventario:texto(ADMIN)?lista(leer('inventario.registros.v1',[])).filter(r=>!r.enviado).length:0,
   bodega:lista(leer('bodega.registros.v1',[])).filter(r=>r.borrado?!r.borradoEnviado:!r.enviado).length};
  const puestas=asignadas(),admin=!!texto(ADMIN),tiendas=admin?[]:puestas;
+ /* Inventario de bodega es solo de gerencia general: las tiendas no lo ven. */
+ document.querySelector('[data-app=inventario]').hidden=!admin;
  if(cambiar||!admin&&puestas.length!==1)preguntar(puestas);
  else if(!admin)try{fijar(puestas[0])}catch(e){}
  document.querySelectorAll('.falta').forEach(e=>e.remove());
