@@ -374,9 +374,9 @@ const PRODUCTOS = [
   ["LT","V. MANZANA"],["LT","CURACAO BLUE"],["LT","TRIPLESEC"],
   ["UND","PLATO REDONDO"],["UND","PLATO RECTANGULAR"],["PAQX100","BOLSA DELIV. GRANDE"],["PAQX100","BOLSA DELIV. PEQUE"]
 ];
-// Uniformes: [prenda, tallas]. Para agregar o quitar uno basta cambiar esta lista.
-const TALLAS = ["XS","S","M","L","XL","XXL"];
-const UNIFORMES = [["Gorra",["Única",...TALLAS]],["Delantal",["Única",...TALLAS]],["Tipo Chef",TALLAS],["Polo Negra",TALLAS]];
+// Uniformes y tallas. Para agregar o quitar uno basta cambiar estas listas.
+const UNIFORMES = ["Gorra","Delantal","Tipo Chef","Polo Negra"];
+const TALLAS = ["S","M","L","XL"];
 // Cómo se lee cada unidad en pantalla: [una, varias]
 const UNIDADES = {"GALÓN":["galón","galones"],"LB":["lb","lb"],"KG":["kg","kg"],"LT":["lt","lt"],"UNIDAD":["unidad","unidades"],"UND":["unidad","unidades"],"CAJA":["caja","cajas"],"PAQX100":["paquete x100","paquetes x100"]};
 /* ========================================================= */
@@ -471,15 +471,15 @@ const esUni = r => r.tipo==="uniformes";
 const prendas = items => items.reduce((n,x)=>n+Number(x[3]),0);
 const itUni = ([g,n,t,c]) => `<div class="it"><b>${esc(n)}</b><b>${esc(c)}</b><small>Talla ${esc(t)} · ${esc(g)}</small></div>`;
 const entero = v => /^\s*\d{1,3}\s*$/.test(v) ? Number(v) : 0;
-const renglones = () => UNIFORMES.flatMap(([p],i)=>uni_[p]?.si ? uni_[p].r.map((x,j)=>({i,j,p,...x})) : []);
+const renglones = () => UNIFORMES.flatMap((p,i)=>uni_[p]?.si ? uni_[p].r.map((x,j)=>({i,j,p,...x})) : []);
 function pintarPrenda(i){
-  const [p,tallas]=UNIFORMES[i], d=uni_[p]||{}, k=`u${i}`;
+  const p=UNIFORMES[i], d=uni_[p]||{}, k=`u${i}`;
   let el=$(k); if(!el){ el=document.createElement("div"); el.id=k; el.className="prenda"; el.dataset.i=i; $("prendas").append(el); }
   el.innerHTML=`<div class="cab2"><span id="${k}n">${esc(p)}</span><div class="seg" role="radiogroup" aria-labelledby="${k}n">
     <input type="radio" class="nada" name="${k}si" id="${k}no" value="" ${d.si?"":"checked"}><label for="${k}no">No</label><input type="radio" name="${k}si" id="${k}yes" value="1" ${d.si?"checked":""}><label for="${k}yes">Sí</label></div></div>`
     + (!d.si ? "" : d.r.map((x,j)=>{ const q=`${k}_${j}`; return `<div class="talla" data-j="${j}">
     <div><label for="${q}c">Cantidad</label><input id="${q}c" data-k="c" type="text" inputmode="numeric" maxlength="3" value="${esc(x.c)}"></div>
-    <div><label for="${q}t">Talla</label><select id="${q}t" data-k="t"><option value="">Selecciona…</option>${tallas.map(t=>`<option${t===x.t?" selected":""}>${t}</option>`).join("")}</select></div>
+    <div><label for="${q}t">Talla</label><select id="${q}t" data-k="t"><option value="">Selecciona…</option>${TALLAS.map(t=>`<option${t===x.t?" selected":""}>${t}</option>`).join("")}</select></div>
     <div class="seg" id="${q}g" role="radiogroup" aria-label="Hombre o mujer">${["Hombre","Mujer"].map(g=>`<input type="radio" data-k="g" name="${q}g" id="${q}${g}" value="${g}" ${g===x.g?"checked":""}><label for="${q}${g}">${g}</label>`).join("")}</div>
     ${d.r.length>1?`<button class="x" type="button" data-quitar="${j}">Quitar esta talla</button>`:""}</div>`; }).join("") + '<button class="mas" type="button">Agregar otra talla</button>');
 }
@@ -507,13 +507,13 @@ function validarUni(){
 }
 $("vUni").addEventListener("input", e=>{ const el=e.target, c=el.closest(".prenda");
   el.classList.remove("err"); el.closest(".seg")?.classList.remove("err");
-  if (c){ const i=+c.dataset.i, p=UNIFORMES[i][0], d=uni_[p]=uni_[p]||{si:false,r:[{c:"",t:"",g:""}]};
+  if (c){ const i=+c.dataset.i, p=UNIFORMES[i], d=uni_[p]=uni_[p]||{si:false,r:[{c:"",t:"",g:""}]};
     if (el.dataset.k) d.r[el.closest(".talla").dataset.j][el.dataset.k]=el.value;
     else { d.si=!!el.value; pintarPrenda(i); $(el.id).focus({preventScroll:true}); } }
   if (el.id==="uTienda"){ $("tienda").value=el.value; if(el.value) $("hTienda").value=el.value; pintar(); guardarBorrador(); }
   pintarUni(); guardarUni(); if(el.id==="uTienda"||el.id==="uFecha") traerPedidos(); });
 $("vUni").addEventListener("click", e=>{ const mas=e.target.closest(".mas"), q=e.target.closest("[data-quitar]"); if(!mas&&!q) return;
-  const i=+e.target.closest(".prenda").dataset.i, r=uni_[UNIFORMES[i][0]].r;
+  const i=+e.target.closest(".prenda").dataset.i, r=uni_[UNIFORMES[i]].r;
   if (mas) r.push({c:"",t:"",g:""}); else r.splice(+q.dataset.quitar,1);
   pintarPrenda(i); $(`u${i}_${mas?r.length-1:0}c`).focus(); pintarUni(); guardarUni(); });
 $("vUni").addEventListener("submit", e=>e.preventDefault());
