@@ -278,7 +278,7 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
   </section>
   <section class="card">
     <h2>Productos de bodega</h2>
-    <p class="muted hint" style="margin:0 0 12px">Escribe el inventario de todos los productos; si no queda nada, pon 0. En «Solicita» llena solo lo que necesitas.</p>
+    <p class="muted hint" style="margin:0 0 12px">La lista es una guía para revisar. Llena solo lo que necesitas: su inventario actual (0 si no queda nada) y cuánto solicitas. Lo demás déjalo vacío.</p>
     <input id="buscar" type="search" maxlength="40" placeholder="Buscar producto" aria-label="Buscar producto">
     <div class="fila cab" aria-hidden="true"><span>Producto</span><span>Inventario actual</span><span>Solicita</span></div>
     <div id="productos"></div>
@@ -287,8 +287,7 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
   </div>
   <section class="card side">
     <h2>Tu pedido</h2>
-    <div class="calc" style="margin-top:0"><span>Inventario escrito</span><span id="nInv"></span></div>
-    <div class="calc"><span>Productos solicitados</span><span id="nSol"></span></div>
+    <div class="calc" style="margin-top:0"><span>Productos solicitados</span><span id="nSol"></span></div>
     <div id="lista"></div>
     <label for="nota">Observación (opcional)</label>
     <input id="nota" maxlength="300" placeholder="Ej. Lo necesito antes del viernes">
@@ -383,7 +382,6 @@ function asignarTienda(){
 function pintar(){
   const r=leer(), pide=r.filter(x=>x.sol>0), t=$("tienda").value, f=$("fecha").value;
   r.forEach(x=>$("f"+x.i).classList.toggle("pide", x.sol>0));
-  $("nInv").textContent = r.filter(x=>x.inv!==null && !isNaN(x.inv)).length+" de "+r.length;
   $("nSol").textContent = pide.length;
   $("lista").innerHTML = pide.map(x=>`<div class="it"><b>${esc(x.producto)}</b><b>${esc(cant(x.sol,x.unidad))}</b></div>`).join("") || '<p class="muted">Aquí aparece lo que vayas solicitando.</p>';
   const ya = t && f ? regsDelMes(t,f.slice(0,7)).filter(p=>p.fecha===f).length : 0;
@@ -394,17 +392,18 @@ function guardarBorrador(){ const c={}; PRODUCTOS.forEach(([,p],i)=>{ const a=$(
   save(LS_BOR, {fecha:$("fecha").value, dia:hoy(), tienda:$("tienda").value, nota:$("nota").value, cant:c}); }
 
 // ---------- Validación ----------
+// La lista es una guía de revisión: lo que queda vacío no se necesita. El inventario solo es obligatorio en lo que se solicita.
 function validar(){
   const f=$("fecha").value, mal=[]; let sinInv=0, malEsc=0;
   const rev=(k,e)=>{ $(k).classList.toggle("err",e); if(e) mal.push($(k)); };
   rev("tienda",!$("tienda").value); rev("fecha",!f||f>hoy());
   const datos=mal.length, r=leer();
-  r.forEach(x=>{ if(x.inv===null) sinInv++; if(Number.isNaN(x.inv)||Number.isNaN(x.sol)) malEsc++; rev("i"+x.i, x.inv===null||isNaN(x.inv)); rev("s"+x.i, Number.isNaN(x.sol)); });
+  r.forEach(x=>{ const falta=x.sol>0&&x.inv===null; if(falta) sinInv++; if(Number.isNaN(x.inv)||Number.isNaN(x.sol)) malEsc++; rev("i"+x.i, falta||Number.isNaN(x.inv)); rev("s"+x.i, Number.isNaN(x.sol)); });
   const pide=r.filter(x=>x.sol>0);
   let t="";
   if (datos) t = f>hoy() ? "La fecha no puede ser futura." : "Completa la sede y la fecha.";
   else if (malEsc) t = "Revisa las cantidades marcadas: solo números, por ejemplo 2 o 1,5.";
-  else if (sinInv) t = `Falta el inventario de ${sinInv===1?"1 producto":sinInv+" productos"}. Si no queda nada, escribe 0.`;
+  else if (sinInv) t = `Falta el inventario actual de ${sinInv===1?"1 producto":sinInv+" productos"} que solicitas. Si no queda nada, escribe 0.`;
   else if (!pide.length){ t = "Escribe cuánto solicitas en al menos un producto."; mal.push($("s0")); }
   if (!t) return r;
   if ($("buscar").value){ $("buscar").value=""; filtrar(); }
