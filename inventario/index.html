@@ -575,7 +575,7 @@ let abierto=null; // inventario que se muestra desplegado
 const LINEA_FALTA = n => `${n===1?"Falta 1 producto":"Faltan "+n+" productos"} por contar.`;
 $("btnSave").addEventListener("click", ()=>{ const r=validar(); if(!r) return;
   const n=r.filter(x=>x.n===null).length; if(!n) return guardar(r);
-  $("faltan").querySelector("span").textContent = LINEA_FALTA(n)+" Si los dejas así, quedan en blanco en el Excel.";
+  $("faltan").querySelector("span").textContent = LINEA_FALTA(n)+" Si los dejas así, quedan en naranja en el Excel.";
   $("faltan").classList.remove("hide"); $("faltan").scrollIntoView({block:"nearest"}); });
 $("btnVer").addEventListener("click", ()=>{ $("buscar").value=""; faltantes=new Set(leer().filter(x=>x.n===null).map(x=>x.i)); filtrar(); $("faltan").classList.add("hide");
   const i=[...faltantes][0], p=$("c"+i).readOnly?$(`q${i}_0n`):$("c"+i); p.focus({preventScroll:true}); p.scrollIntoView({block:"center"}); });
