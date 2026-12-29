@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b8995">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Temperaturas WS">
+<title>Control de temperaturas</title>
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="claude:search" content="App Control de temperaturas de Wing Station: registro diario de temperaturas de productos y equipos por sucursal, en tres tomas, con aviso cuando un valor sale de rango o una toma queda pendiente, instrucciones de toma y tabla de Fahrenheit a Celsius. Diseño turquesa, para celular y computador.">
+<style>
+/* Mismos colores y piezas que Limpieza, Horas, Alitas y Pechuga */
+:root{color-scheme:light;--bg:#ecf9f9;--card:#fff;--tx:#12303a;--mu:#4d6c75;--ac:#0d9aa8;--bd:#c6e4e7;--ok:#0a7f8c;--ch:#e0f5f6;--wa:#b45309;--wa-l:#fff4e0;--bad:#c81e1e;--bad-l:#fde8e8;--pos:#15803d;--pos-l:#e7f6ec}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1b1e;--card:#15292d;--tx:#e8f6f7;--mu:#9bbcc2;--ac:#2cc4d2;--bd:#27444a;--ok:#4fd8e4;--ch:#1b3a40;--wa:#fbbf24;--wa-l:#3a2f12;--bad:#f87171;--bad-l:#3b1d1d;--pos:#4ade80;--pos-l:#12291a}}
+*{box-sizing:border-box;min-width:0}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--tx);background:var(--bg);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select{font-family:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+header,main{max-width:980px;margin-inline:auto}
+header{padding:22px 24px 0}
+.hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:linear-gradient(135deg,#0b8995,#2cc4d2);padding:16px 20px;border-radius:20px;box-shadow:0 8px 22px rgba(13,154,168,.28);color:#fff}
+.hd img{height:42px;width:auto}.hd h1{margin:0;font-size:24px;letter-spacing:-.01em;text-align:center}
+/* Volver al portal */
+.volver{justify-self:end;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px 0 12px;border:1.5px solid rgba(255,255,255,.75);border-radius:12px;background:rgba(0,60,68,.28);color:#fff;font-size:16px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap}
+.volver:hover{background:rgba(0,60,68,.5)}
+.volver:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.volver svg{width:18px;height:18px;flex:none}
+main{padding:14px 24px 40px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;box-shadow:0 2px 10px rgba(13,154,168,.08)}
+h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0 0 4px}
+h2::before{content:"";width:5px;height:20px;border-radius:4px;background:linear-gradient(var(--ac),#2cc4d2)}
+h2 span{margin-left:auto;font-size:15px;color:var(--mu);font-weight:600}
+label{display:block;font-size:15px;font-weight:700;margin-bottom:5px}
+select{appearance:none;width:100%;height:50px;font-size:18px;font-weight:600;padding:0 42px 0 12px;border:2px solid var(--bd);border-radius:14px;color:var(--tx);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d9aa8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/16px}
+select:disabled{opacity:1;background:var(--ch);-webkit-text-fill-color:var(--tx)}
+.top{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+.sem{display:grid;grid-template-columns:50px 1fr 50px;gap:8px}
+.sem b{display:grid;place-items:center;text-align:center;border-radius:14px;background:var(--ch);font-size:17px;line-height:1.2}
+.sec{font-size:16px;font-weight:700;border:1.5px solid var(--ac);border-radius:12px;min-height:50px;padding:0 14px;background:var(--ch);color:var(--ok);cursor:pointer}
+.sec:disabled{opacity:.4;cursor:default}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.dias button{border:1.5px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);padding:8px 2px;cursor:pointer;font-size:15px;font-weight:700;line-height:1.25}
+.dias small{display:block;font-size:13px;font-weight:600;color:var(--mu)}
+.dias .full small:last-child{color:var(--pos)}
+.dias button[aria-pressed=true]{background:linear-gradient(135deg,#0a7681,#0b8995);color:#fff;border-color:transparent}
+.dias button[aria-pressed=true] small:last-child,.dias button[aria-pressed=true] small{color:#fff}
+.dias button:disabled{opacity:.45;cursor:default}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav button{display:grid;gap:2px;place-content:center;min-height:60px;line-height:1.2}
+nav small{font-size:14px;font-weight:600;color:var(--mu)}
+nav button[aria-pressed=true]{background:linear-gradient(135deg,#0a7681,#0b8995);color:#fff;border-color:transparent}
+nav button[aria-pressed=true] small{color:#fff}
+.dias .mal small:last-child,nav .mal small{color:var(--bad)}
+.it{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 14px;padding:11px 0;border-bottom:1px solid var(--bd)}
+.it:last-child{border-bottom:0;padding-bottom:0}
+.it .n{font-weight:600;line-height:1.25}.it .n small{display:block;color:var(--mu);font-size:15px;font-weight:500;margin-top:2px}
+.c{display:flex;gap:6px;align-items:center}
+.c label{position:relative;margin:0}.c label::after{content:"°C";position:absolute;right:10px;top:0;line-height:50px;font-size:15px;color:var(--mu);pointer-events:none}
+.c input{width:112px;height:50px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:700 21px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 36px 0 10px;text-align:right}
+.c button{width:46px;height:50px;border-radius:12px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font-size:22px;font-weight:700;cursor:pointer}
+.c .na{font-size:14px}.c .na[aria-pressed=true]{background:var(--wa-l);border-color:var(--wa);color:var(--wa)}
+.av{grid-column:1/-1;font-size:15px;font-weight:700;border-radius:10px;padding:8px 12px}
+.av:empty{display:none}
+.it.ok input{border-color:var(--pos);background:var(--pos-l)}
+.it.bad input{border-color:var(--bad);background:var(--bad-l)}.it.bad .av,.it.err .av{background:var(--bad-l);color:var(--bad)}
+.it.err input{border-color:var(--bad)}
+.it.ref .av{background:var(--ch);color:var(--ok)}
+textarea{width:100%;min-height:92px;margin-top:8px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:10px 12px;resize:vertical}
+.nov{list-style:none;margin:8px 0 0;padding:0}.nov li{padding:9px 0;border-bottom:1px solid var(--bd);font-size:16px}.nov li:last-child{border:0}.nov b{color:var(--bad)}
+.pide{color:var(--bad);font-weight:700}
+.enl{display:inline-flex;align-items:center;margin-top:12px;text-decoration:none}
+.como{background:var(--ch);border-radius:12px;padding:10px 12px;margin:8px 0 2px;color:var(--tx)}.como+.como{margin-top:8px}
+#ayuda summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:-8px 0;font-size:17px;font-weight:700;cursor:pointer;list-style:none}
+#ayuda summary::-webkit-details-marker{display:none}
+#ayuda summary::after{content:"";width:9px;height:9px;flex:none;border:solid var(--ac);border-width:0 3px 3px 0;transform:rotate(45deg)}#ayuda[open] summary::after{transform:rotate(225deg)}
+.conv{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;margin:14px 0}
+.conv input{width:130px;height:50px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:700 21px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 12px}
+.conv output{font-size:22px;font-weight:700;line-height:50px;color:var(--ok)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:14px}
+.tabs table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tabs caption{text-align:left;font-weight:700;padding-bottom:4px}
+.tabs th,.tabs td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--bd);font-size:16px}.tabs th{font-size:14px;color:var(--mu)}.tabs td:last-child{font-weight:700}
+#hora{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--wa-l);border-color:var(--wa);font-weight:700}
+#hora span{flex:1 1 220px}#hora .sec{border-color:var(--wa);background:var(--card);color:var(--wa)}
+nav .falta small{color:var(--wa)}
+#estado{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;padding:12px 16px;border-color:var(--ac)}
+#estado i{width:11px;height:11px;border-radius:50%;background:var(--pos);flex:none}
+#estado.pend i{background:var(--wa)}#estado.mal i{background:var(--bad)}
+#estado span{flex:1}
+p{margin:0;color:var(--mu);font-size:15px}
+[hidden]{display:none!important}
+@media (max-width:640px){
+ header{padding:10px 12px 0}main{padding:12px 12px 24px}
+ .hd{padding:8px 12px;grid-template-columns:1fr auto;gap:8px 12px}.hd img{height:32px}.hd h1{font-size:18px;grid-column:1/-1;grid-row:2}
+ .top{grid-template-columns:1fr}.dias{gap:4px}.dias button{font-size:14px}
+ .it{gap:6px 10px}.c input{width:98px;font-size:20px;padding-left:4px}.c button{width:40px}
+}
+</style>
+</head>
+<body>
+<header><div class="hd"><img src="data:image/png;base64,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" alt="Wing Station"><h1>Control de temperaturas</h1><a class="volver" href="../portal/" aria-label="Volver al portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</a></div></header>
+<main>
+ <section class="card">
+  <div class="top">
+   <div><label for="tienda">Sucursal</label><select id="tienda"></select></div>
+   <div><label id="ls">Fecha</label><div class="sem" role="group" aria-labelledby="ls"><button class="sec" id="ant" type="button" aria-label="Semana anterior">‹</button><b id="sem"></b><button class="sec" id="sig" type="button" aria-label="Semana siguiente">›</button></div></div>
+  </div>
+  <p id="nota" style="margin-top:10px"></p>
+  <div class="dias" id="dias" role="group" aria-label="Día"></div>
+ </section>
+ <p class="card" id="elige">Elige tu sucursal para empezar.</p>
+ <div id="cuerpo" style="display:grid;gap:14px">
+  <div class="card" id="hora" role="alert" hidden><span></span><button class="sec" type="button"></button></div>
+  <nav aria-label="Toma" id="tomas"></nav>
+  <p style="text-align:center;font-weight:700">Registra todas las temperaturas en grados centígrados (°C)</p>
+  <details class="card" id="ayuda"><summary>¿El equipo marca en Fahrenheit (°F)?</summary>
+   <div class="conv"><div><label for="gf">Lo que marca, en °F</label><input id="gf" type="text" inputmode="decimal" autocomplete="off" maxlength="6"></div><output id="gc" for="gf">= … °C</output></div>
+   <p>Registra solo el valor en °C. Ojo: 176 °F son 80 °C; una freidora a 176 °C marca unos 349 °F.</p>
+   <div class="tabs" id="tabs"></div></details>
+  <div id="lista" style="display:grid;gap:14px"></div>
+  <section class="card"><h2>Observaciones</h2><p id="pide"></p>
+   <textarea id="obs" maxlength="1000" aria-label="Observaciones del día" placeholder="Qué pasó y qué se hizo para corregirlo"></textarea></section>
+  <section class="card"><h2>Fuera de rango esta semana<span id="nn"></span></h2><ul class="nov" id="nov"></ul><a class="sec enl" id="drive" hidden>Ver el historial en Drive</a></section>
+  <div class="card" id="estado" role="status"><i></i><span></span><button class="sec" id="reint" type="button" hidden>Reintentar</button></div>
+ </div>
+</main>
+<script>
+/* URL del Apps Script desplegado como aplicación web (termina en /exec). Vacía: la app guarda solo en el equipo y lo dice. */
+const SYNC_URL="";
+const TIENDAS=["Aeropuerto","Cedritos","Calle 95","Colina","Pasadena","Chapinero","Normandía","Usaquén","Calle 85","Cajicá"];
+const TOMAS=["12:00 p.m.","4:00 p.m.","8:00 p.m."],HORAS=[12,16,20];
+/* [fila en el formato de Excel, nombre, mínimo, máximo]. Las freidoras llevan un solo número: solo se muestra la diferencia, sin alerta.
+   Mínimo null = sin límite inferior (congelación): se compara redondeado al grado, para que 0 °F (−17,8 °C) cumpla. Rangos: Resolución 2674 de 2013, arts. 18 y 28.
+   Si cambia un rango, cambiarlo también en el Apps Script. */
+const FORMATO=[
+ ["Producto cocinado",[[10,"Ala de pollo con hueso",80,90],[11,"Boneless Wings",80,85],[12,"Pechuga hamburguesa",80,85],[13,"Pechuga ensalada",80,85]]],
+ ["Producto en frío",[[16,"Dip Blue Cheese",0,4],[17,"Dip Ranch",0,4],[18,"Dip Honey Mustard",0,4],[19,"Vegetales",0,4],[20,"Costilla en crudo",0,4],[21,"Ala en crudo",0,4],[22,"Pechuga en crudo",0,4]]],
+ ["Equipos",[[26,"Freidora Alas #1",176],[27,"Freidora Alas #2",176],[28,"Freidora Apanados #3",176],[29,"Freidora Papa #4",176],[30,"Freidora #5",176],[31,"Refrigerador alas #1",0,4],[32,"Refrigerador papa #2",0,4],[33,"Congelador apanados #3",null,-18],[34,"Refrigerador pechuga #4",0,4],[35,"Refrigerador piloto #5",0,4],[36,"Cuarto congelación",null,-18],[37,"Cuarto refrigeración",0,4]]]
+];
+/* Cómo se toma cada categoría. Fuentes: ICN (ave: parte más gruesa sin tocar hueso; empacados: entre dos paquetes; esperar unos 15 s; desinfectar),
+   Penn State Extension (piezas delgadas: de lado), manual Pitco I12+ (botón del termómetro: una vez, temperatura real; dos veces, la programada). Reloj de los equipos: indicación de la gerencia. */
+const COMO=[
+ ["Al terminar la cocción, mete la punta del termómetro en la parte más gruesa, sin tocar hueso. Si la pieza es delgada, éntralo de lado. Espera unos 15 segundos a que el número quede quieto."],
+ ["<b>Empacado:</b> pon el termómetro entre dos paquetes, sin perforarlos. <b>Dips y producto abierto:</b> mete la punta en el centro. Espera unos 15 segundos.","Limpia y desinfecta el termómetro antes de cada producto, sobre todo después de tocar crudos."],
+ ["<b>Refrigeradores, congeladores y cuartos:</b> lee el reloj de cada equipo, con la puerta cerrada hace un rato.","<b>Freidoras:</b> con el aceite ya recuperado, oprime una vez el botón del termómetro en la pantalla. Si marca en °F, pásalo a °C."]
+];
+/* Tabla de ayuda: valores en °C; los °F se calculan */
+const TABLA=[["Congelación",[-28,-25,-22,-18,-15,-12,-10]],["Refrigeración",[0,1,2,3,4,5,7]],["Cocinados",[75,78,80,82,85,88,90]],["Freidoras",[165,170,173,176,177,180,185]]];
+const FILAS=Object.fromEntries(FORMATO.flatMap(([,f])=>f.map(x=>[x[0],x])));
+const DIAS=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const $=id=>document.getElementById(id);
+const leer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const poner=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const hoy=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota"}).format(new Date());
+const horaBog=()=>+new Intl.DateTimeFormat("en-US",{timeZone:"America/Bogota",hour:"numeric",hourCycle:"h23"}).format(new Date());
+const mas=(iso,n)=>{const d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const diaSem=iso=>(new Date(iso+"T00:00:00Z").getUTCDay()+6)%7;
+const lunesDe=iso=>mas(iso,-diaSem(iso));
+const corta=iso=>+iso.slice(8)+" "+MES[iso.slice(5,7)-1];
+const num=n=>String(n).replace("-","−").replace(".",",");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+/* Una marca es {clave:[valor,hora]}. Clave: "fila.toma" (valor: número, "NA" o "") u "obs" (texto).
+   cola: {"tienda|fecha": marcas} por enviar. copia: lo último que se leyó de Drive, con la misma forma. */
+let cola=leer("temperaturas.pendientes.v1",{}),copia=leer("temperaturas.copia.v1",{});
+/* El equipo queda fijo en su tienda desde el primer registro. Para cambiarla, el portal pide el PIN de administración. */
+if(/[?&]cambiar-tienda/i.test(location.search))location.replace("../portal/?cambiar-tienda");
+let fija=(leer("temperaturas.prefs.v1",{})||{}).tienda||"";
+if(!fija)try{fija=localStorage.getItem("tiendaFija")||""}catch(e){}
+if(!TIENDAS.includes(fija))fija="";
+let tienda=fija,dia=hoy(),toma=horaBog()<14?0:horaBog()<18?1:2;
+let enviando=false,error="",cargando=false,espera,enlace="";
+/* Signo elegido con el botón ± antes de escribir, y textos que no se pudieron leer: "clave" → dato */
+let signo={},malos={};
+
+const id=(f=dia)=>tienda+"|"+f;
+const marcas=(f=dia)=>({...(copia[id(f)]||{}),...(cola[id(f)]||{})});
+const val=(m,k)=>(m[k]||[""])[0];
+const nPend=()=>Object.values(cola).reduce((n,o)=>n+Object.keys(o).length,0);
+const rango=([,,a,b])=>b===undefined?`Debe estar en ${num(a)}°`:a===null?`${num(b)}° o menos`:`Entre ${num(a)}° y ${num(b)}°`;
+/* Devuelve [estado, aviso]: ok, bad (fuera de rango), ref (freidora con diferencia) o "" */
+function revisar(f,v){
+ if(v===""||v==="NA")return["",""];
+ const [,,a,b]=f;
+ if(b===undefined){
+  if(v===a)return["ok",""];
+  return["ref",`${num(Math.round(Math.abs(v-a)*10)/10)}° por ${v<a?"debajo":"encima"} de ${num(a)}°`];
+ }
+ if(a===null)return Math.round(v)>b?["bad",`Fuera de rango: ${num(Math.round((v-b)*10)/10)}° por encima del máximo`]:["ok",""];
+ if(v<a)return["bad",`Fuera de rango: ${num(Math.round((a-v)*10)/10)}° por debajo del mínimo`];
+ if(v>b)return["bad",`Fuera de rango: ${num(Math.round((v-b)*10)/10)}° por encima del máximo`];
+ return["ok",""];
+}
+const cuenta=(m,t)=>{let h=0,b=0;for(const r in FILAS){const v=val(m,r+"."+t);if(v!=="")h++;if(revisar(FILAS[r],v)[0]==="bad")b++}return[h,b]};
+const N=Object.keys(FILAS).length;
+
+/* Tomas de hoy a las que ya les llegó la hora y siguen incompletas */
+const llego=(f,t)=>f<hoy()||f===hoy()&&horaBog()>=HORAS[t];
+const pendientes=()=>{const m=marcas(hoy());return[0,1,2].filter(t=>llego(hoy(),t)&&cuenta(m,t)[0]<N)};
+function pintarHora(){
+ const p=tienda?pendientes():[],h=$("hora");h.hidden=!p.length;
+ document.title=(p.length?"Toma pendiente · ":"")+"Control de temperaturas";
+ if(!p.length)return;
+ const m=marcas(hoy()),t=p[p.length-1],x=p.map(t=>{const f=N-cuenta(m,t)[0];return`${TOMAS[t]} (${f===N?"sin registrar":f===1?"falta 1":"faltan "+f})`}).join(", ").replace(/, ([^,]*)$/," y $1");
+ /* Solo se escribe si cambió, para que el lector de pantalla no lo repita */
+ const txt=(p.length>1?"Tomas pendientes de hoy: ":"Toma pendiente de hoy: ")+x+".",b=h.querySelector("button");
+ if(h.querySelector("span").textContent!==txt)h.querySelector("span").textContent=txt;
+ b.textContent="Registrar "+TOMAS[t];b.dataset.ir=t;b.hidden=dia===hoy()&&toma===t;
+}
+/* Al llegar cada horario con la app abierta: suena, vibra y muestra la toma. Con la app cerrada no puede avisar. */
+let audio,ultima=hoy()+"|"+horaBog();
+document.addEventListener("pointerdown",()=>{try{audio=audio||new AudioContext();if(audio.state==="suspended")audio.resume()}catch(e){}});
+function sonar(){
+ try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+ if(!audio)return;
+ for(let i=0;i<3;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.45;o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.36)}
+}
+function reloj(){
+ const a=hoy()+"|"+horaBog();if(a===ultima)return;
+ const [f,h]=ultima.split("|");ultima=a;
+ if(tienda&&pendientes().some(t=>f<hoy()||+h<HORAS[t]))sonar();
+ pintarCuentas();
+}
+setInterval(reloj,15000);
+
+function pintarCuentas(){
+ pintarHora();
+ const sem=lunesDe(dia);
+ $("dias").innerHTML=DIAS.map((n,i)=>{const f=mas(sem,i),fut=f>hoy(),m=marcas(f),c=[0,1,2].map(t=>cuenta(m,t)),h=c.reduce((s,x)=>s+x[0],0),b=c.reduce((s,x)=>s+x[1],0);
+  return `<button type="button" data-dia="${f}" aria-pressed="${f===dia}" class="${b?"mal":h===N*3?"full":""}" ${fut||!tienda?"disabled":""}>${n}<small>${+f.slice(8)}</small><small>${h}/${N*3}</small></button>`}).join("");
+ const m=marcas();
+ $("tomas").innerHTML=TOMAS.map((t,i)=>{const [h,b]=cuenta(m,i),falta=h<N&&llego(dia,i);
+  return `<button class="sec${b?" mal":falta?" falta":""}" type="button" data-toma="${i}" aria-pressed="${i===toma}">${t}<small>${b?b+" fuera de rango":falta&&!h?"Sin registrar":h+" de "+N}</small></button>`}).join("");
+ FORMATO.forEach(([,f],i)=>{const s=$("cs"+i);if(s)s.textContent=f.filter(x=>val(m,x[0]+"."+toma)!=="").length+" de "+f.length});
+ const nov=[];
+ for(let i=0;i<7;i++){const f=mas(sem,i),mm=marcas(f);for(let t=0;t<3;t++)for(const r in FILAS){const v=val(mm,r+"."+t);if(revisar(FILAS[r],v)[0]==="bad")nov.push(`<li>${DIAS[i]} ${+f.slice(8)}, ${TOMAS[t]} · ${FILAS[r][1]}: <b>${num(v)}°</b></li>`)}}
+ $("nov").innerHTML=nov.join("")||"<li>Ninguna hasta ahora.</li>";$("nn").textContent=nov.length||"";
+ const malHoy=[0,1,2].some(t=>cuenta(m,t)[1]),falta=malHoy&&!String(val(m,"obs")).trim();
+ $("pide").textContent=falta?"Hay temperaturas fuera de rango. Escribe qué se hizo.":"Una sola nota para todo el día.";
+ $("pide").className=falta?"pide":"";
+ $("drive").hidden=!enlace;if(enlace)$("drive").href=enlace;
+}
+/* Actualiza una fila sin volver a dibujarla, para no perder el teclado del celular */
+function pintarFila(k){
+ const e=document.querySelector(`.it[data-k="${k}"]`);if(!e)return;
+ const v=val(marcas(),k),[st,av]=malos[k]!==undefined?["err",malos[k]]:revisar(FILAS[k.split(".")[0]],v);
+ e.className="it "+st;e.querySelector(".av").textContent=av;
+ const na=e.querySelector(".na");na.setAttribute("aria-pressed",v==="NA");e.querySelector("input").disabled=v==="NA";
+}
+function pintar(){
+ $("elige").hidden=!!tienda;$("cuerpo").style.display=tienda?"grid":"none";
+ $("tienda").value=tienda;$("tienda").disabled=!!fija;
+ $("nota").textContent=fija?`🔒 Este equipo está asignado a ${tienda}.`:"Este equipo quedará asignado a la sucursal al guardar el primer dato.";
+ const sem=lunesDe(dia);$("sem").textContent=corta(sem)+" al "+corta(mas(sem,6));$("sig").disabled=mas(sem,7)>hoy();
+ const m=marcas();
+ $("lista").innerHTML=FORMATO.map(([sec,filas],i)=>`<section class="card"><h2>${sec}<span id="cs${i}"></span></h2>`+COMO[i].map(t=>`<p class="como">${t}</p>`).join("")+filas.map(f=>{
+  const k=f[0]+"."+toma,v=val(m,k),frio=f[3]!==undefined&&f[3]<=4;
+  return `<div class="it" data-k="${k}"><div class="n">${f[1]}<small>${rango(f)}</small></div><div class="c">`+
+   (frio?`<button type="button" data-s="${k}" aria-label="Cambiar signo de ${f[1]}">±</button>`:"")+
+   `<label><input id="t${f[0]}" data-i="${k}" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="6" aria-label="${f[1]}, ${TOMAS[toma]}, en grados centígrados" value="${v===""||v==="NA"?"":esc(num(v))}"></label>`+
+   `<button type="button" class="na" data-na="${k}" aria-pressed="false" aria-label="${f[1]}: no aplica">N/A</button></div><div class="av" role="status"></div></div>`}).join("")+"</section>").join("");
+ for(const r in FILAS)pintarFila(r+"."+toma);
+ if(document.activeElement!==$("obs"))$("obs").value=val(m,"obs");
+ pintarCuentas();pintarEstado();
+}
+function pintarEstado(){
+ const n=nPend(),e=$("estado");
+ e.className="card"+(error&&n&&SYNC_URL?" mal":n||cargando||error||!SYNC_URL?" pend":"");
+ e.querySelector("span").textContent=!SYNC_URL?n?"Guardado solo en este equipo: el envío a Drive todavía no está activado.":"El envío a Drive todavía no está activado: lo que registres queda solo en este equipo.":enviando?"Guardando en Drive…":n?(error||"Guardado en este equipo, falta enviar a Drive")+(error?` ${n===1?"Hay 1 dato":`Hay ${n} datos`} sin enviar, a salvo en este equipo.`:"."):cargando?"Cargando la semana…":error||"Todo está guardado en Drive.";
+ $("reint").hidden=!SYNC_URL||enviando||cargando||!error;
+}
+async function pedir(url,op){
+ let j;try{j=await(await fetch(url,op)).json()}catch(e){throw new Error("Sin conexión con Drive.")}
+ if(!j.ok)throw new Error("Drive respondió: "+j.error+".");
+ return j;
+}
+function guardarCopia(t,dias){
+ for(const f in dias){delete copia[t+"|"+f];copia[t+"|"+f]=dias[f]}
+ const ks=Object.keys(copia);for(const k of ks.slice(0,Math.max(0,ks.length-35)))delete copia[k];
+ poner("temperaturas.copia.v1",copia);
+}
+/* Si alguien está escribiendo no se redibuja la lista: se actualizan solo las cuentas */
+const refrescar=()=>{const a=document.activeElement;if(a&&(a.dataset.i||a.id==="obs")){pintarCuentas();pintarEstado()}else pintar()};
+async function cargar(){
+ if(!tienda||!SYNC_URL)return;
+ const t=tienda,s=lunesDe(dia);cargando=true;error="";pintarEstado();
+ try{const j=await pedir(SYNC_URL+"?"+new URLSearchParams({accion:"semana",tienda:t,semana:s}));guardarCopia(t,j.dias);if(t===tienda)enlace=/^https:\/\/docs\.google\.com\//.test(j.enlace||"")?j.enlace:""}
+ catch(e){if(t===tienda&&s===lunesDe(dia))error=e.message}
+ if(t===tienda&&s===lunesDe(dia)){cargando=false;refrescar()}
+}
+function anotar(k,v,f=dia){
+ if(val(marcas(f),k)===v)return;
+ if(!fija){fija=tienda;poner("temperaturas.prefs.v1",{tienda});$("tienda").disabled=true;$("nota").textContent=`🔒 Este equipo está asignado a ${tienda}.`}
+ const c=cola[id(f)]||(cola[id(f)]={});c[k]=[v,Date.now()];
+ if(!poner("temperaturas.pendientes.v1",cola))error="Este equipo no tiene espacio para guardar.";
+ pintarCuentas();pintarEstado();clearTimeout(espera);espera=setTimeout(enviar,4000);
+}
+/* Lee "-18", "−18", "3,5" o "18" con el signo del botón ±. En congelación, un número sin signo se toma como negativo. */
+function leerNumero(k,txt){
+ const s=txt.trim().replace(/[−–]/g,"-").replace(",",".").replace(/\s|°|c$/gi,"");
+ if(s==="")return"";
+ if(!/^-?\d{1,3}(\.\d{0,2})?$/.test(s))return null;
+ const f=FILAS[k.split(".")[0]];let n=Math.round(+s*10)/10;
+ if(n>0&&(signo[k]===-1||signo[k]===undefined&&f[3]<0))n=-n;
+ return Math.abs(n)>250||n<-60?null:n||0;
+}
+const aC=f=>Math.round((f-32)*50/9)/10||0;
+function alEscribir(e){
+ const k=e.target.dataset.i;if(!k)return;
+ const n=leerNumero(k,e.target.value);
+ if(n===null&&!/^[-−]?$/.test(e.target.value.trim())){const x=+e.target.value.trim().replace(",",".");malos[k]=x>250&&x<=500?`No se guardó: ${num(x)} parece estar en °F. Serían ${num(aC(x))} °C.`:"No se guardó: escribe solo el número, por ejemplo 3,5";if(val(marcas(),k)!=="")anotar(k,"");pintarFila(k);return}
+ delete malos[k];if(n===null)return;
+ anotar(k,n);pintarFila(k);
+}
+function alSalir(e){
+ const k=e.target.dataset.i;if(!k||malos[k]!==undefined)return;
+ const v=val(marcas(),k);e.target.value=v===""||v==="NA"?"":num(v);
+}
+async function enviar(){
+ clearTimeout(espera);
+ if(!SYNC_URL||enviando||!nPend())return;
+ enviando=true;error="";pintarEstado();
+ for(const q of Object.keys(cola)){
+  const [t,f]=q.split("|"),env={...cola[q]};
+  try{
+   const j=await pedir(SYNC_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({accion:"guardar",tienda:t,fecha:f,cambios:Object.entries(env).map(([k,[v,h]])=>({k,v,t:h}))})});
+   for(const c in env)if(cola[q][c]&&cola[q][c][1]===env[c][1])delete cola[q][c];
+   if(!Object.keys(cola[q]).length)delete cola[q];
+   poner("temperaturas.pendientes.v1",cola);guardarCopia(t,{[f]:j.marcas});
+  }catch(e){error=e.message}
+ }
+ enviando=false;refrescar();
+ if(nPend())espera=setTimeout(enviar,error?60000:1500);
+}
+$("tienda").innerHTML='<option value="">Elige…</option>'+TIENDAS.map(t=>`<option>${t}</option>`).join("");
+$("tienda").onchange=e=>{tienda=e.target.value;enlace="";pintar();cargar()};
+const irA=f=>{dia=f>hoy()?hoy():f;signo={};malos={};pintar()};
+$("ant").onclick=()=>{irA(mas(dia,-7));cargar()};
+$("sig").onclick=()=>{irA(mas(dia,7));cargar()};
+$("reint").onclick=()=>nPend()?enviar():cargar();
+$("lista").addEventListener("input",alEscribir);
+$("lista").addEventListener("focusout",alSalir);
+$("lista").addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.dataset.i)return;e.preventDefault();const l=[...document.querySelectorAll("[data-i]:not(:disabled)")],s=l[l.indexOf(e.target)+1];s?s.focus():e.target.blur()});
+$("tabs").innerHTML=TABLA.map(([n,v])=>`<table><caption>${n}</caption><tr><th scope="col">°F</th><th scope="col">°C</th></tr>${v.map(c=>`<tr><td>${num(Math.round(c*9/5+32)||0)}</td><td>${num(c)}</td></tr>`).join("")}</table>`).join("");
+$("gf").addEventListener("input",e=>{const t=e.target.value.trim().replace(/[−–]/g,"-").replace(",",".");$("gc").textContent=/^-?\d+(\.\d*)?$/.test(t)?`= ${num(aC(+t))} °C`:"= … °C"});
+$("obs").addEventListener("input",e=>anotar("obs",e.target.value));
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.dia){if(d.dia!==dia){irA(d.dia)}}
+ else if(d.ir){if(dia!==hoy()){irA(hoy());cargar()}toma=+d.ir;signo={};malos={};pintar();$("tomas").scrollIntoView({block:"start"})}
+ else if(d.toma){toma=+d.toma;signo={};malos={};pintar();window.scrollTo({top:$("tomas").offsetTop-8})}
+ else if(d.na){const v=val(marcas(),d.na);delete malos[d.na];document.querySelector(`[data-i="${d.na}"]`).value="";anotar(d.na,v==="NA"?"":"NA");pintarFila(d.na)}
+ else if(d.s){
+  const k=d.s,i=document.querySelector(`[data-i="${k}"]`),v=val(marcas(),k),neg=typeof v==="number"&&v?v<0:signo[k]?signo[k]<0:FILAS[k.split(".")[0]][3]<0;
+  if(v==="NA")return;
+  signo[k]=neg?1:-1;if(typeof v==="number"&&v){anotar(k,-v);i.value=num(-v)}else i.value=neg?"":"−";
+  pintarFila(k);i.focus();
+ }
+});
+addEventListener("online",enviar);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return enviar();reloj();if(!nPend())cargar()});
+pintar();cargar();enviar();
+</script>
+</body>
+</html>

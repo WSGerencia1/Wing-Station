@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portal Wing Station</title>
-<meta name="claude:search" content="Portal de inicio de Wing Station que reúne sus nueve aplicaciones internas: registro de horas, merma de alitas, proceso de pechuga, recepción de mercancías, limpieza y desinfección, solicitud de bodega, caja menor, recetario y capacitación de meseros. Desde aquí se entra a cada una y se abren las carpetas de Drive. Mismo diseño turquesa de las apps, como un lanzador de aplicaciones o intranet de restaurante.">
+<meta name="claude:search" content="Portal de inicio de Wing Station que reúne sus diez aplicaciones internas: registro de horas, merma de alitas, proceso de pechuga, recepción de mercancías, control de temperaturas, limpieza y desinfección, solicitud de bodega, caja menor, recetario y capacitación de meseros. Desde aquí se entra a cada una y se abren las carpetas de Drive. Mismo diseño turquesa de las apps, como un lanzador de aplicaciones o intranet de restaurante.">
 <meta name="theme-color" content="#0b8995">
 <link rel="icon" href="../icon-180.png">
 <link rel="apple-touch-icon" href="../icon-180.png">
@@ -148,6 +148,12 @@ footer{color:var(--mu);font-size:15px;padding-block:40px}
   <p>Lo que entrega cada proveedor y cómo llegó.</p>
   <div class="sub" aria-hidden="true"><span>Abrir</span></div></div>
  </article>
+ <article class="app" data-app="temperaturas">
+  <svg viewBox="0 0 160 150" aria-hidden="true"><path d="M66 32a18 18 0 0 1 36 0v54a30 30 0 1 1-36 0z" fill="#054a52"/><path d="M61 27a18 18 0 0 1 36 0v54a30 30 0 1 1-36 0z" fill="#fff"/><circle cx="79" cy="105" r="19" fill="#d9772f"/><path d="M79 105V50" stroke="#d9772f" stroke-width="11" stroke-linecap="round"/><path d="M108 32h20M108 48h13M108 64h20" stroke="#ffc845" stroke-width="6" stroke-linecap="round"/><path d="M32 40v32M18 48l28 16M46 48L18 64" stroke="#d8f3f5" stroke-width="5" stroke-linecap="round"/></svg>
+  <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/temperaturas/">Control de temperaturas</a></h3>
+  <p>Productos y equipos, tres veces al día: 12:00 p.m., 4:00 p.m. y 8:00 p.m.</p>
+  <div class="sub" aria-hidden="true"><span>Abrir</span></div></div>
+ </article>
  <article class="app" data-app="limpieza">
   <svg viewBox="0 0 160 150" aria-hidden="true"><path d="M58 60h40l12 18v50a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V78z" fill="#054a52"/><path d="M54 56h40l12 18v50a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8V74z" fill="#fff"/><path d="M44 88h62v28H44z" fill="#d8f3f5"/><path d="M64 102l8 8 15-17" stroke="#08737e" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 40h20v16H64z" fill="#d8f3f5"/><path d="M48 18h48v22H60c0 10-4 14-10 18l-6-6c5-4 6-8 6-14-2-6-2-14-2-20z" fill="#ffc845"/><path d="M96 23h10v12H96z" fill="#d9772f"/><path d="M116 22l10-6M118 29h12M116 36l10 6" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
   <div class="t"><h3><a href="https://wsgerencia1.github.io/Wing-Station/limpieza/">Limpieza y desinfección</a></h3>
@@ -278,7 +284,7 @@ const PIN={sal:'141ac33a7959af65e89e19a5df580117',n:2000000,h:'4824b10e13acce50c
 const pinBien=async v=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);
  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex(PIN.sal),iterations:PIN.n},k,256);
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===PIN.h};
-const ADMIN='portal.admin.v2',PREFS=['alitas','pechuga','recepcion','limpieza','bodega','cajamenor'];
+const ADMIN='portal.admin.v2',PREFS=['alitas','pechuga','recepcion','limpieza','bodega','cajamenor','temperaturas'];
 const dato=(k,d)=>{const v=leer(k,d);return v&&typeof v==='object'?v:d};
 const asignadas=()=>[...new Set([texto('tiendaFija'),...PREFS.map(a=>{const p=dato(a+'.prefs.v1',{});return a==='limpieza'&&!p.fija?'':p.tienda})].filter(t=>t&&t!=='Bra'))];
 const fijar=(t,todas)=>{
@@ -327,6 +333,7 @@ const estado=()=>{
   recepcion:lista(leer('recepcion.registros.v1',[])).filter(r=>r.borrado?!r.borradoEnviado:!r.enviado).length,
   cajamenor:lista(leer('cajamenor.registros.v1',[])).filter(r=>r.borrado?!r.borradoEnviado:!r.enviado).length,
   limpieza:Object.values(leer('limpieza.pendientes.v1',{})||{}).reduce((t,o)=>t+Object.keys(o||{}).length,0),
+  temperaturas:Object.values(leer('temperaturas.pendientes.v1',{})||{}).reduce((t,o)=>t+Object.keys(o||{}).length,0),
   bodega:lista(leer('bodega.registros.v1',[])).filter(r=>r.borrado?!r.borradoEnviado:!r.enviado).length};
  const puestas=asignadas(),admin=!!texto(ADMIN),tiendas=admin?[]:puestas;
  if(cambiar||!admin&&puestas.length!==1)preguntar(puestas);
