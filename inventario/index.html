@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b8995">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inventario WS">
+<meta name="format-detection" content="telephone=no">
+<title>Inventario de bodega</title>
+<meta name="claude:search" content="Aplicación de Wing Station para registrar el conteo físico de la bodega central. Muestra los productos por línea con su unidad, se escribe la cantidad de cada uno, avisa cuáles faltan por contar y guarda los inventarios del mes en un archivo de Excel por mes en Drive.">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+
+:root{--bg:#ecf9f9;--card:#fff;--tx:#12303a;--mu:#4d6c75;--ac:#0d9aa8;--btn:#0b8995;--bd:#c6e4e7;--ok:#0a7f8c;--ch:#e0f5f6;--wa:#b45309;--wa-l:#fff4e0;--bad:#dc2626;--bad-l:#fde8e8;--good:#0a7f8c;--good-l:#e0f5f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b1e;--card:#15292d;--tx:#e8f6f7;--mu:#9bbcc2;--ac:#2cc4d2;--bd:#27444a;--ok:#4fd8e4;--ch:#1b3a40;--wa:#fbbf24;--wa-l:#3a2f12;--bad:#f87171;--bad-l:#3b1d1d;--good:#4fd8e4;--good-l:#1b3a40}}
+:root[data-theme="dark"]{--bg:#0d1b1e;--card:#15292d;--tx:#e8f6f7;--mu:#9bbcc2;--ac:#2cc4d2;--bd:#27444a;--ok:#4fd8e4;--ch:#1b3a40;--wa:#fbbf24;--wa-l:#3a2f12;--bad:#f87171;--bad-l:#3b1d1d;--good:#4fd8e4;--good-l:#1b3a40}
+*{box-sizing:border-box;min-width:0}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 380px at 100% -80px,rgba(44,196,210,.22),transparent 60%),radial-gradient(700px 300px at -10% 0,rgba(13,154,168,.14),transparent 60%),var(--bg);background-attachment:fixed}
+main,header{max-width:980px;margin-inline:auto}
+header{padding:16px 16px 0}
+.hd{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0b8995,#2cc4d2);padding:14px 16px;border-radius:22px;box-shadow:0 8px 22px rgba(13,154,168,.28);color:#fff}
+.hd img{width:56px;height:56px;border-radius:14px;background:#fff;padding:4px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.hd h1{margin:0;font-size:22px}.hd p{margin:3px 0 0;font-size:14px;color:rgba(255,255,255,.92)}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+nav button{font-size:15px;font-weight:700;border:1.5px solid var(--ac);border-radius:12px;padding:11px;background:var(--ch);color:var(--ok);cursor:pointer}
+nav button.on{background:linear-gradient(135deg,#0b8995,#16b0be);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(13,154,168,.3)}
+main{padding:14px 16px 120px}
+.grid{display:grid;gap:14px}
+@media(min-width:820px){ .grid.two{grid-template-columns:1fr 1fr} }
+section.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(13,154,168,.12);animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section.card h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0 0 12px}
+section.card h2::before{content:"";width:5px;height:20px;border-radius:4px;background:linear-gradient(var(--ac),#2cc4d2)}
+label{display:block;font-size:14px;font-weight:600;color:var(--mu);margin:12px 0 5px}
+section.card h2+label,.row>div>label:first-child{margin-top:0}
+.row>div{margin-top:12px}.row{margin-top:-12px}
+input,select{-webkit-appearance:none;appearance:none;display:block;width:100%;height:50px;font-size:17px;padding:0 12px;border:1.5px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font-family:inherit;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px rgba(13,154,168,.18)}
+input[type=date],input[type=month]{text-align:left}
+select{padding-right:42px;background-repeat:no-repeat;background-position:right 14px center;background-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d9aa8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+input.err{border-color:var(--bad);background:var(--bad-l)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.unit{position:relative}
+.unit input{padding-right:34px}
+.unit::after{content:attr(data-u);position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:14px;pointer-events:none}
+.calc{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ch);border-left:4px solid var(--ac);border-radius:12px;padding:10px 12px;margin-top:12px;font-weight:600;color:var(--mu)}
+.calc>span:last-child{color:var(--ok);font-size:18px;font-weight:700;white-space:nowrap}
+.calc small{font-weight:500}
+table.prod{width:100%;border-collapse:collapse;table-layout:fixed}
+table.prod th{font-size:12px;color:var(--mu);text-align:left;padding:4px;font-weight:600}
+table.prod th:first-child{width:30%}
+table.prod td{padding:4px;font-size:15px}
+table.prod td.n{text-align:right;font-weight:700;color:var(--ok);white-space:nowrap}
+table.prod input{height:44px;padding:0 8px;font-size:16px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpis>.main{grid-column:1/-1}
+@media(min-width:820px){ .kpis{grid-template-columns:repeat(3,1fr)} .kpis>.main{grid-column:auto} .kpis.k4{grid-template-columns:repeat(4,1fr)} }
+.kpi{background:linear-gradient(180deg,var(--ch),var(--card));border-radius:12px;border-top:3px solid var(--ac);padding:10px 12px}
+.kpi b{display:block;font-size:26px;color:var(--ok)}
+.kpi span{font-size:12px;color:var(--mu)}
+.kpi.ok{border-top-color:var(--good)} .kpi.ok b{color:var(--good)}
+.kpi.bad{border-top-color:var(--bad);background:var(--bad-l)} .kpi.bad b{color:var(--bad)}
+.msg{border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:600;border-left:4px solid}
+.msg.bad{background:var(--bad-l);color:var(--bad)} .msg.warn{background:var(--wa-l);color:var(--wa)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -6px 20px rgba(13,154,168,.12)}
+.bar .in{max-width:948px;margin:0 auto;display:flex;gap:10px}
+button.pri{flex:1;font-size:17px;font-weight:700;border:0;border-radius:12px;padding:14px;color:#fff;background:linear-gradient(135deg,#0b8995,#16b0be);box-shadow:0 6px 14px rgba(13,154,168,.3);cursor:pointer;transition:transform .15s}
+button.pri:active{transform:scale(.98)} button.pri:disabled{opacity:.5}
+button.sec{font-size:15px;font-weight:700;border:1.5px solid var(--ac);border-radius:12px;padding:12px 14px;background:var(--ch);color:var(--ok);cursor:pointer}
+.hist{width:100%;border-collapse:collapse;font-size:14px}
+.hist th,.hist td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+.hist th{color:var(--mu);font-size:12px}
+.hist td.r,.hist th.r{text-align:right}
+.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+.tag.ok{background:var(--ch);color:var(--ok)} .tag.bad{background:var(--bad-l);color:var(--bad)} .tag.pend{background:var(--wa-l);color:var(--wa)}
+.scroll{overflow-x:auto}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;font-weight:600;z-index:9;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.muted{color:var(--mu);font-size:13px}
+@media (max-width:480px){ header{padding:10px 12px 0} main{padding:12px 12px 110px} .hd{padding:8px 12px;border-radius:18px;gap:10px} .hd img{width:44px;height:44px;border-radius:12px} .hd h1{font-size:18px} .hd p{display:none} label{font-size:12px} input,select{height:46px;font-size:16px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ===== Piezas compartidas con Proceso pechuga ===== */
+.hero{text-align:center;border-radius:20px;padding:22px 16px;background:var(--ch);border:2px solid var(--ac)}
+.hero.ok{background:var(--good-l);border-color:var(--good)} .hero.bad{background:var(--bad-l);border-color:var(--bad)}
+.hero b{display:block;font-size:52px;line-height:1.05;color:var(--ok)} .hero.bad b{color:var(--bad)}
+.hero .st{display:inline-block;margin-top:8px;font-weight:800;font-size:15px;padding:4px 12px;border-radius:999px;background:var(--card)}
+.hero.ok .st{color:var(--good)} .hero.bad .st{color:var(--bad)}
+.hero p{margin:6px 0 0;color:var(--mu);font-size:14px}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);margin-right:auto;white-space:nowrap}
+.live b{font-size:18px;color:var(--ok)} .live.bad b{color:var(--bad)}
+.bar .in{align-items:center}
+.bar button.pri{flex:0 1 260px}
+.recs{display:grid;gap:10px}
+.rc{border:1.5px solid var(--bd);border-left:5px solid var(--good);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.rc.bad{border-left-color:var(--bad)}
+.rc .t{font-weight:700}.rc .m{font-size:22px;font-weight:800;color:var(--good);text-align:right;grid-row:span 2}
+.rc.bad .m{color:var(--bad)}
+.rc .d{font-size:13px;color:var(--mu)}
+.rc .s{grid-column:1/-1;font-size:13px;color:var(--mu);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rc .x{all:unset;cursor:pointer;color:var(--mu);font-size:13px;font-weight:700;text-decoration:underline;padding:6px 4px}
+.rc .x.on{color:var(--bad)}
+@media (max-width:480px){ .hero b{font-size:44px} .live span{display:none} }
+/* ===== Lectura más fácil ===== */
+body{font-size:17px;background:var(--bg)}
+section.card{animation:none;border:1px solid var(--bd);box-shadow:0 2px 10px rgba(13,154,168,.08)}
+label,.big label{font-size:15px;color:var(--tx);font-weight:700}
+input,select{font-size:18px;font-weight:600;color:var(--tx);border-width:2px}
+input::placeholder{font-weight:400;color:#9bb3b8}
+.unit::after{font-size:15px;font-weight:700}
+.line .nm{font-size:17px}.line .nm small{font-size:14px}
+.calc{color:var(--tx);font-size:16px;font-weight:700}
+.calc>span:last-child{font-size:20px}
+.steps button{font-size:13px}.steps button i{height:8px}
+.chips button{font-size:17px}.chips button small{font-size:13px}
+.kpi span{font-size:14px;color:var(--tx)} .kpi b{font-size:28px}
+.hero p{font-size:15px;color:var(--tx)}
+.sum dl{font-size:16px} .sum dt{color:var(--tx);font-weight:500} .sum dd{font-weight:700}
+.sum h3{font-size:15px;color:var(--ok);border-bottom:2px solid var(--bd);padding-bottom:4px}
+.prodc h3{font-size:17px}
+.muted{font-size:14px}
+.rc .d,.rc .s{font-size:14px;color:var(--tx)} .rc .t{font-size:17px}
+.live{font-size:14px;color:var(--tx)}
+@media (max-width:480px){ label,.big label{font-size:15px} input,select{font-size:18px;height:50px} .line .nm{font-size:16px} }
+
+/* ===== Encabezado idéntico al de Registro de horas ===== */
+header{padding:22px 24px 0}
+.hd{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0b8995,#2cc4d2);padding:16px 20px;border-radius:20px;box-shadow:0 8px 22px rgba(13,154,168,.28);color:#fff}
+.hd h1{margin:0;font-size:24px;letter-spacing:-0.01em;color:#fff}
+.hd img{width:auto;height:42px;border-radius:0;background:none;padding:0;border:0;box-shadow:none}
+@media (max-width:600px){.hd img{height:32px}}
+@media (max-width:480px){header{padding:10px 12px 0}.hd{padding:8px 12px;border-radius:20px}.hd h1{font-size:18px}.hd img{height:32px;width:auto}}
+
+/* Logo a la izquierda, título centrado */
+.hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.hd img{justify-self:start}
+.hd>div{text-align:center}
+.hd::after{content:""}
+
+/* Fechero igual que en Registro de horas: centrado y sin desbordarse */
+input[type=date],input[type=month]{display:flex;align-items:center;justify-content:center;text-align:center;line-height:normal;padding-top:0;padding-bottom:0;min-width:0;max-width:100%;width:100%;font-size:17px}
+input::-webkit-date-and-time-value{margin:0;min-height:0;text-align:center;display:flex;align-items:center;justify-content:center}
+input::-webkit-datetime-edit{padding:0;display:flex;align-items:center;justify-content:center}
+input::-webkit-datetime-edit-fields-wrapper{padding:0}
+input::-webkit-calendar-picker-indicator{margin-left:6px;opacity:.7;cursor:pointer}
+@media (max-width:480px){.hrow{grid-template-columns:1fr}}
+
+/* ===== Alitas ===== */
+select:disabled{opacity:1;background-image:none;background-color:var(--ch);color:var(--tx);-webkit-text-fill-color:var(--tx)}
+main{padding-bottom:40px}
+.toast{bottom:24px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.hint{margin:10px 0 0;line-height:1.4}
+button.pri.wide{display:block;width:100%;margin-top:14px}
+section.card h2{margin-top:0}
+section.card h2:not(:first-child){margin-top:22px}
+.kpi span{display:block;margin-top:2px}
+.rc{grid-template-columns:1fr auto;gap:8px 12px;padding:12px 14px}
+.rc .t{font-size:18px;font-weight:800}
+.rc .t small{display:block;font-size:14px;font-weight:500;color:var(--mu);margin-top:2px}
+.rc .m{grid-row:auto;align-self:start;font-size:24px}
+.rc .nums{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--ch);border-radius:10px;padding:8px 10px}
+.rc .nums span{font-weight:700;font-size:15px;white-space:nowrap}
+.rc .nums small{display:block;font-size:12px;font-weight:600;color:var(--mu)}
+.rc .s{border-top:1px solid var(--bd);padding-top:6px}
+.cmp td,.cmp th{padding:10px 8px}
+:root{--pos:#15803d;--pos-l:#e7f6ec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pos:#4ade80;--pos-l:#12291a}}
+:root[data-theme="dark"]{--pos:#4ade80;--pos-l:#12291a}
+.hero.pos{background:var(--pos-l);border-color:var(--pos)} .hero.pos b,.hero.pos .st{color:var(--pos)}
+.kpi.pos{border-top-color:var(--pos);background:var(--pos-l)} .kpi.pos b{color:var(--pos)}
+.cmp td.pos{color:var(--pos);font-weight:800}
+.rc.pos{border-left-color:var(--pos)} .rc.pos .m{color:var(--pos)}
+.live.pos b{color:var(--pos)}
+.line{display:grid;grid-template-columns:1fr 170px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--bd)}
+.line .nm{font-weight:700;font-size:17px}.line .nm small{display:block;font-weight:500;font-size:14px;color:var(--mu)}
+@media (max-width:480px){ .line{grid-template-columns:1fr 140px} .cmp .hm{display:none} }
+.side .kpis{grid-template-columns:1fr 1fr}
+.form2{display:grid;gap:14px}
+@media(min-width:820px){ .form2{grid-template-columns:1.1fr .9fr;align-items:start} .form2 .side{position:sticky;top:12px} }
+.cmp{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th,.cmp td{padding:9px 6px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+.cmp th{font-size:13px;color:var(--mu)} .cmp th:first-child,.cmp td:first-child{text-align:left;font-weight:700}
+.cmp td.bad{color:var(--bad);font-weight:800} .cmp td.ok{color:var(--good);font-weight:800}
+.cmp tr.tot td{background:var(--ch);font-weight:800}
+.src{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mu);margin:-4px 0 12px}
+.unit[data-u=und] input,.unit[data-u=kg] input{padding-right:46px}
+.src i{width:9px;height:9px;border-radius:50%;background:var(--wa);flex:none} .src.on i{background:var(--good)}
+
+/* ===== Recepción de mercancías ===== */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;display:flex;align-items:center;justify-content:center;height:50px;border:2px solid var(--bd);border-radius:14px;font-size:17px;cursor:pointer;background:var(--card)}
+.seg input:checked+label{border-color:var(--good);background:var(--good-l);color:var(--good)}
+.seg input.no:checked+label{border-color:var(--bad);background:var(--bad-l);color:var(--bad)}
+.seg input:focus-visible+label{box-shadow:0 0 0 4px rgba(13,154,168,.3)}
+.seg.err label{border-color:var(--bad);background:var(--bad-l)}
+.lb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px;white-space:nowrap}
+.lb label{margin:0}
+.na{border:0;background:none;color:var(--ok);font:700 14px/1 inherit;font-family:inherit;text-decoration:underline;padding:8px 0;cursor:pointer}
+.na[aria-pressed=true]{color:var(--wa)}
+input:disabled{background:var(--ch);opacity:.75}
+.temp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.temp button{min-width:56px}
+button.sec.wide{display:block;width:100%;margin-top:16px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.it b{overflow-wrap:anywhere}
+.it small{grid-column:1/-1;color:var(--mu);font-size:14px}
+.it .x,.rc .x{all:unset;cursor:pointer;color:var(--ok);font-size:14px;font-weight:700;text-decoration:underline;padding:8px 4px}
+.it .x:focus-visible,.rc .x:focus-visible,.na:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.x.on{color:var(--bad)!important}
+.rc .t{overflow-wrap:anywhere}
+.rc .nums span{white-space:normal;overflow-wrap:anywhere}
+.rc .nota{grid-column:1/-1;font-size:15px;color:var(--bad);font-weight:600}
+.kpis.k2{grid-template-columns:1fr 1fr}
+.src{margin:12px 0 0}#hSrc{margin:0 0 12px}
+#prueba{margin:14px auto 0;max-width:948px}
+.rc .m,.rc.bad .m{color:var(--tx);font-size:20px}
+.rc .nums .l2{grid-column:span 2}
+.rc .nums .mal{color:var(--bad)}
+@media(max-width:600px){.hd{grid-template-columns:auto minmax(0,1fr)}.hd::after{display:none}.hd>div{text-align:right}}
+/* Volver al portal */
+.volver{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px 0 12px;border:1.5px solid rgba(255,255,255,.75);border-radius:12px;background:rgba(0,60,68,.28);color:#fff;font-size:16px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap}
+.volver:hover{background:rgba(0,60,68,.5)}
+.volver:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.volver svg{width:18px;height:18px;flex:none}
+.hd::after{display:none}
+.hd .volver{grid-column:3;grid-row:1;justify-self:end}
+@media (max-width:600px){.hd{grid-template-columns:1fr auto;gap:8px 12px}.hd>img{grid-column:1}.hd .volver{grid-column:2}.hd>div{grid-column:1/-1;grid-row:2;text-align:center}}
+
+/* ===== Inventario de bodega ===== */
+.linea h3,.det h3{font-size:15px;color:var(--ok);border-bottom:2px solid var(--ac);padding-bottom:4px;margin:20px 0 0}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:12px;align-items:center;padding:8px;border-bottom:1px solid var(--bd)}
+.fila .nm{font-weight:700;font-size:16px;line-height:1.2;margin:0;overflow-wrap:anywhere}
+.fila .nm small{display:block;font-weight:500;font-size:14px;color:var(--mu);margin-top:2px}
+.fila input{height:46px;text-align:center;padding:0 6px}
+.fila.pide{background:var(--ch)}
+.it{padding:8px 0}
+.it b+b{white-space:nowrap;color:var(--ok)}
+.it b+b.falta{color:var(--wa)}
+.fila input[readonly]{background:var(--card);border-style:dashed}
+.paq{grid-column:1/-1}
+.paq .mas,.msg .mas{color:var(--ok);font-size:15px;padding:8px 0}
+.tam{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 52px;gap:8px;align-items:center;margin-top:6px;text-align:center}
+.tam.enc{font-size:13px;font-weight:700;color:var(--mu);align-items:end}
+.tam.sue{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;text-align:left}
+.tam.sue label{margin:0;font-size:15px}
+#avance{margin-top:8px}
+.det{grid-column:1/-1}
+.det summary{cursor:pointer;color:var(--ok);font-weight:700;font-size:15px;padding:8px 0}
+.det summary:focus-visible,.mas:focus-visible{outline:3px solid var(--ac);outline-offset:2px;border-radius:6px}
+.rc .obs{grid-column:1/-1;font-size:15px;overflow-wrap:anywhere}
+.acc{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.mas{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;padding:4px 0}
+#faltan button.wide{margin-top:8px}
+#hXls a{display:inline-block;padding:8px 0;color:var(--ok);font-weight:700}
+@media(max-width:480px){.fila{grid-template-columns:minmax(0,1fr) 110px;padding:8px 4px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><img src="data:image/png;base64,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" alt="Wing Station"><div><h1>Inventario de bodega</h1></div><a class="volver" id="volver" href="../portal/" aria-label="Volver al portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</a></div>
+  <nav>
+    <button id="tabReg" class="on" type="button">Registrar inventario</button>
+    <button id="tabHist" type="button">Inventarios del mes</button>
+  </nav>
+  <div id="prueba" class="msg warn hide" role="status">Versión de prueba: todavía no está conectada a Drive. Lo que guardes queda solo en este equipo.</div>
+</header>
+
+<main>
+<!-- ================= CONTEO ================= -->
+<form id="vReg" class="form2" autocomplete="off" novalidate>
+  <div class="grid">
+  <section class="card">
+    <h2>Datos del inventario</h2>
+    <div class="row">
+      <div><label for="fecha">Fecha del inventario</label><input id="fecha" type="date"></div>
+      <div><label for="resp">Responsable</label><input id="resp" maxlength="60" placeholder="Quién hace el conteo"></div>
+    </div>
+    <div id="corrige" class="msg warn hide"><span></span> <button class="mas" type="button" id="btnCancelar">Cancelar corrección</button></div>
+  </section>
+  <section class="card">
+    <h2>Productos de la bodega</h2>
+    <p class="muted hint" style="margin:0 0 12px">Escribe la cantidad que hay de cada producto, en la unidad que aparece debajo del nombre. Si no queda nada, escribe 0. En los empaques puedes contar por paquetes, aunque traigan cantidades distintas: la app suma las unidades.</p>
+    <input id="buscar" type="search" maxlength="40" placeholder="Buscar producto" aria-label="Buscar producto">
+    <div class="msg warn hide" id="soloFaltan">Mostrando solo los productos sin contar. <button class="mas" type="button" id="btnTodos">Ver todos</button></div>
+    <div id="productos"></div>
+    <p class="muted hide" id="nada">Ningún producto coincide con la búsqueda.</p>
+  </section>
+  </div>
+  <section class="card side">
+    <h2>Avance del conteo</h2>
+    <div class="calc" style="margin-top:0"><span>Productos contados</span><span id="nCon"></span></div>
+    <div id="avance"></div>
+    <label for="nota">Observación (opcional)</label>
+    <input id="nota" maxlength="300" placeholder="Ej. Llegó pedido el mismo día">
+    <div id="warns"></div>
+    <div id="faltan" class="hide" role="alert">
+      <div class="msg warn"><span></span></div>
+      <button class="sec wide" type="button" id="btnVer">Ver los que faltan</button>
+      <button class="sec wide" type="button" id="btnCero">Poner 0 en los que faltan</button>
+      <button class="sec wide" type="button" id="btnAsi">Guardar sin contarlos</button>
+    </div>
+    <button class="pri wide" id="btnSave" type="button">Guardar inventario</button>
+    <div class="src estado" role="status"><i></i><span></span></div>
+    <button class="sec wide hide reenviar" type="button">Reintentar envío a Drive</button>
+  </section>
+</form>
+
+<!-- ================= INVENTARIOS DEL MES ================= -->
+<div id="vHist" class="grid hide">
+  <section class="card">
+    <h2>Inventarios del mes</h2>
+    <div style="margin-bottom:12px"><label for="hMes">Mes</label><select id="hMes"></select></div>
+    <div class="src" id="hSrc"><i></i><span></span></div>
+    <p id="hXls" class="hide" style="margin:0 0 12px"><a target="_blank" rel="noopener">Abrir el Excel del mes en Drive</a></p>
+    <div class="recs" id="hBody"></div>
+  </section>
+</div>
+</main>
+
+<script>
+/* ===================== CONFIGURACIÓN ===================== */
+// URL del Apps Script desplegado como aplicación web (termina en /exec). Vacío = versión de prueba, solo guarda en el equipo.
+const SYNC_URL = "";
+// Productos en el orden del archivo «Existencia por Bodega»: línea -> [producto, unidad]. Para agregar o quitar uno basta cambiar esta lista.
+const CATALOGO = {
+  "ALIMENTOS": [
+    ["PECHUGA POLLO", "Kilogramo"],
+    ["MOSTAZA", "Galón x 3700 gramos"],
+    ["MAYONESA WING STATION", "Kilogramo"],
+    ["APANADOR NUGGET", "Kilogramo"],
+    ["MIEL", "Galón x 5 lt"],
+    ["ACEITE MESTRE", "Galón x 3,5 lt"],
+    ["RED PEPPER", "Kilogramo"],
+    ["SALSA DE TOMATE", "Galón x 3700 gramos"],
+    ["FRYTOL", "Galón x 20 lt"],
+    ["BATIDO PARA APANAR", "Kilogramo"],
+    ["AZUCAR BLANCA", "Kilogramo"],
+    ["VINAGRE MANZANA", "Litro"],
+    ["TOMILLO", "Kilogramo"],
+    ["VINAGRE BALSÁMICO", "Litro"],
+    ["PIMIENTA", "Kilogramo"],
+    ["CHEDDAR", "Kilogramo"],
+    ["PAN HAMBURGUESA", "Unidad"],
+    ["AZUCAR MORENA", "Kilogramo"],
+    ["TORTILLA FLAUTA", "Unidad"],
+    ["AJO EN POLVO", "Kilogramo"],
+    ["SOUR CREAM", "Gramo"],
+    ["PAPA R12", "Kilogramo"],
+    ["SALSA DE DURAZNO", "Galón x 5 lt"],
+    ["SALSA INGLESA", "Galón 3800ml"],
+    ["MAYONESA", "Galón x 3700 gramos"],
+    ["BRISKET CERDO", "Kilogramo"],
+    ["PAPRIKA ESPAÑOLA", "Kilogramo"],
+    ["VINAGRE BLANCO", "Galón 3800ml"],
+    ["CEBOLLA EN POLVO", "Kilogramo"],
+    ["ALITAS", "Kilogramo"]
+  ],
+  "BB SIN ALCOHOL": [
+    ["C.COLA BOT 300", "Unidad"],
+    ["C. ZERO 1,5 LT", "Unidad"]
+  ],
+  "DIPS & SALSAS": [
+    ["SMOCKED BBQ", "Galón x 3700 gramos"],
+    ["SAZÓN BLUE CHESSE", "Bolsa x 180 gr"],
+    ["SAZÓN CAJÚN", "Libra"],
+    ["SAZÓN FF", "Libra"],
+    ["SWEET CHIPOTLE", "Galón x 3700 gramos"],
+    ["SAZÓN RANCH", "Paquete x 16 onz"],
+    ["HAWAIIAN", "Galón x 3700 gramos"],
+    ["TERIYAKI", "Galón x 3700 gramos"],
+    ["ORIGINAL HOT", "Galón x 3700 gramos"],
+    ["SAZÓN LEMON PEPPER", "Libra"],
+    ["MANGO HABANERO", "Galón x 3700 gramos"],
+    ["ATOMIC", "Galón x 3700 gramos"]
+  ],
+  "INSUMOS Y EMPAQUES": [
+    ["STICKER COCINA", "Unidad"],
+    ["FOAMI PEQUEÑO", "Unidad"],
+    ["PAPEL PARAFINADO WS", "Unidad"],
+    ["VINIPEL", "Unidad"],
+    ["BOLSA KRAFT 57LB", "Unidad"],
+    ["TAPA DESECHABLE 2 ONZ", "Unidad"],
+    ["CINTA TRANSPARENTE GRANDE", "Unidad"],
+    ["CINTA TRANSPARENTE PEQUEÑA", "Unidad"],
+    ["STICKER SEGURIDAD", "Unidad"],
+    ["CUCHARA METALICA POSTRE", "Unidad"],
+    ["PROTECTOR VASO CAFÉ", "Unidad"],
+    ["BARCO GRANDE", "Unidad"],
+    ["FOAMI GRANDE", "Unidad"],
+    ["BOLSA GDE DELIVERY", "Unidad"],
+    ["VASO FLAUTAS", "Unidad"],
+    ["BANDEJA OVALADA PLASTICA", "Unidad"],
+    ["BANDEJA RECTANGULAR PLASTICA", "Unidad"],
+    ["RAMEKIN PLASTICO 2 OZ", "Unidad"],
+    ["PLATO COLORES POSTRE", "Unidad"],
+    ["BOLSA KRAFT 25LB", "Unidad"],
+    ["FILTRO FREIDORA", "Unidad"],
+    ["TENEDOR METALICO", "Unidad"],
+    ["BOLSA PEQ DELIVERY", "Unidad"],
+    ["CONT. DESECHABLE 2 ONZ", "Unidad"],
+    ["CUCHILLO METALICO DE SERVICIO", "Unidad"],
+    ["GUANTES DESECHABLES COCINA", "Unidad"]
+  ],
+  "LICORES": [
+    ["CURACAO", "Botella x 750 ml"],
+    ["BACARDI", "Botella x 750 ml"],
+    ["TANQUERAY", "Botella x 750 ml"],
+    ["JOSÉ CUERVO", "Botella x 750 ml"],
+    ["ABSOLUT", "Botella x 750 ml"],
+    ["TRIPLESEC", "Litro"],
+    ["BUCHANANS 12", "Botella x 750 ml"]
+  ]
+};
+// Líneas que se pueden contar por paquetes de distintas cantidades. El total siempre queda en unidades.
+const POR_PAQUETES = ["INSUMOS Y EMPAQUES"];
+/* ========================================================= */
+const PRODUCTOS = Object.entries(CATALOGO).flatMap(([l,ps])=>ps.map(([p,u])=>({l,p,u})));
+
+const $ = id => document.getElementById(id);
+const LS_REG = "inventario.registros.v1", LS_PREF = "inventario.prefs.v1", LS_BOR = "inventario.borrador.v1";
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
+const esc = v => String(v??"").replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hoy = () => iso(new Date());
+const fF = f => String(f).split("-").reverse().join("/");
+const fN = n => Number(n).toLocaleString("es-CO",{maximumFractionDigits:2});
+const clave = v => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const nuevoId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(16).slice(2);
+const plural = (n, uno, varios) => n===1 ? "1 "+uno : n+" "+varios;
+function toast(t){ document.querySelectorAll(".toast").forEach(e=>e.remove()); const el=document.createElement("div"); el.className="toast"; el.setAttribute("role","status"); el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),4000); }
+
+// ---------- Armar el formulario ----------
+$("prueba").classList.toggle("hide", !!SYNC_URL);
+$("volver").classList.toggle("hide", !/\.github\.io$/.test(location.hostname)); // el portal solo existe en el sitio publicado
+{ let i=0; $("productos").innerHTML = Object.entries(CATALOGO).map(([l,ps])=>`<div class="linea"><h3>${esc(l)}</h3>${ps.map(([p,u])=>{ const k=i++; return `<div class="fila" id="f${k}"><label class="nm" for="c${k}">${esc(p)}<small>${esc(u)}</small></label><input id="c${k}" type="text" inputmode="decimal" maxlength="10" aria-label="Cantidad de ${esc(p)} en ${esc(u)}">${POR_PAQUETES.includes(l)?`<div class="paq" id="q${k}" data-i="${k}"></div>`:""}</div>`; }).join("")}</div>`).join(""); }
+{ const MES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"], n=new Date(), o=[];
+  for(let i=0;i<12;i++){ const d=new Date(n.getFullYear(),n.getMonth()-i,1); o.push(`<option value="${iso(d).slice(0,7)}">${MES[d.getMonth()]} ${d.getFullYear()}</option>`); }
+  $("hMes").innerHTML=o.join(""); }
+
+// Vacío = null, mal escrito = NaN. Acepta coma o punto decimal, con máximo 2 decimales: así «257.000» se rechaza en vez de leerse como 257.
+const numero = v => { const s=String(v).trim().replace(",","."); return !s ? null : /^(\d{1,7}(\.\d{1,2})?|\.\d{1,2})$/.test(s) ? Number(s) : NaN; };
+const leer = () => PRODUCTOS.map((x,i)=>({...x, i, n:numero($("c"+i).value), det:detalle(x.p)}));
+
+// ---------- Conteo por paquetes ----------
+// producto -> {r:[{n: paquetes, u: unidades que trae cada uno}], s: unidades sueltas}, como texto mientras se escribe
+let paq={};
+const entero = (v, max) => { const t=String(v).trim(); return !t ? null : /^\d+$/.test(t) && Number(t)<=max ? Number(t) : NaN; };
+const malPaq = x => { const n=entero(x.n,99999), u=entero(x.u,999999); return {n:Number.isNaN(n), u:Number.isNaN(u)||(n>0&&!u)}; };
+// Lo que se guarda: {p:[[paquetes, unidades]], s: sueltas}. Un tamaño sin cantidad de paquetes no cuenta.
+function detalle(p){ const d=paq[p]; if(!d) return null; const g=d.r.map(x=>[entero(x.n,99999),entero(x.u,999999)]).filter(x=>x[0]!==null), s=entero(d.s,9999999); return g.length||s!==null ? {p:g, s:s||0} : null; }
+const totalDet = d => d.p.reduce((t,[n,u])=>t+n*u, d.s);
+const textoDet = d => [...d.p.filter(x=>x[0]).map(([n,u])=>`${plural(n,"paquete","paquetes")} de ${fN(u)}`), ...(d.s?[plural(d.s,"suelta","sueltas").replace(/^\d+/,fN)]:[])].join(" + ");
+function pintarPaq(i){
+  const p=PRODUCTOS[i].p, d=paq[p], q=`q${i}`; if(!$(q)) return;
+  $("c"+i).readOnly=!!d;
+  $(q).innerHTML = !d ? `<button class="mas" type="button" data-a="abrir">Contar por paquetes</button>` :
+    `<div class="tam enc" aria-hidden="true"><span>Paquetes</span><span></span><span>Unidades en cada uno</span><span></span></div>`+
+    d.r.map((x,j)=>`<div class="tam" data-j="${j}"><input id="${q}_${j}n" data-k="n" type="text" inputmode="numeric" maxlength="5" value="${esc(x.n)}" aria-label="Paquetes de ${esc(p)}, tamaño ${j+1}"><span>×</span><input id="${q}_${j}u" data-k="u" type="text" inputmode="numeric" maxlength="6" value="${esc(x.u)}" aria-label="Unidades que trae cada paquete de ${esc(p)}, tamaño ${j+1}">${d.r.length>1?`<button class="mas" type="button" data-a="quitar" aria-label="Quitar este tamaño">Quitar</button>`:"<span></span>"}</div>`).join("")+
+    `<button class="mas" type="button" data-a="otro">Agregar paquete de otra cantidad</button>
+    <div class="tam sue"><label for="${q}s">Unidades sueltas</label><input id="${q}s" data-k="s" type="text" inputmode="numeric" maxlength="7" value="${esc(d.s)}"></div>
+    <button class="mas" type="button" data-a="cerrar">Escribir el total directamente</button>`;
+}
+function sumarPaq(i){
+  const p=PRODUCTOS[i].p, d=paq[p]; let mal=false;
+  d.r.forEach((x,j)=>{ const m=malPaq(x); $(`q${i}_${j}n`).classList.toggle("err",m.n); $(`q${i}_${j}u`).classList.toggle("err",m.u&&(Number.isNaN(entero(x.u,999999))||document.activeElement!==$(`q${i}_${j}n`))); mal=mal||m.n||m.u; });
+  const s=Number.isNaN(entero(d.s,9999999)); $(`q${i}s`).classList.toggle("err",s);
+  const t=detalle(p); $("c"+i).value = mal||s ? "?" : t ? String(totalDet(t)) : "";
+}
+$("productos").addEventListener("click", e=>{ const b=e.target.closest(".paq [data-a]"); if(!b) return;
+  const i=+b.closest(".paq").dataset.i, p=PRODUCTOS[i].p, a=b.dataset.a; let foco="c"+i;
+  if (a==="abrir"){ const c=$("c"+i).value, t=load(LS_PREF,{}).tam?.[p]||[""]; // recuerda los tamaños del último conteo en este equipo; lo ya escrito pasa a sueltas
+    paq[p]={r:t.map(u=>({n:"",u:String(u)})), s:/^\d+$/.test(c)&&c!=="0"?c:""}; foco=`q${i}_0n`; }
+  if (a==="otro"){ paq[p].r.push({n:"",u:""}); foco=`q${i}_${paq[p].r.length-1}n`; }
+  if (a==="quitar"){ paq[p].r.splice(+b.closest(".tam").dataset.j,1); foco=`q${i}_0n`; }
+  if (a==="cerrar"){ delete paq[p]; if($("c"+i).value==="?") $("c"+i).value=""; }
+  pintarPaq(i); if(paq[p]) sumarPaq(i); $("c"+i).classList.remove("err"); $(foco).focus({preventScroll:true}); $("faltan").classList.add("hide"); pintar(); guardarBorrador(); });
+
+// ---------- Conteo en curso ----------
+let corrigiendo=null; // inventario ya guardado que se está corrigiendo
+let faltantes=null;   // con el filtro «sin contar», los renglones que se muestran
+function pintar(){
+  const r=leer(), ok=x=>x.n!==null&&!Number.isNaN(x.n), f=$("fecha").value;
+  r.forEach(x=>$("f"+x.i).classList.toggle("pide", ok(x)));
+  $("nCon").textContent = r.filter(ok).length+" de "+r.length;
+  $("avance").innerHTML = Object.keys(CATALOGO).map(l=>{ const g=r.filter(x=>x.l===l), n=g.filter(ok).length; return `<div class="it"><b>${esc(l)}</b><b class="${n===g.length?"":"falta"}">${n} de ${g.length}</b></div>`; }).join("");
+  const ya = f ? regsDelMes(f.slice(0,7)).filter(p=>p.fecha===f && p.id!==corrigiendo?.id).length : 0;
+  $("warns").innerHTML = ya ? `<div class="msg warn">Ya hay ${plural(ya,"inventario guardado","inventarios guardados")} con fecha ${fF(f)}. Si guardas, este será adicional. Para cambiar uno, usa Corregir en Inventarios del mes.</div>` : "";
+  $("corrige").classList.toggle("hide", !corrigiendo);
+  if (corrigiendo) $("corrige").firstElementChild.textContent = `Estás corrigiendo el inventario del ${fF(corrigiendo.fecha)}. Al guardar reemplaza al anterior.`;
+  $("btnSave").textContent = corrigiendo ? "Guardar corrección" : "Guardar inventario";
+}
+function filtrar(){ const q=clave($("buscar").value); let n=0;
+  PRODUCTOS.forEach((x,i)=>{ const v=clave(x.p).includes(q) && (!faltantes||faltantes.has(i)); $("f"+i).classList.toggle("hide",!v); if(v) n++; });
+  document.querySelectorAll(".linea").forEach(l=>l.classList.toggle("hide", !l.querySelector(".fila:not(.hide)")));
+  $("soloFaltan").classList.toggle("hide", !faltantes); $("nada").classList.toggle("hide", n>0); }
+function verTodos(){ faltantes=null; $("buscar").value=""; filtrar(); }
+function guardarBorrador(){ const c={}; PRODUCTOS.forEach((x,i)=>{ const a=$("c"+i).value; if(a) c[x.p]=a; });
+  save(LS_BOR, {fecha:$("fecha").value, dia:hoy(), resp:$("resp").value, nota:$("nota").value, cant:c, paq, corrigiendo}); }
+function llenar(cant, det){ paq=det||{}; PRODUCTOS.forEach((x,i)=>{ $("c"+i).value=cant[x.p]??""; $("c"+i).classList.remove("err"); pintarPaq(i); if(paq[x.p]) sumarPaq(i); }); }
+function limpiar(){ corrigiendo=null; llenar({}); $("nota").value=""; $("fecha").value=hoy(); $("resp").value=load(LS_PREF,{}).resp||""; $("faltan").classList.add("hide"); verTodos(); }
+
+// ---------- Validación ----------
+function validar(){
+  const f=$("fecha").value, mal=[], r=leer();
+  const rev=(k,e)=>{ $(k).classList.toggle("err",e); if(e) mal.push($(k)); };
+  rev("fecha",!f||f>hoy()); rev("resp",!$("resp").value.trim());
+  const datos=mal.length;
+  r.forEach(x=>rev("c"+x.i, Number.isNaN(x.n)));
+  let t="";
+  if (datos) t = f>hoy() ? "La fecha no puede ser futura." : "Completa la fecha y el responsable.";
+  else if (mal.length) t = "Revisa las cantidades marcadas: solo números y sin puntos de miles, por ejemplo 257000 o 87,3.";
+  else if (r.every(x=>x.n===null)){ t = "Escribe la cantidad de al menos un producto."; mal.push($("c0")); }
+  if (!t) return r;
+  if (!datos && /^c\d+$/.test(mal[0].id) && mal[0].readOnly){ t="Revisa los paquetes marcados: escribe cuántos hay y cuántas unidades trae cada uno, en números enteros."; const m=mal[0].closest(".fila").querySelector(".paq .err"); if(m) mal[0]=m; }
+  verTodos(); mal[0].focus({preventScroll:true}); mal[0].scrollIntoView({block:"center"}); toast(t); return null;
+}
+
+$("vReg").addEventListener("input", e=>{ if(e.target.id==="buscar") return filtrar();
+  const q=e.target.closest(".paq");
+  if (q){ const i=+q.dataset.i, d=paq[PRODUCTOS[i].p], j=e.target.closest("[data-j]"); if(j) d.r[+j.dataset.j][e.target.dataset.k]=e.target.value; else d.s=e.target.value; sumarPaq(i); $("c"+i).classList.remove("err"); }
+  else e.target.classList.remove("err"); $("faltan").classList.add("hide"); pintar(); guardarBorrador(); if(e.target.id==="fecha") traerFecha(); });
+$("vReg").addEventListener("submit", e=>e.preventDefault());
+$("vReg").addEventListener("keydown", e=>{ if(e.key!=="Enter" || e.target.tagName!=="INPUT") return; e.preventDefault();
+  const ins=[...document.querySelectorAll("#vReg input:not(:disabled):not([readonly])")].filter(i=>i.offsetParent); (ins[ins.indexOf(e.target)+1]||$("btnSave")).focus(); });
+$("btnTodos").addEventListener("click", verTodos);
+$("btnCancelar").addEventListener("click", ()=>{ limpiar(); pintar(); guardarBorrador(); toast("Corrección cancelada. El inventario queda como estaba."); });
+
+// ---------- Guardar ----------
+let abierto=null; // inventario que se muestra desplegado
+const LINEA_FALTA = n => `${n===1?"Falta 1 producto":"Faltan "+n+" productos"} por contar.`;
+$("btnSave").addEventListener("click", ()=>{ const r=validar(); if(!r) return;
+  const n=r.filter(x=>x.n===null).length; if(!n) return guardar(r);
+  $("faltan").querySelector("span").textContent = LINEA_FALTA(n)+" Si los dejas así, quedan en blanco en el Excel.";
+  $("faltan").classList.remove("hide"); $("faltan").scrollIntoView({block:"nearest"}); });
+$("btnVer").addEventListener("click", ()=>{ $("buscar").value=""; faltantes=new Set(leer().filter(x=>x.n===null).map(x=>x.i)); filtrar(); $("faltan").classList.add("hide");
+  const i=[...faltantes][0], p=$("c"+i).readOnly?$(`q${i}_0n`):$("c"+i); p.focus({preventScroll:true}); p.scrollIntoView({block:"center"}); });
+$("btnCero").addEventListener("click", ()=>{ leer().filter(x=>x.n===null).forEach(x=>{ delete paq[x.p]; pintarPaq(x.i); $("c"+x.i).value="0"; }); $("faltan").classList.add("hide"); verTodos(); pintar(); guardarBorrador(); toast("Listo: los que faltaban quedaron en 0. Revisa y guarda."); });
+$("btnAsi").addEventListener("click", ()=>{ const r=validar(); if(r) guardar(r); });
+
+// Cada cambio lleva una marca de tiempo mayor que la anterior, aunque el reloj de este equipo esté atrasado.
+const marca = antes => new Date(Math.max(Date.now(), antes ? Date.parse(antes)+1 : 0)).toISOString();
+function registrar(nuevos){
+  const lim=new Date(); lim.setDate(lim.getDate()-120); const corte=iso(lim), ids=new Set(nuevos.map(r=>r.id)); // lo confirmado en Drive hace más de 4 meses ya no se guarda en el equipo
+  const regs = load(LS_REG, []).filter(x=>!ids.has(x.id) && (!SYNC_URL || x.fecha>=corte || !x.enviado)).concat(nuevos);
+  if (!save(LS_REG, regs)){ toast("No se pudo guardar: este navegador no tiene espacio o bloquea el almacenamiento. No cierres la página."); return false; }
+  return true;
+}
+function guardar(r){
+  const c=corrigiendo, f=$("fecha").value, mismo=c && c.fecha.slice(0,7)===f.slice(0,7), ahora=new Date().toISOString();
+  const p={id:mismo?c.id:nuevoId(), fecha:f, resp:$("resp").value.trim(), nota:$("nota").value.trim(), creado:c?c.creado:ahora, mod:marca(mismo?c.mod:""), items:r.map(x=>x.det?[x.l,x.p,x.u,x.n,x.det]:[x.l,x.p,x.u,x.n]), enviado:false};
+  // Si la corrección cambia de mes, sale del archivo anterior y entra al otro.
+  if (!registrar(c && !mismo ? [p, {...c, mod:marca(c.mod), borrado:true, enviado:false}] : [p])) return;
+  const tam=load(LS_PREF,{}).tam||{}; r.forEach(x=>{ const t=[...new Set((x.det?.p||[]).map(y=>y[1]).filter(Boolean))]; if(t.length) tam[x.p]=t; });
+  save(LS_PREF, {resp:p.resp, tam}); limpiar(); guardarBorrador(); pintar(); pintarEstado();
+  abierto=p.id; irAlMes(p.fecha); tab("hist"); toast(c?"Corrección guardada.":"Inventario guardado."); sincronizar();
+}
+
+// ---------- Drive: enviar y confirmar ----------
+// El envío no deja leer la respuesta, así que después se consulta el archivo: solo lo que aparece allí queda como enviado.
+async function post(body){ try { await fetch(SYNC_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body)}); return true; } catch(e){ return false; } }
+let nCb=0;
+function leerDrive(mes){
+  return new Promise(res=>{
+    if (!SYNC_URL) return res(null);
+    const cb="cbInventario"+Date.now()+"_"+(++nCb), s=document.createElement("script");
+    const fin=v=>{ clearTimeout(t); window[cb]=()=>{}; s.remove(); res(v); };
+    const t=setTimeout(()=>fin(null), 30000);
+    window[cb]=d=>fin(d && d.ok && Array.isArray(d.registros) ? d : null);
+    s.onerror=()=>fin(null);
+    s.src=SYNC_URL+"?accion=listar&mes="+encodeURIComponent(mes)+"&callback="+cb;
+    document.body.appendChild(s);
+  });
+}
+const pendientes = () => load(LS_REG, []).filter(r=>!r.enviado);
+let enviando=false, otraVez=false;
+async function sincronizar(){
+  if (!SYNC_URL) return pintarEstado();
+  if (enviando){ otraVez=true; return; }
+  enviando=true; pintarEstado();
+  do { otraVez=false;
+    const grupos={}; pendientes().forEach(r=>{ const k=r.fecha.slice(0,7); (grupos[k]=grupos[k]||[]).push(r); });
+    for (const mes in grupos){
+      if (!await post({accion:"guardar", mes, registros:grupos[mes].map(({enviado,...r})=>r)})) continue;
+      const d=await leerDrive(mes); if (!d) continue;
+      remoto[mes]={ok:true, regs:d.registros, url:d.url};
+      if (!d.excelAlDia) continue; // el dato llegó, pero el Excel no se alcanzó a escribir: se reintenta
+      const en=new Map(d.registros.map(r=>[r.id,r.mod])), regs=load(LS_REG,[]);
+      regs.forEach(r=>{ if(en.has(r.id) && en.get(r.id)>=r.mod) r.enviado=true; });
+      save(LS_REG,regs);
+    }
+  } while (otraVez);
+  enviando=false; pintarEstado(); pintar(); if (!$("vHist").classList.contains("hide")) pintarHist();
+}
+function pintarEstado(){ const n=pendientes().length, hay=load(LS_REG,[]).length, cosa=plural(n,"cambio","cambios");
+  document.querySelectorAll(".estado").forEach(e=>{ e.classList.toggle("hide", !hay); e.classList.toggle("on", !n);
+  e.lastElementChild.textContent = !SYNC_URL ? `${cosa} en este equipo. Falta conectar Drive.` : !n ? "Todos los inventarios están confirmados en Drive." : enviando ? `Enviando ${cosa} a Drive…` : `${cosa} sin confirmar en Drive. Se reintenta solo mientras la página esté abierta.`; });
+  document.querySelectorAll(".reenviar").forEach(b=>b.classList.toggle("hide", !SYNC_URL||!n||enviando)); }
+document.querySelectorAll(".reenviar").forEach(b=>b.addEventListener("click", sincronizar));
+addEventListener("online", ()=>{ if(pendientes().length) sincronizar(); });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && pendientes().length) sincronizar(); });
+setInterval(()=>{ if(!document.hidden && !enviando && pendientes().length) sincronizar(); }, 90000);
+
+// ---------- Inventarios del mes ----------
+const remoto={}; // mes -> {ok, regs, url}
+function regsDelMes(mes){
+  const st=remoto[mes], map={};
+  (st?.regs||[]).forEach(r=>{ map[r.id]={...r, enviado:true}; });
+  // Gana la versión más reciente. Lo confirmado que ya no está en Drive no se muestra.
+  load(LS_REG,[]).filter(r=>r.fecha.slice(0,7)===mes).forEach(r=>{ const d=map[r.id]; if(d ? r.mod>d.mod||(r.mod===d.mod&&!r.enviado) : !(st?.ok && r.enviado)) map[r.id]=r; });
+  return Object.values(map).filter(r=>!r.borrado).sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.creado.localeCompare(a.creado));
+}
+const contados = r => r.items.filter(x=>x[3]!==null);
+const lineas = r => { const g=new Map(); r.items.forEach(x=>{ if(!g.has(x[0])) g.set(x[0],[]); g.get(x[0]).push(x); }); return [...g]; };
+function pintarHist(){
+  const mes=$("hMes").value, regs=regsDelMes(mes), st=remoto[mes];
+  $("hSrc").classList.toggle("on", !!st?.ok);
+  $("hSrc").lastElementChild.textContent = !SYNC_URL ? "Muestra solo lo guardado en este equipo: falta conectar Drive." : !st ? "Cargando datos de Drive…" : st.ok ? "Incluye todo lo guardado en Drive." : "Sin conexión con Drive: muestra solo lo guardado en este equipo.";
+  const url=/^https:\/\/(drive|docs)\.google\.com\//.test(st?.url||"") ? st.url : ""; $("hXls").classList.toggle("hide", !url); if(url) $("hXls").firstElementChild.href=url;
+  $("hBody").innerHTML = regs.length ? regs.map(r=>{ const n=contados(r).length, f=r.items.length-n; return `<div class="rc">
+    <div class="t">Inventario del ${esc(fF(r.fecha))}<small>${esc(r.resp)} · ${plural(n,"producto contado","productos contados")}${f?` · ${f} sin contar`:""}</small></div><div>${r.enviado?'<span class="tag ok">En Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}</div>
+    ${r.nota?`<div class="obs"><b>Observación:</b> ${esc(r.nota)}</div>`:""}
+    <details class="det" data-id="${esc(r.id)}"${r.id===abierto?" open":""}><summary>Ver el conteo</summary>${lineas(r).map(([l,xs])=>`<h3>${esc(l)}</h3>`+xs.map(([,p,u,c,d])=>`<div class="it"><b>${esc(p)}</b><b class="${c===null?"falta":""}">${c===null?"Sin contar":esc(fN(c))}</b><small>${esc(u)}${d&&textoDet(d)?" · "+esc(textoDet(d)):""}</small></div>`).join("")).join("")}</details>
+    <div class="s"><span class="acc"><button class="x" type="button" data-cor="${esc(r.id)}">Corregir</button><button class="x" type="button" data-cop="${esc(r.id)}">Copiar</button><button class="x" type="button" data-del="${esc(r.id)}">Eliminar</button></span></div></div>`; }).join("")
+    : '<p class="muted">Sin inventarios en este mes.</p>';
+}
+const texto = r => ["INVENTARIO DE BODEGA","Fecha: "+fF(r.fecha),"Responsable: "+r.resp,...lineas(r).flatMap(([l,xs])=>{ const c=xs.filter(x=>x[3]!==null); return c.length?["",l,...c.map(([,p,u,n,d])=>`• ${p}: ${fN(n)} (${u}${d&&textoDet(d)?": "+textoDet(d):""})`)]:[]; }),...(r.nota?["","Observación: "+r.nota]:[])].join("\n");
+async function copiar(t){ try { await navigator.clipboard.writeText(t); return true; } catch(e){
+  const a=document.createElement("textarea"); a.value=t; a.style.cssText="position:fixed;top:0;opacity:0"; document.body.appendChild(a); a.select(); let ok=false; try { ok=document.execCommand("copy"); } catch(e2){} a.remove(); return ok; } }
+async function traerMes(mes){ const d=await leerDrive(mes); remoto[mes]=d?{ok:true, regs:d.registros, url:d.url}:{ok:false, regs:remoto[mes]?.regs||[], url:remoto[mes]?.url}; }
+async function traerFecha(){ const mes=$("fecha").value.slice(0,7); if(!SYNC_URL||!mes||remoto[mes]?.ok) return; await traerMes(mes); pintar(); }
+async function cargarHist(){ pintarHist(); if(!SYNC_URL) return; await traerMes($("hMes").value); pintarHist(); }
+$("hMes").addEventListener("change", cargarHist);
+$("hBody").addEventListener("toggle", e=>{ if(e.target.open) abierto=e.target.dataset.id; else if(abierto===e.target.dataset.id) abierto=null; }, true);
+$("hBody").addEventListener("click", async e=>{ const b=e.target.closest("button"); if(!b) return;
+  const id=b.dataset.cor||b.dataset.cop||b.dataset.del, r=regsDelMes($("hMes").value).find(x=>x.id===id); if(!r) return;
+  if (b.dataset.cop) return toast(await copiar(texto(r)) ? "Inventario copiado. Ya lo puedes pegar en WhatsApp o en un correo." : "Este navegador no dejó copiar el inventario.");
+  // Dos toques: eliminar, o corregir cuando hay un conteo a medias que se perdería.
+  const aviso = b.dataset.del ? "¿Eliminar?" : !corrigiendo && leer().some(x=>x.n!==null) ? "¿Reemplazar el conteo sin guardar?" : "";
+  if (aviso && !b.classList.contains("on")){ const t=b.textContent; b.classList.add("on"); b.textContent=aviso; setTimeout(()=>{ b.classList.remove("on"); b.textContent=t; },4000); return; }
+  if (b.dataset.cor){ limpiar(); const {local,...c}=r; corrigiendo=c; $("fecha").value=r.fecha; $("resp").value=r.resp; $("nota").value=r.nota||"";
+    llenar(Object.fromEntries(contados(r).map(x=>[x[1],String(x[3]).replace(".",",")])), Object.fromEntries(r.items.filter(x=>x[4]).map(x=>[x[1],{r:(x[4].p.length?x[4].p:[["",""]]).map(([n,u])=>({n:String(n),u:String(u||"")})), s:x[4].s?String(x[4].s):""}]))); pintar(); guardarBorrador(); return tab("reg"); }
+  if (!registrar([{...r, mod:marca(r.mod), borrado:true, enviado:false}])) return;
+  if (corrigiendo?.id===id){ limpiar(); guardarBorrador(); }
+  pintarHist(); pintar(); toast("Inventario eliminado."); sincronizar(); });
+
+// ---------- Pestañas e inicio ----------
+function irAlMes(f){ const m=(f||hoy()).slice(0,7); if([...$("hMes").options].some(o=>o.value===m)) $("hMes").value=m; }
+function tab(t){ [["reg","vReg","tabReg"],["hist","vHist","tabHist"]].forEach(([k,v,b])=>{ $(v).classList.toggle("hide",k!==t); $(b).classList.toggle("on",k===t); }); if(t==="hist") cargarHist(); window.scrollTo({top:0}); }
+$("tabReg").addEventListener("click", ()=>tab("reg"));
+$("tabHist").addEventListener("click", ()=>{ irAlMes($("fecha").value); tab("hist"); });
+{ const b=load(LS_BOR,null); limpiar();
+  if (b){ corrigiendo=b.corrigiendo||null; llenar(b.cant||{}, b.paq); $("nota").value=b.nota||""; if(b.resp) $("resp").value=b.resp;
+    // La fecha escrita solo se conserva si es del mismo día o el conteo quedó a medias
+    if (b.fecha && (b.dia===hoy() || Object.keys(b.cant||{}).length)) $("fecha").value=b.fecha; } }
+$("fecha").max=hoy(); addEventListener("focus", ()=>{ $("fecha").max=hoy(); });
+filtrar(); pintar(); pintarEstado(); traerFecha();
+if (pendientes().length) sincronizar();
+</script>
+</body>
+</html>
