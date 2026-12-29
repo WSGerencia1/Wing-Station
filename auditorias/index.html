@@ -209,7 +209,8 @@ function score(a){
 const REQ=[["sede","Sede"],["fecha","Fecha"],["franq","Franquiciado"],["admin","Administrador"],["correo","Correo del administrador"],["atienden","Atienden la auditoría"],["auditor","Auditor"]];
 function faltan(a){return REQ.filter(([k])=>!String(a[k]||"").trim()||(k==="correo"&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.correo.trim()))).map(([,n])=>n)}
 function updGate(){const m=faltan(cur),ok=!m.length||cur.estado==="finalizada";app.querySelectorAll(".tabs button").forEach(b=>{if(b.dataset.t!=="G")b.disabled=!ok});const go=$("#go");if(go)go.disabled=!ok;const w=$("#falta");if(w)w.innerHTML=ok?"":"Para empezar completa: <b>"+m.join(", ")+"</b>."}
-function blank(){return{sede:"",fecha:today(),franq:"GESCOUNT SAS",admin:"",correo:"",atienden:"",auditor:"",r:{},c:{},h:{},f:{},sig:{},estado:"borrador",creado:Date.now()}}
+function blank(){const r={},c={};SECS.forEach(s=>s.q.forEach(([id])=>r[id]="SI"));CRIT.forEach((x,i)=>{if(!x.auto)c[i]="SI"});
+  return{sede:"",fecha:today(),franq:"GESCOUNT SAS",admin:"",correo:"",atienden:"",auditor:"",r,c,h:{},f:{},sig:{},vistas:{},porDefecto:true,estado:"borrador",creado:Date.now()}}
 
 /* ---------- lista ---------- */
 function renderList(){
@@ -232,6 +233,7 @@ function renderList(){
 function renderAudit(){
   view="audit";
   const ro=cur.estado==="finalizada";
+  if(!ro&&(SECS.some(s=>s.k===tab)||tab==="C")&&!(cur.vistas=cur.vistas||{})[tab]){cur.vistas[tab]=true;changed()}
   const sc=score(cur);
   const tabs=[["G","Datos"],...SECS.map(s=>[s.k,s.n.split(" ")[0]]),["C","Críticos"],["R","Resumen y firmas"]];
   const lv=level(sc.done?sc.total:null);
@@ -264,7 +266,7 @@ function renderBody(){
   const s=SECS.find(x=>x.k===tab);
   if(s){
     const r=score(cur).secs.find(x=>x.k===s.k);
-    body.innerHTML=`<section class="panel sec"><h2>${esc(s.n)}</h2><p class="note sub">Vale ${s.max} puntos del total. Cada NO resta el valor de la pregunta. <b id="sres">${pctTxt(r.p)}</b></p>
+    body.innerHTML=`<section class="panel sec"><h2>${esc(s.n)}</h2><p class="note sub">${cur.porDefecto&&cur.estado!=="finalizada"?`<b>Todo viene marcado en SI: cambia a NO lo que no cumpla.</b> `:""}Vale ${s.max} puntos del total. Cada NO resta el valor de la pregunta. <b id="sres">${pctTxt(r.p)}</b></p>
     ${s.q.map(([id,t,v],i)=>qRow(id,(i+1)+". "+t,v)).join("")}
     ${extras(s.k)}</section>${navNext()}`;
     bindQ(body);bindExtras(s.k);bindNext();return;
@@ -291,14 +293,31 @@ function renderBody(){
   <div class="row" style="margin-top:12px;gap:8px"><span class="chip c-ok">Top Gun · 95% o más</span><span class="chip c-mid">Cumple · 85% a 94%</span><span class="chip c-bad">No cumple · menos de 85%</span></div></section>
   <section class="panel"><h2>Firmas</h2><div class="sig">
   ${[["admin","Administrador"],["auditor","Auditor"]].map(([k,n])=>`<div><div class="row" style="justify-content:space-between"><b>${n}</b>${ro?"":`<button class="btn" data-clr="${k}">Borrar</button>`}</div><canvas id="sig-${k}" width="600" height="220"></canvas></div>`).join("")}</div></section>
-  ${ro?shareBox():""}<section class="panel">${ro?`<p>Auditoría finalizada${cur.finalizada?" el "+esc(new Date(cur.finalizada).toLocaleString("es-CO")):""}.</p><div class="row"><button class="btn" id="reabrir">Reabrir para corregir</button></div>`:
-  `${missing?`<p class="banner">Faltan ${missing} preguntas por responder.</p>`:""}${!cur.sede?`<p class="banner">Elige la sede en Datos.</p>`:""}<div class="row"><button class="btn pri" id="fin" ${missing||!cur.sede?"disabled":""}>Finalizar auditoría</button><button class="btn warn" id="del">Eliminar borrador</button></div>`}</section>`;
+  ${ro?shareBox():verifBox(sc)}<section class="panel">${ro?`<p>Auditoría finalizada${cur.finalizada?" el "+esc(new Date(cur.finalizada).toLocaleString("es-CO")):""}.</p><div class="row"><button class="btn" id="reabrir">Reabrir para corregir</button></div>`:
+  `${missing?`<p class="banner">Faltan ${missing} preguntas por responder.</p>`:""}${!cur.sede?`<p class="banner">Elige la sede en Datos.</p>`:""}<div class="row"><button class="btn pri" id="fin" ${missing||!cur.sede||sinRevisar().length||!cur.verificada?"disabled":""}>Finalizar auditoría</button><button class="btn warn" id="del">Eliminar borrador</button></div>`}</section>`;
   ["admin","auditor"].forEach(k=>sigPad(k,ro));
   const bs=$("#bShare");if(bs)bs.onclick=finalizarRemoto;
   body.querySelectorAll("[data-clr]").forEach(b=>b.onclick=()=>{delete cur.sig[b.dataset.clr];renderBody();changed()});
+  const vk=$("#vchk");if(vk)vk.onchange=()=>{cur.verificada=vk.checked;changed();const f=$("#fin");if(f)f.disabled=missing||!cur.sede||sinRevisar().length||!cur.verificada};
+  body.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{tab=b.dataset.ir;renderAudit();window.scrollTo(0,0)});
   const fin=$("#fin");if(fin)fin.onclick=async()=>{if(await ask("¿Finalizar la auditoría de "+cur.sede+"? Quedará bloqueada para edición.")){cur.estado="finalizada";cur.finalizada=Date.now();dirty=true;tab="R";renderAudit();await flush();await finalizarRemoto()}};
-  const re=$("#reabrir");if(re)re.onclick=async()=>{if(await ask("¿Reabrir esta auditoría para corregirla?")){cur.estado="borrador";changed(true);renderAudit()}};
+  const re=$("#reabrir");if(re)re.onclick=async()=>{if(await ask("¿Reabrir esta auditoría para corregirla?")){cur.estado="borrador";cur.verificada=false;changed(true);renderAudit()}};
   const del=$("#del");if(del)del.onclick=async()=>{if(await ask("¿Eliminar este borrador? No se puede deshacer.")){const id=cur.id;delete local[id];LS.set("aud_local",local);audits=audits.filter(x=>x.id!==id);if(SYNC_URL)apiPost({accion:"borrar",id}).catch(()=>{});cur=null;renderList()}};
+}
+// secciones que el auditor no ha abierto (solo aplica cuando todo arrancó en SI)
+function sinRevisar(){if(!cur.porDefecto)return[];const v=cur.vistas||{};return[...SECS.map(s=>[s.k,s.n]),["C","Críticos"]].filter(([k])=>!v[k])}
+function verifBox(sc){
+  const cnt=k=>{const s=SECS.find(x=>x.k===k),o={SI:0,NO:0,NA:0};s.q.forEach(([id])=>{if(cur.r[id])o[cur.r[id]]++});return o};
+  const nr=sinRevisar(),m=mejoras(cur);
+  return`<section class="panel"><h2>Verificación antes de finalizar</h2>
+  <p class="note sub">Revisa que cada respuesta esté bien marcada. Toca una sección para volver a ella.</p>
+  ${nr.length?`<p class="banner" style="background:var(--badbg);color:var(--bad);border-color:var(--bad)">Todavía no has abierto: <b>${nr.map(x=>esc(x[1])).join(", ")}</b>. Ábrelas y revisa sus respuestas antes de finalizar.</p>`:""}
+  <table><thead><tr><th>Sección</th><th class="n">SI</th><th class="n">NO</th><th class="n">N.A.</th><th></th></tr></thead><tbody>
+  ${SECS.map(s=>{const o=cnt(s.k),vis=!cur.porDefecto||(cur.vistas||{})[s.k];return`<tr><td><button class="btn" style="min-height:36px;padding:0 10px" data-ir="${s.k}">${esc(s.n.split(" ")[0])}</button></td><td class="n">${o.SI}</td><td class="n">${o.NO?`<b style="color:var(--bad)">${o.NO}</b>`:0}</td><td class="n">${o.NA}</td><td class="n">${vis?`<span class="chip c-ok">Revisada</span>`:`<span class="chip c-bad">Sin abrir</span>`}</td></tr>`}).join("")}
+  <tr><td><button class="btn" style="min-height:36px;padding:0 10px" data-ir="C">Críticos</button></td><td class="n">${CRIT.filter((_,i)=>critVal(cur,i)==="SI").length}</td><td class="n">${sc.crit?`<b style="color:var(--bad)">${sc.crit}</b>`:0}</td><td class="n"></td><td class="n">${!cur.porDefecto||(cur.vistas||{}).C?`<span class="chip c-ok">Revisada</span>`:`<span class="chip c-bad">Sin abrir</span>`}</td></tr></tbody></table>
+  <h3 style="margin:14px 0 6px;font-size:16px">Puntos marcados en NO (${m.length})</h3>
+  ${m.length?`<ul style="margin:0;padding-left:20px">${m.map(x=>`<li><b>${esc(x.sec)}:</b> ${esc(x.t)}</li>`).join("")}</ul>`:`<p class="note">Ningún punto en NO. Si la sede tiene fallas, vuelve a la sección y márcalas.</p>`}
+  <label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:700"><input type="checkbox" id="vchk" style="width:24px;height:24px" ${cur.verificada?"checked":""}> Revisé que todas las respuestas estén marcadas correctamente</label></section>`;
 }
 function qRow(id,t,v,val){
   const a=val!==undefined?val:cur.r[id];
@@ -308,7 +327,7 @@ function bindQ(root){
   root.querySelectorAll(".q[data-q]").forEach(row=>row.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
     if(cur.estado==="finalizada")return;
     const id=row.dataset.q,x=b.dataset.a;
-    if(id[0]==="c"){const i=+id.slice(1);cur.c[i]=cur.c[i]===x?"":x}else{if(cur.r[id]===x)delete cur.r[id];else cur.r[id]=x}
+    if(id[0]==="c")cur.c[+id.slice(1)]=x;else cur.r[id]=x;cur.verificada=false;
     const now=id[0]==="c"?cur.c[+id.slice(1)]:cur.r[id];
     row.querySelectorAll(".seg button").forEach(o=>{o.classList.toggle("on",o.dataset.a===now);o.setAttribute("aria-pressed",o.dataset.a===now)});
     row.classList.toggle("no",now==="NO");
