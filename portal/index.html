@@ -102,7 +102,7 @@ footer{color:var(--mu);font-size:15px;padding-block:40px}
 <!-- El enlace pasa por un documento de Drive con permisos: la hoja tiene datos personales de clientes y su enlace directo no puede ir en esta página, que es pública. -->
 <section class="in"><div class="gana">
  <svg viewBox="0 0 160 150" aria-hidden="true"><path d="M44 32H22c0 26 10 38 28 40M116 32h22c0 26-10 38-28 40" stroke="#054a52" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M42 18h76v34c0 28-16 44-38 44S42 80 42 52z" fill="#fff"/><path d="M42 18h76v12H42z" fill="#d8f3f5"/><path d="M72 94h16v20H72z" fill="#054a52"/><path d="M52 112h56l6 22H46z" fill="#054a52"/><path d="M80 36l6.500 13 14.500 2-10.500 10 2.500 14.500L80 68.700 67 75.500 69.500 61 59 51l14.500-2z" fill="#d9772f"/></svg>
- <div class="x"><h2><a href="https://docs.google.com/document/d/1ETTSNPlhXvrJ3YG7hKHL1ZxC59gVPHPF9bV9kGdipUc/preview">¡Ganadores 1 año de alitas gratis!</a></h2>
+ <div class="x"><h2><a href="https://docs.google.com/document/d/1G8zpJQ6Q96h0mnhnArg9f_kny6TNeBFGyMv_9Zo3z60/preview">¡Ganadores 1 año de alitas gratis!</a></h2>
  <p>Consulta quién ganó y registra cada entrega. Se abre con la cuenta de Google que tenga permiso.</p></div>
  <span class="b" aria-hidden="true">Ver ganadores</span>
 </div>
@@ -198,6 +198,7 @@ footer{color:var(--mu);font-size:15px;padding-block:40px}
 const leer=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const texto=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const lista=v=>Array.isArray(v)?v:[];
+const hex=t=>new Uint8Array(t.match(/../g).map(x=>parseInt(x,16)));
 /* Subcarpetas de Drive por tienda. Quién puede abrirlas lo deciden los permisos de Drive, no esta página. */
 const SUB={
  auditorias:{'Aeropuerto':'1bxHtnucr98Phefunc4qnjyXTcM3OVEGn','Pasadena':'1rDYFrpI4effC0QXKkCwsk0L3JimNm8Em','Chapinero':'1d0WK24O1LTewzP_4DX8GbAoBZiUM7ytM','Normandía':'1tQnZAd2EaCXQNxIkfmUmCne-_EeIVaP3','Usaquén':'1QUWgw4QyOuPrApg_BBvDykGT3C3B64BO','Calle 85':'1TymGO0G9q8pbQevluEX4VT1k40P0oDZd'},
@@ -246,11 +247,21 @@ window.notasPortal=r=>{if(!r||!r.table)return;
 const pedir=()=>{if(Date.now()-pedida<60000)return;pedida=Date.now();
  const e=document.createElement('script');e.src='https://docs.google.com/spreadsheets/d/'+HOJA+'/gviz/tq?tqx=responseHandler:notasPortal&headers=1&range=A1:D200&_='+pedida;
  e.onload=e.onerror=()=>e.remove();document.head.append(e)};
+/* Lista de ganadores: la hoja tiene datos personales y esta página es pública, así que su enlace va cifrado.
+   La clave llega una vez por equipo desde el documento de Drive (portal/#ganadores=clave), que solo abren los gerentes. Sin clave, el aviso lleva a ese documento. */
+const GAN={iv:'8a137531f973c3912fd7e7d7',d:'a9ba7a00a43589efab67675c4df53e5f5565ff640d939cc632ec7381fb4e133aa6d54cb8761175ac1bcaa49f20b2090b826ac7b2a9cf7bcc03bd975dc2e57e9b7af3d0092db7b100dcdcdc6b630ae159404775fdf13d73f50fc70f209011fdc4d790db00a5189cd2f6d3f3e46b'};
+const abrirGan=async k=>{const c=await crypto.subtle.importKey('raw',hex(k),'AES-GCM',false,['decrypt']);
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:hex(GAN.iv)},c,hex(GAN.d)))};
+(async()=>{const m=/^#ganadores=([0-9a-f]{32})$/.exec(location.hash),k=m?m[1]:texto('portal.ganadores.v1');
+ if(m)history.replaceState(null,'',location.pathname+location.search);
+ if(!/^[0-9a-f]{32}$/.test(k))return;
+ try{const u=await abrirGan(k);document.querySelector('.gana a').href=u;
+  if(m){try{localStorage.setItem('portal.ganadores.v1',k)}catch(e){}location.assign(u)}}catch(e){}})();
 /* Tienda del equipo: se pregunta una vez y queda fija en todas las apps, cada una con su propia clave.
    Para cambiarla, abrir el portal con ?cambiar-tienda al final: pide el PIN si el equipo ya tenía otra. Con ?cambiar-tienda=cajamenor también ofrece la caja de Bra. Los registros guardados no se tocan: cada uno ya lleva su tienda. */
 const TIENDAS=['Aeropuerto','Cajicá','Calle 85','Calle 95','Cedritos','Chapinero','Colina','Normandía','Pasadena','Usaquén'];
 /* PIN de administración: aquí solo está su huella. Evita entradas por curiosidad; lo que protege los documentos son los permisos de Drive. */
-const PIN={sal:'141ac33a7959af65e89e19a5df580117',n:2000000,h:'4824b10e13acce50c5d3b691b201a6fd2bff37d7fe863376cddfed9ffe16540f'},hex=t=>new Uint8Array(t.match(/../g).map(x=>parseInt(x,16)));
+const PIN={sal:'141ac33a7959af65e89e19a5df580117',n:2000000,h:'4824b10e13acce50c5d3b691b201a6fd2bff37d7fe863376cddfed9ffe16540f'};
 const pinBien=async v=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);
  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex(PIN.sal),iterations:PIN.n},k,256);
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===PIN.h};
