@@ -76,8 +76,8 @@ function doPost(e) {
 function guardar_(mes, nuevos, lista) {
   const a = leerDatos_(mes), d = a.datos;
   let cambioLista = false;
-  // Productos que la app cuenta hoy, [producto, unidad]: con ellos se arma el Excel.
-  if (Array.isArray(lista) && lista.length && lista.length <= 500 && lista.every(p => Array.isArray(p) && p.length === 2 && p.every(t => typeof t === 'string' && t.length <= 120)) && JSON.stringify(lista) !== JSON.stringify(d.lista)) { d.lista = lista; cambioLista = d.registros.length > 0; }
+  // Productos que la app cuenta hoy, [categoría, producto, unidad]: con ellos se arma el Excel.
+  if (Array.isArray(lista) && lista.length && lista.length <= 500 && lista.every(p => Array.isArray(p) && p.length === 3 && p.every(t => typeof t === 'string' && t.length <= 120)) && JSON.stringify(lista) !== JSON.stringify(d.lista)) { d.lista = lista; cambioLista = d.registros.length > 0; }
   let n = 0;
   nuevos.forEach(r => {
     if (!valido_(r, mes)) { console.error('Inventario no válido: ' + JSON.stringify(r).slice(0, 500)); return; }
@@ -294,14 +294,14 @@ function hoja_(h, est) {
     '<pageSetup orientation="' + (total > 130 ? 'landscape' : 'portrait') + '" fitToWidth="1" fitToHeight="0"/><drawing r:id="rId1"/></worksheet>' };
 }
 
-// El conteo como sale en el Excel, sin tocar lo guardado: no muestra los productos que se sacaron de la lista, salvo que
-// tengan cantidad (esa no se esconde), y usa la descripción actual si solo cambiaron los gramos.
+// El conteo como sale en el Excel, sin tocar lo guardado: en el orden y las categorías de la lista de hoy, y con la descripción
+// de hoy si la unidad es la misma. Lo que se sacó de la lista no aparece, salvo que tenga cantidad (esa no se esconde).
 function deLista_(r, lista) {
-  if (!lista) return r;
-  const u = {}, gramos = t => t.replace(/ x \d+ gramos$/, '');
-  lista.forEach(p => { u[p[0]] = p[1]; });
-  const items = r.items.filter(x => u[x[1]] || x[3]).map(x => u[x[1]] && gramos(u[x[1]]) === gramos(x[2]) ? [x[0], x[1], u[x[1]]].concat(x.slice(3)) : x);
-  return Object.assign({}, r, { items: items });
+  if (!lista || lista[0].length !== 3) return r;
+  const m = {}, unidad = t => t.replace(/ x \d+ gramos$/, '').replace('Paquete x 16 onz', 'Libra');
+  r.items.forEach(x => { m[x[1]] = x; });
+  const items = lista.filter(p => m[p[1]]).map(p => { const x = m[p[1]]; delete m[p[1]]; return [p[0], p[1], unidad(p[2]) === unidad(x[2]) ? p[2] : x[2]].concat(x.slice(3)); });
+  return Object.assign({}, r, { items: items.concat(r.items.filter(x => m[x[1]] && x[3])) });
 }
 
 // Agrupa los productos por línea, en el orden en que vienen.
