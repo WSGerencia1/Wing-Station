@@ -366,51 +366,51 @@ addEventListener('pageshow',e=>{if(e.persisted)document.documentElement.classLis
 /* ===================== CONFIGURACIÓN ===================== */
 // URL del Apps Script desplegado como aplicación web (termina en /exec). Vacío = versión de prueba, solo guarda en el equipo.
 const SYNC_URL = "https://script.google.com/macros/s/AKfycbweBbL1CNj3ETiDAkN85zEMr8W85XGkbNQUrgD0MeBS26ksI-JLVlS3QFz4zSrkEd8j/exec";
-// Los 40 productos que la bodega cuenta: línea -> [producto, unidad]. Para agregar o quitar uno basta cambiar esta lista.
+// Los 40 productos que la bodega cuenta: categoría -> [producto, unidad], en orden alfabético. Para agregar o quitar uno basta cambiar esta lista.
 const CATALOGO = {
   "ALIMENTOS": [
-    ["MOSTAZA", "Galón x 4000 gramos"],
-    ["MAYONESA WING STATION", "Kilogramo"],
     ["ACEITE MESTRE", "Galón x 3,5 lt"],
-    ["RED PEPPER", "Kilogramo"],
-    ["VINAGRE MANZANA", "Litro"],
-    ["TOMILLO", "Kilogramo"],
-    ["PIMIENTA", "Kilogramo"],
-    ["PAN HAMBURGUESA", "Unidad"],
     ["AJO EN POLVO", "Kilogramo"],
+    ["CEBOLLA EN POLVO", "Kilogramo"],
+    ["MAYONESA WING STATION", "Kilogramo"],
+    ["MOSTAZA", "Galón x 4000 gramos"],
+    ["PAN HAMBURGUESA", "Unidad"],
     ["PAPRIKA ESPAÑOLA", "Kilogramo"],
-    ["CEBOLLA EN POLVO", "Kilogramo"]
+    ["PIMIENTA", "Kilogramo"],
+    ["RED PEPPER", "Kilogramo"],
+    ["TOMILLO", "Kilogramo"],
+    ["VINAGRE MANZANA", "Litro"]
   ],
-  "DIPS & SALSAS": [
-    ["SMOCKED BBQ", "Galón x 4000 gramos"],
+  "SAZONADORES Y SALSAS": [
+    ["ATOMIC", "Galón x 4000 gramos"],
+    ["HAWAIIAN", "Galón x 4000 gramos"],
+    ["MANGO HABANERO", "Galón x 4000 gramos"],
+    ["ORIGINAL HOT", "Galón x 4000 gramos"],
     ["SAZÓN CAJÚN", "Libra"],
     ["SAZÓN FF", "Libra"],
-    ["SWEET CHIPOTLE", "Galón x 4000 gramos"],
-    ["SAZÓN RANCH", "Paquete x 16 onz"],
-    ["HAWAIIAN", "Galón x 4000 gramos"],
-    ["TERIYAKI", "Galón x 4000 gramos"],
-    ["ORIGINAL HOT", "Galón x 4000 gramos"],
     ["SAZÓN LEMON PEPPER", "Libra"],
-    ["MANGO HABANERO", "Galón x 4000 gramos"],
-    ["ATOMIC", "Galón x 4000 gramos"]
+    ["SAZÓN RANCH", "Libra"],
+    ["SMOCKED BBQ", "Galón x 4000 gramos"],
+    ["SWEET CHIPOTLE", "Galón x 4000 gramos"],
+    ["TERIYAKI", "Galón x 4000 gramos"]
   ],
   "INSUMOS Y EMPAQUES": [
-    ["STICKER COCINA", "Unidad"],
-    ["FOAMI PEQUEÑO", "Unidad"],
-    ["PAPEL PARAFINADO WS", "Unidad"],
-    ["BOLSA KRAFT 57LB", "Unidad"],
-    ["CINTA TRANSPARENTE GRANDE", "Unidad"],
-    ["CINTA TRANSPARENTE PEQUEÑA", "Unidad"],
-    ["BARCO GRANDE", "Unidad"],
-    ["FOAMI GRANDE", "Unidad"],
-    ["BOLSA GDE DELIVERY", "Unidad"],
     ["BANDEJA OVALADA PLASTICA", "Unidad"],
     ["BANDEJA RECTANGULAR PLASTICA", "Unidad"],
-    ["RAMEKIN PLASTICO 2 OZ", "Unidad"],
+    ["BARCO GRANDE", "Unidad"],
+    ["BOLSA GDE DELIVERY", "Unidad"],
     ["BOLSA KRAFT 25LB", "Unidad"],
-    ["FILTRO FREIDORA", "Unidad"],
+    ["BOLSA KRAFT 57LB", "Unidad"],
     ["BOLSA PEQ DELIVERY", "Unidad"],
-    ["GUANTES DESECHABLES COCINA", "Unidad"]
+    ["CINTA TRANSPARENTE GRANDE", "Unidad"],
+    ["CINTA TRANSPARENTE PEQUEÑA", "Unidad"],
+    ["FILTRO FREIDORA", "Unidad"],
+    ["FOAMI GRANDE", "Unidad"],
+    ["FOAMI PEQUEÑO", "Unidad"],
+    ["GUANTES DESECHABLES COCINA", "Unidad"],
+    ["PAPEL PARAFINADO WS", "Unidad"],
+    ["RAMEKIN PLASTICO 2 OZ", "Unidad"],
+    ["STICKER COCINA", "Unidad"]
   ],
   "LICORES": [
     ["CURACAO", "Botella x 750 ml"],
@@ -419,7 +419,7 @@ const CATALOGO = {
 };
 // Lo que se puede contar por paquetes de distintas cantidades: toda la línea de empaques, y las salsas, el aceite y la mayonesa. El total queda en la unidad del producto.
 const conPaquetes = (l,p,u) => l==="INSUMOS Y EMPAQUES" || /^Galón/.test(u) || p==="MAYONESA WING STATION";
-// Lo que se pesa: se escribe en kilos y se guarda en libras americanas (el paquete de 16 onzas es lo mismo).
+// Lo que se pesa: se escribe en kilos y se guarda en libras americanas (los primeros conteos las llaman «Paquete x 16 onz» en el Ranch: es lo mismo).
 const LIBRA_KG = 0.4531, enKilos = u => u==="Libra" || u==="Paquete x 16 onz";
 /* ========================================================= */
 const PRODUCTOS = Object.entries(CATALOGO).flatMap(([l,ps])=>ps.map(([p,u])=>({l,p,u, paq:conPaquetes(l,p,u), kg:enKilos(u), dec:u!=="Unidad"})));
@@ -507,7 +507,7 @@ let faltantes=null;   // con el filtro «sin contar», los renglones que se mues
 function pintar(){
   const r=leer(), ok=x=>x.n!==null&&!Number.isNaN(x.n), f=$("fecha").value;
   r.forEach(x=>{ $("f"+x.i).classList.toggle("pide", ok(x)); if(!x.kg) return;
-    const v=$("v"+x.i), hay=ok(x)&&x.n>0; v.classList.toggle("hide",!hay); v.textContent = hay ? `= ${fN(x.n)} ${x.u==="Libra"?(x.n===1?"libra":"libras"):(x.n===1?"paquete":"paquetes")+" de 16 onzas"}` : ""; });
+    const v=$("v"+x.i), hay=ok(x)&&x.n>0; v.classList.toggle("hide",!hay); v.textContent = hay ? `= ${fN(x.n)} ${x.n===1?"libra":"libras"}` : ""; });
   $("nCon").textContent = r.filter(ok).length+" de "+r.length;
   $("avance").innerHTML = Object.keys(CATALOGO).map(l=>{ const g=r.filter(x=>x.l===l), n=g.filter(ok).length; return `<div class="it"><b>${esc(l)}</b><b class="${n===g.length?"":"falta"}">${n} de ${g.length}</b></div>`; }).join("");
   const ya = f ? regsDelMes(f.slice(0,7)).filter(p=>p.fecha===f && p.id!==corrigiendo?.id).length : 0;
@@ -609,7 +609,7 @@ async function sincronizar(){
   do { otraVez=false;
     const grupos={}; pendientes().forEach(r=>{ const k=r.fecha.slice(0,7); (grupos[k]=grupos[k]||[]).push(r); });
     for (const mes in grupos){
-      if (!await post({accion:"guardar", mes, lista:PRODUCTOS.map(x=>[x.p,x.u]), registros:grupos[mes].map(({enviado,...r})=>r)})) continue;
+      if (!await post({accion:"guardar", mes, lista:PRODUCTOS.map(x=>[x.l,x.p,x.u]), registros:grupos[mes].map(({enviado,...r})=>r)})) continue;
       const d=await leerDrive(mes); if (!d) continue;
       remoto[mes]={ok:true, regs:d.registros, url:d.url};
       if (!d.excelAlDia) continue; // el dato llegó, pero el Excel no se alcanzó a escribir: se reintenta
@@ -639,7 +639,11 @@ function regsDelMes(mes){
   return Object.values(map).filter(r=>!r.borrado).sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.creado.localeCompare(a.creado));
 }
 // Lo que se sacó de la lista solo se muestra si tenía cantidad.
-const visibles = r => r.items.filter(x=>x[3]||PRODUCTOS.some(y=>y.p===x[1]));
+// Los demás van en el orden, la categoría y la descripción de hoy, siempre que la unidad sea la misma.
+const misma = (a, b) => { const n=u=>u.replace(/ x \d+ gramos$/,"").replace("Paquete x 16 onz","Libra"); return n(a)===n(b); };
+function visibles(r){ const m=new Map(r.items.map(x=>[x[1],x]));
+  const hoy=PRODUCTOS.filter(y=>m.has(y.p)).map(y=>{ const x=m.get(y.p); m.delete(y.p); return [y.l, y.p, misma(x[2],y.u)?y.u:x[2], ...x.slice(3)]; });
+  return hoy.concat([...m.values()].filter(x=>x[3])); }
 const contados = r => visibles(r).filter(x=>x[3]!==null);
 const lineas = r => { const g=new Map(); visibles(r).forEach(x=>{ if(!g.has(x[0])) g.set(x[0],[]); g.get(x[0]).push(x); }); return [...g]; };
 function pintarHist(){
