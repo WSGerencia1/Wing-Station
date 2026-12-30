@@ -63,7 +63,7 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents);
     if (data.accion !== 'guardar' || !Array.isArray(data.registros)) return json_({ ok: false, error: 'accion' });
     revisarMes_(data.mes);
-    return json_({ ok: true, cambios: guardar_(data.mes, data.registros) });
+    return json_({ ok: true, cambios: guardar_(data.mes, data.registros, data.lista) });
   } catch (err) {
     console.error(err);
     return json_({ ok: false, error: String(err) });
@@ -73,17 +73,20 @@ function doPost(e) {
 }
 
 /* ---------- Guardar ---------- */
-function guardar_(mes, nuevos) {
+function guardar_(mes, nuevos, lista) {
   const a = leerDatos_(mes), d = a.datos;
+  let cambioLista = false;
+  // Productos que la app cuenta hoy, [producto, unidad]: con ellos se arma el Excel.
+  if (Array.isArray(lista) && lista.length && lista.length <= 500 && lista.every(p => Array.isArray(p) && p.length === 2 && p.every(t => typeof t === 'string' && t.length <= 120)) && JSON.stringify(lista) !== JSON.stringify(d.lista)) { d.lista = lista; cambioLista = d.registros.length > 0; }
   let n = 0;
   nuevos.forEach(r => {
     if (!valido_(r, mes)) { console.error('Inventario no válido: ' + JSON.stringify(r).slice(0, 500)); return; }
     if (mezclar_(d.registros, r)) n++;
   });
-  if (n) { d.excelPendiente = true; escribirDatos_(mes, a.archivo, d); }
+  if (n || cambioLista) { d.excelPendiente = true; escribirDatos_(mes, a.archivo, d); }
   // Si el Excel falla o lo borraron, el siguiente envío lo vuelve a escribir.
   if (d.excelPendiente || (d.registros.length && !archivoExcel_(mes))) {
-    escribirExcel_(mes, d.registros);
+    escribirExcel_(mes, d.registros, d.lista);
     d.excelPendiente = false;
     escribirDatos_(mes, leerDatos_(mes).archivo, d);
   }
@@ -95,7 +98,7 @@ function mezclar_(lista, r) {
   const i = lista.findIndex(x => x.id === r.id);
   if (i >= 0 && lista[i].mod >= r.mod) return false;
   const limpio = r.borrado ? Object.assign({}, lista[i], { id: r.id, fecha: r.fecha, mod: r.mod, borrado: true }) :
-    { id: r.id, fecha: r.fecha, resp: r.resp.slice(0, 60), nota: String(r.nota || '').slice(0, 300), creado: String(r.creado).slice(0, 30), mod: r.mod, items: r.items.map(x => detalleValido_(x) ? [x[0], x[1], x[2], x[3], { p: x[4].p.map(y => [y[0], y[1]]), s: x[4].s }] : [x[0], x[1], x[2], x[3]]) };
+    { id: r.id, fecha: r.fecha, resp: r.resp.slice(0, 60), nota: String(r.nota || '').slice(0, 300), creado: String(r.creado).slice(0, 30), mod: r.mod, items: r.items.map(x => detalleValido_(x) ? [x[0], x[1], x[2], x[3], x[4].k !== undefined ? { k: x[4].k } : { p: x[4].p.map(y => [y[0], y[1]]), s: x[4].s }] : [x[0], x[1], x[2], x[3]]) };
   if (i >= 0) lista[i] = limpio; else lista.push(limpio);
   return true;
 }
@@ -109,16 +112,21 @@ function valido_(r, mes) {
     r.items.some(x => x[3] !== null);
 }
 
-// Conteo por paquetes: {p: [[paquetes, unidades de cada uno]], s: unidades sueltas}. Solo se guarda si la suma da el total.
+// Detalle de una cantidad: {k: kilos pesados}, o por paquetes {p: [[paquetes, contenido de cada uno]], s: sueltas}, que solo se guarda si la suma da el total.
 function detalleValido_(x) {
-  const d = x[4], ent = v => Number.isInteger(v) && v >= 0;
-  return !!d && Array.isArray(d.p) && d.p.length <= 30 && ent(d.s) && d.p.every(y => Array.isArray(y) && ent(y[0]) && (ent(y[1]) || y[0] === 0)) &&
-    d.p.reduce((t, y) => t + y[0] * y[1], d.s) === x[3];
+  const d = x[4], num = v => typeof v === 'number' && isFinite(v) && v >= 0 && v < 1e7;
+  if (!d) return false;
+  if (d.k !== undefined) return num(d.k);
+  return Array.isArray(d.p) && d.p.length <= 30 && num(d.s) && d.p.every(y => Array.isArray(y) && Number.isInteger(y[0]) && y[0] >= 0 && (num(y[1]) || y[0] === 0)) &&
+    Math.abs(d.p.reduce((t, y) => t + y[0] * y[1], d.s) - x[3]) < 0.01;
 }
-function textoDetalle_(d) {
+function textoDetalle_(d, unidad) {
   if (!d) return '';
-  const g = d.p.filter(y => y[0] > 0).map(y => y[0] + (y[0] === 1 ? ' paquete de ' : ' paquetes de ') + y[1]);
-  if (d.s) g.push(d.s + (d.s === 1 ? ' suelta' : ' sueltas'));
+  const n = v => String(v).replace('.', ',');
+  if (d.k !== undefined) return d.k ? n(d.k) + (d.k === 1 ? ' kilo' : ' kilos') : '';
+  const c = /^Galón/.test(unidad) ? ['galón', 'galones'] : unidad === 'Kilogramo' ? ['kilo', 'kilos'] : null, de = v => n(v) + (c ? ' ' + (v === 1 ? c[0] : c[1]) : '');
+  const g = d.p.filter(y => y[0] > 0).map(y => y[0] + (y[0] === 1 ? ' paquete de ' : ' paquetes de ') + de(y[1]));
+  if (d.s) g.push(de(d.s) + (c ? ' suelto' : ' suelta') + (d.s === 1 ? '' : 's'));
   return g.join(' + ');
 }
 
@@ -149,16 +157,16 @@ function archivoExcel_(mes) {
 }
 
 // Reescribe el mismo archivo, así el enlace del Excel del mes no cambia.
-function escribirExcel_(mes, registros) {
-  const blob = excel_(mes, registros), f = archivoExcel_(mes);
+function escribirExcel_(mes, registros, lista) {
+  const blob = excel_(mes, registros, lista), f = archivoExcel_(mes);
   let id;
   if (f) { id = f.getId(); Drive.Files.update({}, id, blob); }
   else id = carpeta_().createFile(blob).getId();
   PropertiesService.getScriptProperties().setProperty('EXCEL_' + mes, id);
 }
 
-function excel_(mes, registros) {
-  const partes = libro_(mes, registros).map(x => /\.png$/.test(x[0]) ? Utilities.newBlob(Utilities.base64Decode(x[1]), 'image/png', x[0]) : Utilities.newBlob(x[1], 'application/xml', x[0]));
+function excel_(mes, registros, lista) {
+  const partes = libro_(mes, registros, lista).map(x => /\.png$/.test(x[0]) ? Utilities.newBlob(Utilities.base64Decode(x[1]), 'image/png', x[0]) : Utilities.newBlob(x[1], 'application/xml', x[0]));
   return Utilities.zip(partes, nombreExcel_(mes)).setContentType(XLSX);
 }
 
@@ -191,8 +199,8 @@ const LETRAS = { texto: [0, '1A2B2E', 10], titulo: [1, PETROLEO, 14], encabezado
 const LOGO_PX = [354, 70], DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
 // Arma los archivos internos de un .xlsx: [ruta, contenido]. El logo va en base64.
-function libro_(mes, registros) {
-  const vivos = registros.filter(r => !r.borrado).sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.creado < b.creado ? -1 : 1);
+function libro_(mes, registros, lista) {
+  const vivos = registros.filter(r => !r.borrado).map(r => deLista_(r, lista)).sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.creado < b.creado ? -1 : 1);
   const usados = {}, estilos = estilos_();
   const nombres = vivos.map(r => { const p = r.fecha.split('-'), base = p[2] + ' ' + MESES[Number(p[1]) - 1].slice(0, 3).toLowerCase(); usados[base] = (usados[base] || 0) + 1; return usados[base] > 1 ? base + ' (' + usados[base] + ')' : base; });
   const hojas = [['Resumen', hojaResumen_(mes, vivos, nombres, estilos)]];
@@ -286,6 +294,16 @@ function hoja_(h, est) {
     '<pageSetup orientation="' + (total > 130 ? 'landscape' : 'portrait') + '" fitToWidth="1" fitToHeight="0"/><drawing r:id="rId1"/></worksheet>' };
 }
 
+// El conteo como sale en el Excel, sin tocar lo guardado: no muestra los productos que se sacaron de la lista, salvo que
+// tengan cantidad (esa no se esconde), y usa la descripción actual si solo cambiaron los gramos.
+function deLista_(r, lista) {
+  if (!lista) return r;
+  const u = {}, gramos = t => t.replace(/ x \d+ gramos$/, '');
+  lista.forEach(p => { u[p[0]] = p[1]; });
+  const items = r.items.filter(x => u[x[1]] || x[3]).map(x => u[x[1]] && gramos(u[x[1]]) === gramos(x[2]) ? [x[0], x[1], u[x[1]]].concat(x.slice(3)) : x);
+  return Object.assign({}, r, { items: items });
+}
+
 // Agrupa los productos por línea, en el orden en que vienen.
 function porLinea_(items) {
   const g = [], i = {};
@@ -298,13 +316,13 @@ const PIE = 'Cantidades en la unidad de cada producto   ·   En naranja: quedó 
 
 function hojaConteo_(r, est) {
   const p = r.fecha.split('-').map(Number), dia = DIAS[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
-  const conDetalle = r.items.some(x => textoDetalle_(x[4])), contados = r.items.filter(x => x[3] !== null).length;
+  const conDetalle = r.items.some(x => textoDetalle_(x[4], x[2])), contados = r.items.filter(x => x[3] !== null).length;
   return hoja_({
     titulo: 'Inventario de bodega · Planta · ' + dia + ' ' + p[2] + ' de ' + MESES[p[1] - 1].toLowerCase() + ' de ' + p[0],
     detalle: 'Responsable: ' + r.resp,
-    encabezados: ['Producto', 'Unidad', 'Cantidad'].concat(conDetalle ? ['Detalle de paquetes'] : []),
+    encabezados: ['Producto', 'Unidad', 'Cantidad'].concat(conDetalle ? ['Detalle'] : []),
     anchos: conDetalle ? [46, 24, 14, 44] : [54, 26, 20],
-    lineas: porLinea_(r.items).map(([l, xs]) => [titulo_(l), xs.map(x => [x[1], x[2], x[3]].concat(conDetalle ? [textoDetalle_(x[4])] : []))]),
+    lineas: porLinea_(r.items).map(([l, xs]) => [titulo_(l), xs.map(x => [x[1], x[2], x[3]].concat(conDetalle ? [textoDetalle_(x[4], x[2])] : []))]),
     total: 'Contados: ' + contados + ' de ' + r.items.length + '   ·   Sin contar: ' + (r.items.length - contados),
     nota: r.nota, pie: PIE
   }, est);
