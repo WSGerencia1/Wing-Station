@@ -248,6 +248,7 @@ button.sec.wide{display:block;width:100%;margin-top:16px}
 .fila input[readonly]{background:var(--card);border-style:dashed}
 .paq{grid-column:1/-1}
 .paq .mas,.msg .mas{color:var(--ok);font-size:15px;padding:8px 0}
+.conv{grid-column:1/-1;text-align:right;font-weight:700;font-size:15px;color:var(--ok)}
 .tam{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 52px;gap:8px;align-items:center;margin-top:6px;text-align:center}
 .tam.enc{font-size:13px;font-weight:700;color:var(--mu);align-items:end}
 .tam.sue{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;text-align:left}
@@ -323,7 +324,7 @@ addEventListener('pageshow',e=>{if(e.persisted)document.documentElement.classLis
   </section>
   <section class="card">
     <h2>Productos de la bodega</h2>
-    <p class="muted hint" style="margin:0 0 12px">Escribe la cantidad que hay de cada producto, en la unidad que aparece debajo del nombre. Si no queda nada, escribe 0. En los empaques puedes contar por paquetes, aunque traigan cantidades distintas: la app suma las unidades.</p>
+    <p class="muted hint" style="margin:0 0 12px">Escribe la cantidad que hay de cada producto, en la unidad que aparece debajo del nombre. Si no queda nada, escribe 0. En los empaques, las salsas, el aceite Mestre y la mayonesa puedes contar por paquetes, aunque traigan cantidades distintas: la app calcula el total. Donde dice «se escribe en kilos», pesa y escribe los kilos: la app los pasa a libras.</p>
     <input id="buscar" type="search" maxlength="40" placeholder="Buscar producto" aria-label="Buscar producto">
     <div class="msg warn hide" id="soloFaltan">Mostrando solo los productos sin contar. <button class="mas" type="button" id="btnTodos">Ver todos</button></div>
     <div id="productos"></div>
@@ -365,100 +366,64 @@ addEventListener('pageshow',e=>{if(e.persisted)document.documentElement.classLis
 /* ===================== CONFIGURACIÓN ===================== */
 // URL del Apps Script desplegado como aplicación web (termina en /exec). Vacío = versión de prueba, solo guarda en el equipo.
 const SYNC_URL = "https://script.google.com/macros/s/AKfycbweBbL1CNj3ETiDAkN85zEMr8W85XGkbNQUrgD0MeBS26ksI-JLVlS3QFz4zSrkEd8j/exec";
-// Productos en el orden del archivo «Existencia por Bodega»: línea -> [producto, unidad]. Para agregar o quitar uno basta cambiar esta lista.
+// Los 40 productos que la bodega cuenta: línea -> [producto, unidad]. Para agregar o quitar uno basta cambiar esta lista.
 const CATALOGO = {
   "ALIMENTOS": [
-    ["PECHUGA POLLO", "Kilogramo"],
-    ["MOSTAZA", "Galón x 3700 gramos"],
+    ["MOSTAZA", "Galón x 4000 gramos"],
     ["MAYONESA WING STATION", "Kilogramo"],
-    ["APANADOR NUGGET", "Kilogramo"],
-    ["MIEL", "Galón x 5 lt"],
     ["ACEITE MESTRE", "Galón x 3,5 lt"],
     ["RED PEPPER", "Kilogramo"],
-    ["SALSA DE TOMATE", "Galón x 3700 gramos"],
-    ["FRYTOL", "Galón x 20 lt"],
-    ["BATIDO PARA APANAR", "Kilogramo"],
-    ["AZUCAR BLANCA", "Kilogramo"],
     ["VINAGRE MANZANA", "Litro"],
     ["TOMILLO", "Kilogramo"],
-    ["VINAGRE BALSÁMICO", "Litro"],
     ["PIMIENTA", "Kilogramo"],
-    ["CHEDDAR", "Kilogramo"],
     ["PAN HAMBURGUESA", "Unidad"],
-    ["AZUCAR MORENA", "Kilogramo"],
-    ["TORTILLA FLAUTA", "Unidad"],
     ["AJO EN POLVO", "Kilogramo"],
-    ["SOUR CREAM", "Gramo"],
-    ["PAPA R12", "Kilogramo"],
-    ["SALSA DE DURAZNO", "Galón x 5 lt"],
-    ["SALSA INGLESA", "Galón 3800ml"],
-    ["MAYONESA", "Galón x 3700 gramos"],
-    ["BRISKET CERDO", "Kilogramo"],
     ["PAPRIKA ESPAÑOLA", "Kilogramo"],
-    ["VINAGRE BLANCO", "Galón 3800ml"],
-    ["CEBOLLA EN POLVO", "Kilogramo"],
-    ["ALITAS", "Kilogramo"]
-  ],
-  "BB SIN ALCOHOL": [
-    ["C.COLA BOT 300", "Unidad"],
-    ["C. ZERO 1,5 LT", "Unidad"]
+    ["CEBOLLA EN POLVO", "Kilogramo"]
   ],
   "DIPS & SALSAS": [
-    ["SMOCKED BBQ", "Galón x 3700 gramos"],
-    ["SAZÓN BLUE CHESSE", "Bolsa x 180 gr"],
+    ["SMOCKED BBQ", "Galón x 4000 gramos"],
     ["SAZÓN CAJÚN", "Libra"],
     ["SAZÓN FF", "Libra"],
-    ["SWEET CHIPOTLE", "Galón x 3700 gramos"],
+    ["SWEET CHIPOTLE", "Galón x 4000 gramos"],
     ["SAZÓN RANCH", "Paquete x 16 onz"],
-    ["HAWAIIAN", "Galón x 3700 gramos"],
-    ["TERIYAKI", "Galón x 3700 gramos"],
-    ["ORIGINAL HOT", "Galón x 3700 gramos"],
+    ["HAWAIIAN", "Galón x 4000 gramos"],
+    ["TERIYAKI", "Galón x 4000 gramos"],
+    ["ORIGINAL HOT", "Galón x 4000 gramos"],
     ["SAZÓN LEMON PEPPER", "Libra"],
-    ["MANGO HABANERO", "Galón x 3700 gramos"],
-    ["ATOMIC", "Galón x 3700 gramos"]
+    ["MANGO HABANERO", "Galón x 4000 gramos"],
+    ["ATOMIC", "Galón x 4000 gramos"]
   ],
   "INSUMOS Y EMPAQUES": [
     ["STICKER COCINA", "Unidad"],
     ["FOAMI PEQUEÑO", "Unidad"],
     ["PAPEL PARAFINADO WS", "Unidad"],
-    ["VINIPEL", "Unidad"],
     ["BOLSA KRAFT 57LB", "Unidad"],
-    ["TAPA DESECHABLE 2 ONZ", "Unidad"],
     ["CINTA TRANSPARENTE GRANDE", "Unidad"],
     ["CINTA TRANSPARENTE PEQUEÑA", "Unidad"],
-    ["STICKER SEGURIDAD", "Unidad"],
-    ["CUCHARA METALICA POSTRE", "Unidad"],
-    ["PROTECTOR VASO CAFÉ", "Unidad"],
     ["BARCO GRANDE", "Unidad"],
     ["FOAMI GRANDE", "Unidad"],
     ["BOLSA GDE DELIVERY", "Unidad"],
-    ["VASO FLAUTAS", "Unidad"],
     ["BANDEJA OVALADA PLASTICA", "Unidad"],
     ["BANDEJA RECTANGULAR PLASTICA", "Unidad"],
     ["RAMEKIN PLASTICO 2 OZ", "Unidad"],
-    ["PLATO COLORES POSTRE", "Unidad"],
     ["BOLSA KRAFT 25LB", "Unidad"],
     ["FILTRO FREIDORA", "Unidad"],
-    ["TENEDOR METALICO", "Unidad"],
     ["BOLSA PEQ DELIVERY", "Unidad"],
-    ["CONT. DESECHABLE 2 ONZ", "Unidad"],
-    ["CUCHILLO METALICO DE SERVICIO", "Unidad"],
     ["GUANTES DESECHABLES COCINA", "Unidad"]
   ],
   "LICORES": [
     ["CURACAO", "Botella x 750 ml"],
-    ["BACARDI", "Botella x 750 ml"],
-    ["TANQUERAY", "Botella x 750 ml"],
-    ["JOSÉ CUERVO", "Botella x 750 ml"],
-    ["ABSOLUT", "Botella x 750 ml"],
-    ["TRIPLESEC", "Litro"],
-    ["BUCHANANS 12", "Botella x 750 ml"]
+    ["TRIPLESEC", "Litro"]
   ]
 };
-// Líneas que se pueden contar por paquetes de distintas cantidades. El total siempre queda en unidades.
-const POR_PAQUETES = ["INSUMOS Y EMPAQUES"];
+// Lo que se puede contar por paquetes de distintas cantidades: toda la línea de empaques, y las salsas, el aceite y la mayonesa. El total queda en la unidad del producto.
+const conPaquetes = (l,p,u) => l==="INSUMOS Y EMPAQUES" || /^Galón/.test(u) || p==="MAYONESA WING STATION";
+// Lo que se pesa: se escribe en kilos y se guarda en libras americanas (el paquete de 16 onzas es lo mismo).
+const LIBRA_KG = 0.4531, enKilos = u => u==="Libra" || u==="Paquete x 16 onz";
 /* ========================================================= */
-const PRODUCTOS = Object.entries(CATALOGO).flatMap(([l,ps])=>ps.map(([p,u])=>({l,p,u})));
+const PRODUCTOS = Object.entries(CATALOGO).flatMap(([l,ps])=>ps.map(([p,u])=>({l,p,u, paq:conPaquetes(l,p,u), kg:enKilos(u), dec:u!=="Unidad"})));
+const DEC = new Set(PRODUCTOS.filter(x=>x.dec).map(x=>x.p));
 
 const $ = id => document.getElementById(id);
 const LS_REG = "inventario.registros.v1", LS_PREF = "inventario.prefs.v1", LS_BOR = "inventario.borrador.v1";
@@ -469,6 +434,7 @@ const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
 const hoy = () => iso(new Date());
 const fF = f => String(f).split("-").reverse().join("/");
 const fN = n => Number(n).toLocaleString("es-CO",{maximumFractionDigits:2});
+const fK = n => Number(n).toLocaleString("es-CO",{maximumFractionDigits:3});
 const clave = v => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
 const nuevoId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(16).slice(2);
 const plural = (n, uno, varios) => n===1 ? "1 "+uno : n+" "+varios;
@@ -477,44 +443,59 @@ function toast(t){ document.querySelectorAll(".toast").forEach(e=>e.remove()); c
 // ---------- Armar el formulario ----------
 $("prueba").classList.toggle("hide", !!SYNC_URL);
 $("volver").classList.toggle("hide", !/\.github\.io$/.test(location.hostname)); // el portal solo existe en el sitio publicado
-{ let i=0; $("productos").innerHTML = Object.entries(CATALOGO).map(([l,ps])=>`<div class="linea"><h3>${esc(l)}</h3>${ps.map(([p,u])=>{ const k=i++; return `<div class="fila" id="f${k}"><label class="nm" for="c${k}">${esc(p)}<small>${esc(u)}</small></label><input id="c${k}" type="text" inputmode="decimal" maxlength="10" aria-label="Cantidad de ${esc(p)} en ${esc(u)}">${POR_PAQUETES.includes(l)?`<div class="paq" id="q${k}" data-i="${k}"></div>`:""}</div>`; }).join("")}</div>`).join(""); }
+{ let i=0; $("productos").innerHTML = Object.entries(CATALOGO).map(([l,ps])=>`<div class="linea"><h3>${esc(l)}</h3>${ps.map(([p,u])=>{ const k=i++; return `<div class="fila" id="f${k}"><label class="nm" for="c${k}">${esc(p)}<small>${esc(u)}${enKilos(u)?" · se escribe en kilos":""}</small></label><input id="c${k}" type="text" inputmode="decimal" maxlength="10" ${enKilos(u)?`placeholder="kilos" aria-describedby="v${k}" aria-label="Kilos de ${esc(p)}"`:`aria-label="Cantidad de ${esc(p)} en ${esc(u)}"`}>${enKilos(u)?`<div class="conv hide" id="v${k}"></div>`:""}${conPaquetes(l,p,u)?`<div class="paq" id="q${k}" data-i="${k}"></div>`:""}</div>`; }).join("")}</div>`).join(""); }
 { const MES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"], n=new Date(), o=[];
   for(let i=0;i<12;i++){ const d=new Date(n.getFullYear(),n.getMonth()-i,1); o.push(`<option value="${iso(d).slice(0,7)}">${MES[d.getMonth()]} ${d.getFullYear()}</option>`); }
   $("hMes").innerHTML=o.join(""); }
 
 // Vacío = null, mal escrito = NaN. Acepta coma o punto decimal, con máximo 2 decimales: así «257.000» se rechaza en vez de leerse como 257.
 const numero = v => { const s=String(v).trim().replace(",","."); return !s ? null : /^(\d{1,7}(\.\d{1,2})?|\.\d{1,2})$/.test(s) ? Number(s) : NaN; };
-const leer = () => PRODUCTOS.map((x,i)=>({...x, i, n:numero($("c"+i).value), det:detalle(x.p)}));
+const dos = n => Math.round(n*100)/100, coma = n => String(n).replace(".",",");
+// Kilos: con coma acepta gramos (12,345). Con punto sigue el máximo de 2 decimales, para no leer 1.500 como uno y medio.
+const kilos = v => { const s=String(v).trim(); return /^\d{1,6},\d{3}$/.test(s) ? Number(s.replace(",",".")) : numero(s); };
+const aKilos = x => coma(x[4]?.k ?? Math.round(x[3]*LIBRA_KG*1000)/1000); // de un conteo guardado, los kilos que se muestran
+function leer(){ return PRODUCTOS.map((x,i)=>{ const v=$("c"+i).value;
+  if (!x.kg) return {...x, i, n:numero(v), det:detalle(x.p)};
+  // Al corregir, lo que no se toca conserva exactamente las libras que tenía.
+  const antes=corrigiendo?.items.find(y=>y[1]===x.p && y[3]!==null); if (antes && v===aKilos(antes)) return {...x, i, n:antes[3], det:antes[4]||null};
+  const k=kilos(v); return {...x, i, n:k===null?null:dos(k/LIBRA_KG), det:k>0?{k}:null}; }); }
 
 // ---------- Conteo por paquetes ----------
 // producto -> {r:[{n: paquetes, u: unidades que trae cada uno}], s: unidades sueltas}, como texto mientras se escribe
 let paq={};
 const entero = (v, max) => { const t=String(v).trim(); return !t ? null : /^\d+$/.test(t) && Number(t)<=max ? Number(t) : NaN; };
-const malPaq = x => { const n=entero(x.n,99999), u=entero(x.u,999999); return {n:Number.isNaN(n), u:Number.isNaN(u)||(n>0&&!u)}; };
+// Las unidades van enteras; galones y kilos aceptan 2 decimales.
+const cuanto = (p, v, max) => { if(!DEC.has(p)) return entero(v,max); const n=numero(v); return n===null ? null : n<=max ? n : NaN; };
+const malPaq = (p, x) => { const n=entero(x.n,99999), u=cuanto(p,x.u,999999); return {n:Number.isNaN(n), u:Number.isNaN(u)||(n>0&&!u)}; };
 // Lo que se guarda: {p:[[paquetes, unidades]], s: sueltas}. Un tamaño sin cantidad de paquetes no cuenta.
-function detalle(p){ const d=paq[p]; if(!d) return null; const g=d.r.map(x=>[entero(x.n,99999),entero(x.u,999999)]).filter(x=>x[0]!==null), s=entero(d.s,9999999); return g.length||s!==null ? {p:g, s:s||0} : null; }
-const totalDet = d => d.p.reduce((t,[n,u])=>t+n*u, d.s);
-const textoDet = d => [...d.p.filter(x=>x[0]).map(([n,u])=>`${plural(n,"paquete","paquetes")} de ${fN(u)}`), ...(d.s?[plural(d.s,"suelta","sueltas").replace(/^\d+/,fN)]:[])].join(" + ");
+function detalle(p){ const d=paq[p]; if(!d) return null; const g=d.r.map(x=>[entero(x.n,99999),cuanto(p,x.u,999999)]).filter(x=>x[0]!==null), s=cuanto(p,d.s,9999999); return g.length||s!==null ? {p:g, s:s||0} : null; }
+const totalDet = d => dos(d.p.reduce((t,[n,u])=>t+n*u, d.s));
+// Nombre de lo que trae cada paquete, según la unidad del producto.
+const cosa = u => /^Galón/.test(u) ? ["galón","galones","suelto","sueltos"] : u==="Kilogramo" ? ["kilo","kilos","suelto","sueltos"] : null;
+function textoDet(d, u){ if (d.k!==undefined) return `${fK(d.k)} ${d.k===1?"kilo":"kilos"}`;
+  const c=cosa(u), de=n=>c?`${fN(n)} ${n===1?c[0]:c[1]}`:fN(n);
+  return [...d.p.filter(x=>x[0]).map(([n,x])=>`${plural(n,"paquete","paquetes")} de ${de(x)}`), ...(d.s?[c?`${de(d.s)} ${d.s===1?c[2]:c[3]}`:`${fN(d.s)} ${d.s===1?"suelta":"sueltas"}`]:[])].join(" + "); }
 function pintarPaq(i){
-  const p=PRODUCTOS[i].p, d=paq[p], q=`q${i}`; if(!$(q)) return;
+  const {p,u,dec}=PRODUCTOS[i], d=paq[p], q=`q${i}`; if(!$(q)) return;
+  const c=cosa(u), N=c?c[1][0].toUpperCase()+c[1].slice(1):"Unidades", sue=c?c[3]:"sueltas", modo=dec?"decimal":"numeric";
   $("c"+i).readOnly=!!d;
   $(q).innerHTML = !d ? `<button class="mas" type="button" data-a="abrir">Contar por paquetes</button>` :
-    `<div class="tam enc" aria-hidden="true"><span>Paquetes</span><span></span><span>Unidades en cada uno</span><span></span></div>`+
-    d.r.map((x,j)=>`<div class="tam" data-j="${j}"><input id="${q}_${j}n" data-k="n" type="text" inputmode="numeric" maxlength="5" value="${esc(x.n)}" aria-label="Paquetes de ${esc(p)}, tamaño ${j+1}"><span>×</span><input id="${q}_${j}u" data-k="u" type="text" inputmode="numeric" maxlength="6" value="${esc(x.u)}" aria-label="Unidades que trae cada paquete de ${esc(p)}, tamaño ${j+1}">${d.r.length>1?`<button class="mas" type="button" data-a="quitar" aria-label="Quitar este tamaño">Quitar</button>`:"<span></span>"}</div>`).join("")+
+    `<div class="tam enc" aria-hidden="true"><span>Paquetes</span><span></span><span>${N} en cada uno</span><span></span></div>`+
+    d.r.map((x,j)=>`<div class="tam" data-j="${j}"><input id="${q}_${j}n" data-k="n" type="text" inputmode="numeric" maxlength="5" value="${esc(x.n)}" aria-label="Paquetes de ${esc(p)}, tamaño ${j+1}"><span>×</span><input id="${q}_${j}u" data-k="u" type="text" inputmode="${modo}" maxlength="6" value="${esc(x.u)}" aria-label="${N} que trae cada paquete de ${esc(p)}, tamaño ${j+1}">${d.r.length>1?`<button class="mas" type="button" data-a="quitar" aria-label="Quitar este tamaño">Quitar</button>`:"<span></span>"}</div>`).join("")+
     `<button class="mas" type="button" data-a="otro">Agregar paquete de otra cantidad</button>
-    <div class="tam sue"><label for="${q}s">Unidades sueltas</label><input id="${q}s" data-k="s" type="text" inputmode="numeric" maxlength="7" value="${esc(d.s)}"></div>
+    <div class="tam sue"><label for="${q}s">${N} ${sue}</label><input id="${q}s" data-k="s" type="text" inputmode="${modo}" maxlength="7" value="${esc(d.s)}"></div>
     <button class="mas" type="button" data-a="cerrar">Escribir el total directamente</button>`;
 }
 function sumarPaq(i){
   const p=PRODUCTOS[i].p, d=paq[p]; let mal=false;
-  d.r.forEach((x,j)=>{ const m=malPaq(x); $(`q${i}_${j}n`).classList.toggle("err",m.n); $(`q${i}_${j}u`).classList.toggle("err",m.u&&(Number.isNaN(entero(x.u,999999))||document.activeElement!==$(`q${i}_${j}n`))); mal=mal||m.n||m.u; });
-  const s=Number.isNaN(entero(d.s,9999999)); $(`q${i}s`).classList.toggle("err",s);
-  const t=detalle(p); $("c"+i).value = mal||s ? "?" : t ? String(totalDet(t)) : "";
+  d.r.forEach((x,j)=>{ const m=malPaq(p,x); $(`q${i}_${j}n`).classList.toggle("err",m.n); $(`q${i}_${j}u`).classList.toggle("err",m.u&&(Number.isNaN(cuanto(p,x.u,999999))||document.activeElement!==$(`q${i}_${j}n`))); mal=mal||m.n||m.u; });
+  const s=Number.isNaN(cuanto(p,d.s,9999999)); $(`q${i}s`).classList.toggle("err",s);
+  const t=detalle(p); $("c"+i).value = mal||s ? "?" : t ? coma(totalDet(t)) : "";
 }
 $("productos").addEventListener("click", e=>{ const b=e.target.closest(".paq [data-a]"); if(!b) return;
   const i=+b.closest(".paq").dataset.i, p=PRODUCTOS[i].p, a=b.dataset.a; let foco="c"+i;
   if (a==="abrir"){ const c=$("c"+i).value, t=load(LS_PREF,{}).tam?.[p]||[""]; // recuerda los tamaños del último conteo en este equipo; lo ya escrito pasa a sueltas
-    paq[p]={r:t.map(u=>({n:"",u:String(u)})), s:/^\d+$/.test(c)&&c!=="0"?c:""}; foco=`q${i}_0n`; }
+    paq[p]={r:t.map(u=>({n:"",u:coma(u)})), s:cuanto(p,c,9999999)>0?c:""}; foco=`q${i}_0n`; }
   if (a==="otro"){ paq[p].r.push({n:"",u:""}); foco=`q${i}_${paq[p].r.length-1}n`; }
   if (a==="quitar"){ paq[p].r.splice(+b.closest(".tam").dataset.j,1); foco=`q${i}_0n`; }
   if (a==="cerrar"){ delete paq[p]; if($("c"+i).value==="?") $("c"+i).value=""; }
@@ -525,7 +506,8 @@ let corrigiendo=null; // inventario ya guardado que se está corrigiendo
 let faltantes=null;   // con el filtro «sin contar», los renglones que se muestran
 function pintar(){
   const r=leer(), ok=x=>x.n!==null&&!Number.isNaN(x.n), f=$("fecha").value;
-  r.forEach(x=>$("f"+x.i).classList.toggle("pide", ok(x)));
+  r.forEach(x=>{ $("f"+x.i).classList.toggle("pide", ok(x)); if(!x.kg) return;
+    const v=$("v"+x.i), hay=ok(x)&&x.n>0; v.classList.toggle("hide",!hay); v.textContent = hay ? `= ${fN(x.n)} ${x.u==="Libra"?(x.n===1?"libra":"libras"):(x.n===1?"paquete":"paquetes")+" de 16 onzas"}` : ""; });
   $("nCon").textContent = r.filter(ok).length+" de "+r.length;
   $("avance").innerHTML = Object.keys(CATALOGO).map(l=>{ const g=r.filter(x=>x.l===l), n=g.filter(ok).length; return `<div class="it"><b>${esc(l)}</b><b class="${n===g.length?"":"falta"}">${n} de ${g.length}</b></div>`; }).join("");
   const ya = f ? regsDelMes(f.slice(0,7)).filter(p=>p.fecha===f && p.id!==corrigiendo?.id).length : 0;
@@ -540,7 +522,7 @@ function filtrar(){ const q=clave($("buscar").value); let n=0;
   $("soloFaltan").classList.toggle("hide", !faltantes); $("nada").classList.toggle("hide", n>0); }
 function verTodos(){ faltantes=null; $("buscar").value=""; filtrar(); }
 function guardarBorrador(){ const c={}; PRODUCTOS.forEach((x,i)=>{ const a=$("c"+i).value; if(a) c[x.p]=a; });
-  save(LS_BOR, {fecha:$("fecha").value, dia:hoy(), resp:$("resp").value, nota:$("nota").value, cant:c, paq, corrigiendo}); }
+  save(LS_BOR, {v:2, fecha:$("fecha").value, dia:hoy(), resp:$("resp").value, nota:$("nota").value, cant:c, paq, corrigiendo}); }
 function llenar(cant, det){ paq=det||{}; PRODUCTOS.forEach((x,i)=>{ $("c"+i).value=cant[x.p]??""; $("c"+i).classList.remove("err"); pintarPaq(i); if(paq[x.p]) sumarPaq(i); }); }
 function limpiar(){ corrigiendo=null; llenar({}); $("nota").value=""; $("fecha").value=hoy(); $("resp").value=load(LS_PREF,{}).resp||""; $("faltan").classList.add("hide"); verTodos(); }
 
@@ -556,7 +538,7 @@ function validar(){
   else if (mal.length) t = "Revisa las cantidades marcadas: solo números y sin puntos de miles, por ejemplo 257000 o 87,3.";
   else if (r.every(x=>x.n===null)){ t = "Escribe la cantidad de al menos un producto."; mal.push($("c0")); }
   if (!t) return r;
-  if (!datos && /^c\d+$/.test(mal[0].id) && mal[0].readOnly){ t="Revisa los paquetes marcados: escribe cuántos hay y cuántas unidades trae cada uno, en números enteros."; const m=mal[0].closest(".fila").querySelector(".paq .err"); if(m) mal[0]=m; }
+  if (!datos && /^c\d+$/.test(mal[0].id) && mal[0].readOnly){ t="Revisa los paquetes marcados: escribe cuántos hay y cuánto trae cada uno. Los paquetes y las unidades van en números enteros."; const m=mal[0].closest(".fila").querySelector(".paq .err"); if(m) mal[0]=m; }
   verTodos(); mal[0].focus({preventScroll:true}); mal[0].scrollIntoView({block:"center"}); toast(t); return null;
 }
 
@@ -592,7 +574,9 @@ function registrar(nuevos){
 }
 function guardar(r){
   const c=corrigiendo, f=$("fecha").value, mismo=c && c.fecha.slice(0,7)===f.slice(0,7), ahora=new Date().toISOString();
-  const p={id:mismo?c.id:nuevoId(), fecha:f, resp:$("resp").value.trim(), nota:$("nota").value.trim(), creado:c?c.creado:ahora, mod:marca(mismo?c.mod:""), items:r.map(x=>x.det?[x.l,x.p,x.u,x.n,x.det]:[x.l,x.p,x.u,x.n]), enviado:false};
+  // Al corregir un conteo anterior, los productos que ya no están en la lista se conservan como estaban.
+  const fuera=(c?.items||[]).filter(x=>!PRODUCTOS.some(y=>y.p===x[1]));
+  const p={id:mismo?c.id:nuevoId(), fecha:f, resp:$("resp").value.trim(), nota:$("nota").value.trim(), creado:c?c.creado:ahora, mod:marca(mismo?c.mod:""), items:r.map(x=>x.det?[x.l,x.p,x.u,x.n,x.det]:[x.l,x.p,x.u,x.n]).concat(fuera), enviado:false};
   // Si la corrección cambia de mes, sale del archivo anterior y entra al otro.
   if (!registrar(c && !mismo ? [p, {...c, mod:marca(c.mod), borrado:true, enviado:false}] : [p])) return;
   const tam=load(LS_PREF,{}).tam||{}; r.forEach(x=>{ const t=[...new Set((x.det?.p||[]).map(y=>y[1]).filter(Boolean))]; if(t.length) tam[x.p]=t; });
@@ -625,7 +609,7 @@ async function sincronizar(){
   do { otraVez=false;
     const grupos={}; pendientes().forEach(r=>{ const k=r.fecha.slice(0,7); (grupos[k]=grupos[k]||[]).push(r); });
     for (const mes in grupos){
-      if (!await post({accion:"guardar", mes, registros:grupos[mes].map(({enviado,...r})=>r)})) continue;
+      if (!await post({accion:"guardar", mes, lista:PRODUCTOS.map(x=>[x.p,x.u]), registros:grupos[mes].map(({enviado,...r})=>r)})) continue;
       const d=await leerDrive(mes); if (!d) continue;
       remoto[mes]={ok:true, regs:d.registros, url:d.url};
       if (!d.excelAlDia) continue; // el dato llegó, pero el Excel no se alcanzó a escribir: se reintenta
@@ -654,21 +638,23 @@ function regsDelMes(mes){
   load(LS_REG,[]).filter(r=>r.fecha.slice(0,7)===mes).forEach(r=>{ const d=map[r.id]; if(d ? r.mod>d.mod||(r.mod===d.mod&&!r.enviado) : !(st?.ok && r.enviado)) map[r.id]=r; });
   return Object.values(map).filter(r=>!r.borrado).sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.creado.localeCompare(a.creado));
 }
-const contados = r => r.items.filter(x=>x[3]!==null);
-const lineas = r => { const g=new Map(); r.items.forEach(x=>{ if(!g.has(x[0])) g.set(x[0],[]); g.get(x[0]).push(x); }); return [...g]; };
+// Lo que se sacó de la lista solo se muestra si tenía cantidad.
+const visibles = r => r.items.filter(x=>x[3]||PRODUCTOS.some(y=>y.p===x[1]));
+const contados = r => visibles(r).filter(x=>x[3]!==null);
+const lineas = r => { const g=new Map(); visibles(r).forEach(x=>{ if(!g.has(x[0])) g.set(x[0],[]); g.get(x[0]).push(x); }); return [...g]; };
 function pintarHist(){
   const mes=$("hMes").value, regs=regsDelMes(mes), st=remoto[mes];
   $("hSrc").classList.toggle("on", !!st?.ok);
   $("hSrc").lastElementChild.textContent = !SYNC_URL ? "Muestra solo lo guardado en este equipo: falta conectar Drive." : !st ? "Cargando datos de Drive…" : st.ok ? "Incluye todo lo guardado en Drive." : "Sin conexión con Drive: muestra solo lo guardado en este equipo.";
   const url=/^https:\/\/(drive|docs)\.google\.com\//.test(st?.url||"") ? st.url : ""; $("hXls").classList.toggle("hide", !url); if(url) $("hXls").firstElementChild.href=url;
-  $("hBody").innerHTML = regs.length ? regs.map(r=>{ const n=contados(r).length, f=r.items.length-n; return `<div class="rc">
+  $("hBody").innerHTML = regs.length ? regs.map(r=>{ const n=contados(r).length, f=visibles(r).length-n; return `<div class="rc">
     <div class="t">Inventario del ${esc(fF(r.fecha))}<small>${esc(r.resp)} · ${plural(n,"producto contado","productos contados")}${f?` · ${f} sin contar`:""}</small></div><div>${r.enviado?'<span class="tag ok">En Drive</span>':'<span class="tag pend">Pendiente de envío</span>'}</div>
     ${r.nota?`<div class="obs"><b>Observación:</b> ${esc(r.nota)}</div>`:""}
-    <details class="det" data-id="${esc(r.id)}"${r.id===abierto?" open":""}><summary>Ver el conteo</summary>${lineas(r).map(([l,xs])=>`<h3>${esc(l)}</h3>`+xs.map(([,p,u,c,d])=>`<div class="it"><b>${esc(p)}</b><b class="${c===null?"falta":""}">${c===null?"Sin contar":esc(fN(c))}</b><small>${esc(u)}${d&&textoDet(d)?" · "+esc(textoDet(d)):""}</small></div>`).join("")).join("")}</details>
+    <details class="det" data-id="${esc(r.id)}"${r.id===abierto?" open":""}><summary>Ver el conteo</summary>${lineas(r).map(([l,xs])=>`<h3>${esc(l)}</h3>`+xs.map(([,p,u,c,d])=>`<div class="it"><b>${esc(p)}</b><b class="${c===null?"falta":""}">${c===null?"Sin contar":esc(fN(c))}</b><small>${esc(u)}${d&&textoDet(d,u)?" · "+esc(textoDet(d,u)):""}</small></div>`).join("")).join("")}</details>
     <div class="s"><span class="acc"><button class="x" type="button" data-cor="${esc(r.id)}">Corregir</button><button class="x" type="button" data-cop="${esc(r.id)}">Copiar</button><button class="x" type="button" data-del="${esc(r.id)}">Eliminar</button></span></div></div>`; }).join("")
     : '<p class="muted">Sin inventarios en este mes.</p>';
 }
-const texto = r => ["INVENTARIO DE BODEGA","Fecha: "+fF(r.fecha),"Responsable: "+r.resp,...lineas(r).flatMap(([l,xs])=>{ const c=xs.filter(x=>x[3]!==null); return c.length?["",l,...c.map(([,p,u,n,d])=>`• ${p}: ${fN(n)} (${u}${d&&textoDet(d)?": "+textoDet(d):""})`)]:[]; }),...(r.nota?["","Observación: "+r.nota]:[])].join("\n");
+const texto = r => ["INVENTARIO DE BODEGA","Fecha: "+fF(r.fecha),"Responsable: "+r.resp,...lineas(r).flatMap(([l,xs])=>{ const c=xs.filter(x=>x[3]!==null); return c.length?["",l,...c.map(([,p,u,n,d])=>`• ${p}: ${fN(n)} (${u}${d&&textoDet(d,u)?": "+textoDet(d,u):""})`)]:[]; }),...(r.nota?["","Observación: "+r.nota]:[])].join("\n");
 async function copiar(t){ try { await navigator.clipboard.writeText(t); return true; } catch(e){
   const a=document.createElement("textarea"); a.value=t; a.style.cssText="position:fixed;top:0;opacity:0"; document.body.appendChild(a); a.select(); let ok=false; try { ok=document.execCommand("copy"); } catch(e2){} a.remove(); return ok; } }
 async function traerMes(mes){ const d=await leerDrive(mes); remoto[mes]=d?{ok:true, regs:d.registros, url:d.url}:{ok:false, regs:remoto[mes]?.regs||[], url:remoto[mes]?.url}; }
@@ -683,7 +669,7 @@ $("hBody").addEventListener("click", async e=>{ const b=e.target.closest("button
   const aviso = b.dataset.del ? "¿Eliminar?" : !corrigiendo && leer().some(x=>x.n!==null) ? "¿Reemplazar el conteo sin guardar?" : "";
   if (aviso && !b.classList.contains("on")){ const t=b.textContent; b.classList.add("on"); b.textContent=aviso; setTimeout(()=>{ b.classList.remove("on"); b.textContent=t; },4000); return; }
   if (b.dataset.cor){ limpiar(); const {local,...c}=r; corrigiendo=c; $("fecha").value=r.fecha; $("resp").value=r.resp; $("nota").value=r.nota||"";
-    llenar(Object.fromEntries(contados(r).map(x=>[x[1],String(x[3]).replace(".",",")])), Object.fromEntries(r.items.filter(x=>x[4]).map(x=>[x[1],{r:(x[4].p.length?x[4].p:[["",""]]).map(([n,u])=>({n:String(n),u:String(u||"")})), s:x[4].s?String(x[4].s):""}]))); pintar(); guardarBorrador(); return tab("reg"); }
+    llenar(Object.fromEntries(contados(r).map(x=>[x[1],enKilos(x[2])?aKilos(x):coma(x[3])])), Object.fromEntries(r.items.filter(x=>x[4]?.p).map(x=>[x[1],{r:(x[4].p.length?x[4].p:[["",""]]).map(([n,u])=>({n:String(n),u:u?coma(u):""})), s:x[4].s?coma(x[4].s):""}]))); pintar(); guardarBorrador(); return tab("reg"); }
   if (!registrar([{...r, mod:marca(r.mod), borrado:true, enviado:false}])) return;
   if (corrigiendo?.id===id){ limpiar(); guardarBorrador(); }
   pintarHist(); pintar(); toast("Inventario eliminado."); sincronizar(); });
@@ -694,6 +680,8 @@ function tab(t){ [["reg","vReg","tabReg"],["hist","vHist","tabHist"]].forEach(([
 $("tabReg").addEventListener("click", ()=>tab("reg"));
 $("tabHist").addEventListener("click", ()=>{ irAlMes($("fecha").value); tab("hist"); });
 { const b=load(LS_BOR,null); limpiar();
+  // Un conteo a medias de la versión anterior tenía estas cantidades en libras.
+  if (b?.cant && b.v!==2) PRODUCTOS.filter(x=>x.kg).forEach(x=>{ const n=numero(b.cant[x.p]??""); if(n) b.cant[x.p]=aKilos([,,,n]); });
   if (b){ corrigiendo=b.corrigiendo||null; llenar(b.cant||{}, b.paq); $("nota").value=b.nota||""; if(b.resp) $("resp").value=b.resp;
     // La fecha escrita solo se conserva si es del mismo día o el conteo quedó a medias
     if (b.fecha && (b.dia===hoy() || Object.keys(b.cant||{}).length)) $("fecha").value=b.fecha; } }
